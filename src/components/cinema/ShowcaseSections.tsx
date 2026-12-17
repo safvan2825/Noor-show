@@ -179,57 +179,118 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
       className="relative z-20 bg-[#0C0507] text-[#FBF1DD] font-cinema-body overflow-x-clip"
     >
       {/* ================================================================
-          SECTION 2 — ABOUT (Centered Paragraphs · Scroll-Responsive Golden Glow)
+          CONTINUOUS BURGUNDY CANVAS — OFFICIAL LOGO + ABOUT SECTION
           ================================================================ */}
-      <section
-        id="about"
-        aria-label="About Noor Show 2026"
-        className="relative pt-10 sm:pt-14 lg:pt-16 pb-24 sm:pb-32 px-5 sm:px-8 overflow-hidden"
+      <div
+        className="relative overflow-hidden"
         style={{
           background:
-            'radial-gradient(85% 65% at 50% 56%, rgba(114, 14, 17, 0.28) 0%, rgba(20, 4, 7, 0.94) 62%, #0C0507 100%)',
+            'radial-gradient(88% 72% at 50% 52%, rgba(114, 14, 17, 0.30) 0%, rgba(20, 4, 7, 0.94) 64%, #0C0507 100%)',
         }}
       >
-        {/* Top atmospheric fade bridging hero bottom (#0C0507) continuously into About */}
+        {/* Top atmospheric fade bridging hero ocean bottom (#0C0507) continuously */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-20 pointer-events-none"
+          className="absolute inset-x-0 top-0 h-16 sm:h-20 pointer-events-none"
           style={{
             background: 'linear-gradient(180deg, #0C0507 0%, rgba(12, 5, 7, 0) 100%)',
           }}
         />
-        {/* Scroll-modulated warm amber aura behind text */}
-        <div
-          ref={aboutAuraRef}
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[82vw] max-w-[740px] h-72 rounded-full pointer-events-none blur-3xl transition-opacity duration-150"
-          style={{
-            opacity: 0.06,
-            background:
-              'radial-gradient(circle, rgba(253, 185, 19, 0.42) 0%, rgba(168, 36, 16, 0.16) 55%, rgba(0,0,0,0) 78%)',
-          }}
-        />
 
-        <div
-          ref={aboutTextRef}
-          className="relative z-10 max-w-[60ch] mx-auto text-center space-y-7 text-[16.5px] sm:text-[19px] lg:text-[20.5px] leading-[1.88] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
-          style={{ color: 'rgb(146, 130, 106)' }}
+        {/* ================================================================
+            SECTION 1.5 — OFFICIAL NOOR SHOW 26 LOGO (Before About)
+            ================================================================ */}
+        <section
+          id="official-logo"
+          aria-label="NOOR SHOW 26 Official Logo"
+          className="relative pt-8 sm:pt-12 lg:pt-14 pb-6 sm:pb-8 px-6 sm:px-8"
         >
-          <p>
-            Noor Show is the annual student arts festival of Noorul Huda Islamic Academy,
-            Madannoor. Through speech, debate, creative writing, performing arts, quizzes and
-            digital media, students share what they’ve learned, explore new interests and put their
-            skills to the test. The festival gives them room to express themselves in several
-            languages and learn from one another.
-          </p>
-          <p>
-            Under the theme “Rekindle the Legacy,” Noor Show 2026 draws inspiration from
-            Karnataka’s rich educational heritage. It invites students to carry that tradition of
-            learning forward through the stories they tell, the questions they ask and the work
-            they create together.
-          </p>
-        </div>
-      </section>
+          <div
+            data-cinema-reveal
+            className="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-center"
+          >
+            {/* Logo stage with subtle radial golden ambient light (no box, no card, no filter on logo) */}
+            <div className="relative inline-flex items-center justify-center py-2 sm:py-3">
+              <div
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[138%] h-[185%] rounded-full pointer-events-none blur-2xl"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(253, 212, 114, 0.44) 0%, rgba(245, 176, 65, 0.22) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(12, 5, 7, 0) 88%)',
+                }}
+              />
+              <img
+                src="/assets/cinema/noor-official-logo.webp"
+                alt="NOOR SHOW 26 — Rekindle the Legacy"
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="relative z-10 w-[min(78vw,310px)] sm:w-[375px] lg:w-[430px] h-auto object-contain select-none"
+              />
+            </div>
+
+            {/* Thin antique-gold divider with small glowing golden 4-point star motif */}
+            <div
+              aria-hidden="true"
+              className="mt-6 sm:mt-8 flex items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[290px] sm:max-w-[440px]"
+            >
+              <span className="flex-1 h-px bg-gradient-to-r from-transparent via-[#FDB913]/50 to-[#FDB913]/85" />
+              <span className="relative inline-flex items-center justify-center">
+                <span
+                  className="absolute inset-0 rounded-full blur-md bg-[#FDB913]/55 scale-150"
+                  aria-hidden="true"
+                />
+                <FourPointStar
+                  className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 drop-shadow-[0_0_8px_rgba(253,185,19,0.9)]"
+                  color="#FFE599"
+                />
+              </span>
+              <span className="flex-1 h-px bg-gradient-to-l from-transparent via-[#FDB913]/50 to-[#FDB913]/85" />
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 2 — ABOUT (Centered Paragraphs · Scroll-Responsive Golden Glow)
+            ================================================================ */}
+        <section
+          id="about"
+          aria-label="About Noor Show 2026"
+          className="relative pt-4 sm:pt-6 lg:pt-7 pb-24 sm:pb-32 px-5 sm:px-8"
+        >
+          {/* Scroll-modulated warm amber aura behind text */}
+          <div
+            ref={aboutAuraRef}
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[82vw] max-w-[740px] h-72 rounded-full pointer-events-none blur-3xl transition-opacity duration-150"
+            style={{
+              opacity: 0.06,
+              background:
+                'radial-gradient(circle, rgba(253, 185, 19, 0.42) 0%, rgba(168, 36, 16, 0.16) 55%, rgba(0,0,0,0) 78%)',
+            }}
+          />
+
+          <div
+            ref={aboutTextRef}
+            className="relative z-10 max-w-[60ch] mx-auto text-center space-y-7 text-[16.5px] sm:text-[19px] lg:text-[20.5px] leading-[1.88] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
+            style={{ color: 'rgb(146, 130, 106)' }}
+          >
+            <p>
+              Noor Show is the annual student arts festival of Noorul Huda Islamic Academy,
+              Madannoor. Through speech, debate, creative writing, performing arts, quizzes and
+              digital media, students share what they’ve learned, explore new interests and put their
+              skills to the test. The festival gives them room to express themselves in several
+              languages and learn from one another.
+            </p>
+            <p>
+              Under the theme “Rekindle the Legacy,” Noor Show 2026 draws inspiration from
+              Karnataka’s rich educational heritage. It invites students to carry that tradition of
+              learning forward through the stories they tell, the questions they ask and the work
+              they create together.
+            </p>
+          </div>
+        </section>
+      </div>
 
       {/* ================================================================
           SECTION 3 — LIVE COUNTDOWN (30 Dec 2026 · 7:00 AM IST)

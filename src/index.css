@@ -605,6 +605,36 @@
   will-change: transform, opacity;
 }
 
+@keyframes nsMenuDropIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nsMenuDropOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+}
+
+.ns-menu-drop-in {
+  animation: nsMenuDropIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ns-menu-drop-out {
+  animation: nsMenuDropOut 160ms ease-in both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ns-cloud-drift-slow,
   .ns-cloud-drift-counter,
@@ -617,7 +647,9 @@
   .ns-hero-title-in,
   .ns-hero-sub-in,
   .ns-hero-cta-in,
-  .ns-footer-mote {
+  .ns-footer-mote,
+  .ns-menu-drop-in,
+  .ns-menu-drop-out {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
