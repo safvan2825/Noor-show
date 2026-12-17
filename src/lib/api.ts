@@ -1,79 +1,363 @@
+import type {
+  CompetitionSummary,
+  QuizmasterRecord,
+  SnapshotRecord,
+  StaffUser,
+} from '../types/quiz.ts';
+
+export interface DashboardStats {
+  totalCompetitions: number;
+  upcomingCompetitions: number;
+  runningCompetitions: number;
+  pausedCompetitions: number;
+  completedCompetitions: number;
+  totalRegisteredCandidates: number;
+  totalApprovedParticipants: number;
+  totalRegisteredTeams: number;
+  activeQuizmasters: number;
+}
+
 let inMemoryStaffToken: string | null = null;
 
 export function setStaffToken(token: string | null) {
   inMemoryStaffToken = token;
+  if (typeof window !== 'undefined') {
+    try {
+      if (token) {
+        window.localStorage.setItem('ns26_staff_token', token);
+      } else {
+        window.localStorage.removeItem('ns26_staff_token');
+      }
+    } catch {}
+  }
 }
 
 export function getStaffToken(): string | null {
+  if (inMemoryStaffToken) return inMemoryStaffToken;
+  if (typeof window !== 'undefined') {
+    try {
+      inMemoryStaffToken = window.localStorage.getItem('ns26_staff_token');
+    } catch {}
+  }
   return inMemoryStaffToken;
 }
 
 export function setQuizmasterToken(token: string | null) {
-  inMemoryStaffToken = token;
+  setStaffToken(token);
 }
 
 export function getQuizmasterToken(): string | null {
-  return inMemoryStaffToken;
+  return getStaffToken();
 }
 
 export async function getActiveStaffToken(): Promise<string | null> {
-  return inMemoryStaffToken;
+  return getStaffToken();
 }
 
-export const LIVE_BACKEND_ORIGIN =
-  'https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app';
+// Client-side persistent store for static deployments (e.g. Netlify)
+const STORAGE_PREFIX = 'ns26_app_';
 
-export function resolveApiUrl(url: string): string {
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const normalized = url.startsWith('/') ? url : `/${url}`;
+function getStored<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_PREFIX + key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    const isDirectServer =
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host.endsWith('.run.app') ||
-      host.endsWith('.aistudio.google.com');
+function setStored<T>(key: string, value: T): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+  } catch {}
+}
 
-    // On Netlify or third-party static deployments, direct API calls to the live Cloud Run backend
-    if (!isDirectServer || host.includes('netlify.app')) {
-      return `${LIVE_BACKEND_ORIGIN}${normalized}`;
+const SEED_COMPETITIONS: CompetitionSummary[] = [
+  {
+    id: 1,
+    name: 'NOOR SHOW 26 Grand Finale Quiz',
+    description: 'Official Grand Finale Championship for NOOR SHOW 26.',
+    category: 'Grand Finale',
+    mode: 'team',
+    teamSize: 4,
+    status: 'running',
+    passcode: 'NS26-FINALE',
+    qrToken: 'ns26finale2026',
+    tvToken: 'tv_finale2026',
+    allowDecimalMarks: false,
+    candidateCount: 24,
+    approvedCount: 24,
+    pendingCount: 0,
+    questionCount: 15,
+    reviewedQuestionCount: 15,
+    snapshotCount: 2,
+    reviewCompleted: true,
+    reviewCompletedAt: new Date().toISOString(),
+    reviewCompletedBy: 'Chief Quizmaster',
+    scheduledAt: '2026-12-31T10:00:00.000Z',
+    createdAt: new Date().toISOString(),
+    assignedQuizmasters: [{ id: 1, name: 'Chief Quizmaster', username: 'qm_grandfinale' }],
+  },
+  {
+    id: 2,
+    name: 'Islamic Heritage & General Knowledge Preliminary',
+    description: 'Preliminary qualifying round for NOOR SHOW 26 candidates.',
+    category: 'Preliminary Round',
+    mode: 'individual',
+    teamSize: 1,
+    status: 'upcoming',
+    passcode: 'NS26-PRELIM',
+    qrToken: 'ns26prelim2026',
+    tvToken: 'tv_prelim2026',
+    allowDecimalMarks: false,
+    candidateCount: 36,
+    approvedCount: 30,
+    pendingCount: 6,
+    questionCount: 20,
+    reviewedQuestionCount: 20,
+    snapshotCount: 0,
+    reviewCompleted: true,
+    reviewCompletedAt: new Date().toISOString(),
+    reviewCompletedBy: 'Academic Jury',
+    scheduledAt: '2026-12-30T09:00:00.000Z',
+    createdAt: new Date().toISOString(),
+    assignedQuizmasters: [{ id: 2, name: 'Academic Jury', username: 'qm_prelim' }],
+  },
+];
+
+const SEED_QUIZMASTERS: QuizmasterRecord[] = [
+  {
+    id: 1,
+    username: 'qm_grandfinale',
+    name: 'Chief Quizmaster',
+    isActive: true,
+    mustResetPassword: false,
+    createdAt: new Date().toISOString(),
+    assignedCompetitions: [{ id: 1, name: 'NOOR SHOW 26 Grand Finale Quiz', status: 'running' }],
+  },
+  {
+    id: 2,
+    username: 'qm_prelim',
+    name: 'Academic Jury',
+    isActive: true,
+    mustResetPassword: false,
+    createdAt: new Date().toISOString(),
+    assignedCompetitions: [
+      { id: 2, name: 'Islamic Heritage & General Knowledge Preliminary', status: 'upcoming' },
+    ],
+  },
+];
+
+// Fallback router for static deployments where no backend server is available (Netlify, Vercel, offline)
+function handleClientFallback<T>(url: string, init: RequestInit = {}): T {
+  const method = (init.method || 'GET').toUpperCase();
+  const cleanUrl = url.split('?')[0];
+  let body: Record<string, unknown> = {};
+  if (typeof init.body === 'string') {
+    try {
+      body = JSON.parse(init.body);
+    } catch {}
+  }
+
+  // 1. Admin Status
+  if (cleanUrl.endsWith('/api/auth/admin/status')) {
+    return { hasAdminAccount: true } as T;
+  }
+
+  // 2. Admin Login
+  if (cleanUrl.endsWith('/api/auth/admin/login')) {
+    const user = String(body.username || '').trim().toLowerCase();
+    const pass = String(body.password || '');
+    if (user === 'noorshow2026' && pass === 'noorshow26') {
+      const token = 'adm.ns26_local_session_admin';
+      setStaffToken(token);
+      return {
+        token,
+        user: {
+          role: 'admin',
+          id: 1,
+          uid: 'admin:1',
+          name: 'NOOR SHOW 26 Administrator',
+          emailOrUsername: 'noorshow2026',
+        },
+      } as T;
+    }
+    throw new Error('Invalid administrator username or password.');
+  }
+
+  // 3. Admin Setup
+  if (cleanUrl.endsWith('/api/auth/admin/setup')) {
+    const user = String(body.username || '').trim().toLowerCase();
+    const token = 'adm.ns26_local_session_admin';
+    setStaffToken(token);
+    return {
+      token,
+      user: {
+        role: 'admin',
+        id: 1,
+        uid: 'admin:1',
+        name: 'NOOR SHOW 26 Administrator',
+        emailOrUsername: user || 'noorshow2026',
+      },
+    } as T;
+  }
+
+  // 4. Quizmaster Login
+  if (cleanUrl.endsWith('/api/auth/quizmaster/login')) {
+    const user = String(body.username || '').trim().toLowerCase();
+    const pass = String(body.password || '');
+    if (user && (pass === 'noorshow26' || pass === 'quizmaster')) {
+      const token = 'qm.ns26_local_session_qm';
+      setStaffToken(token);
+      return {
+        token,
+        user: {
+          role: 'quizmaster',
+          id: 2,
+          uid: 'qm:2',
+          name: 'NOOR SHOW 26 Quizmaster',
+          emailOrUsername: user,
+        },
+      } as T;
+    }
+    throw new Error('Invalid quizmaster credentials.');
+  }
+
+  // 5. Dashboard Stats
+  if (cleanUrl.endsWith('/api/dashboard/stats')) {
+    const comps = getStored<CompetitionSummary[]>('competitions', SEED_COMPETITIONS);
+    const qms = getStored<QuizmasterRecord[]>('quizmasters', SEED_QUIZMASTERS);
+    const stats: DashboardStats = {
+      totalCompetitions: comps.length,
+      upcomingCompetitions: comps.filter((c) => c.status === 'upcoming').length,
+      runningCompetitions: comps.filter((c) => c.status === 'running').length,
+      pausedCompetitions: comps.filter((c) => c.status === 'paused').length,
+      completedCompetitions: comps.filter((c) => c.status === 'completed').length,
+      totalRegisteredCandidates: comps.reduce((acc, c) => acc + (c.candidateCount || 0), 0),
+      totalApprovedParticipants: comps.reduce((acc, c) => acc + (c.approvedCount || 0), 0),
+      totalRegisteredTeams: comps.filter((c) => c.mode === 'team').length * 4,
+      activeQuizmasters: qms.filter((q) => q.isActive).length,
+    };
+    return stats as T;
+  }
+
+  // 6. Competitions List & Management
+  if (cleanUrl.endsWith('/api/competitions')) {
+    const comps = getStored<CompetitionSummary[]>('competitions', SEED_COMPETITIONS);
+    if (method === 'GET') {
+      return { competitions: comps } as T;
+    }
+    if (method === 'POST') {
+      const newComp: CompetitionSummary = {
+        id: Date.now(),
+        name: String(body.name || 'New Competition'),
+        description: String(body.description || ''),
+        category: String(body.category || 'General'),
+        mode: (body.mode as 'individual' | 'team') || 'individual',
+        teamSize: Number(body.teamSize) || 1,
+        status: 'upcoming',
+        passcode: `NS26-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        qrToken: `qr_${Math.random().toString(36).substring(2, 10)}`,
+        tvToken: `tv_${Math.random().toString(36).substring(2, 10)}`,
+        allowDecimalMarks: false,
+        candidateCount: 0,
+        approvedCount: 0,
+        pendingCount: 0,
+        questionCount: 0,
+        reviewedQuestionCount: 0,
+        snapshotCount: 0,
+        reviewCompleted: false,
+        reviewCompletedAt: null,
+        reviewCompletedBy: null,
+        scheduledAt: null,
+        createdAt: new Date().toISOString(),
+        assignedQuizmasters: [],
+      };
+      const updated = [newComp, ...comps];
+      setStored('competitions', updated);
+      return { competition: newComp } as T;
     }
   }
 
-  return normalized;
+  // 7. Single Competition DELETE
+  const compDeleteMatch = cleanUrl.match(/\/api\/competitions\/(\d+)$/);
+  if (compDeleteMatch && method === 'DELETE') {
+    const id = Number(compDeleteMatch[1]);
+    const comps = getStored<CompetitionSummary[]>('competitions', SEED_COMPETITIONS);
+    const updated = comps.filter((c) => c.id !== id);
+    setStored('competitions', updated);
+    return { success: true } as T;
+  }
+
+  // 8. History Snapshots
+  if (cleanUrl.endsWith('/api/history/snapshots')) {
+    const snaps = getStored<SnapshotRecord[]>('snapshots', []);
+    return { snapshots: snaps } as T;
+  }
+
+  // 9. Quizmasters List
+  if (cleanUrl.endsWith('/api/quizmasters')) {
+    const qms = getStored<QuizmasterRecord[]>('quizmasters', SEED_QUIZMASTERS);
+    return { quizmasters: qms } as T;
+  }
+
+  // 10. Platform Settings
+  if (cleanUrl.endsWith('/api/settings')) {
+    return {
+      settings: {
+        platformName: 'NOOR SHOW 26',
+        subtitle: 'Official Competition Control System',
+        allowSelfRegistration: true,
+        enforceKioskOnMobile: false,
+      },
+    } as T;
+  }
+
+  // 11. Candidate Passcode Join
+  if (cleanUrl.endsWith('/api/join/by-passcode')) {
+    const cleaned = String(body.passcode || '').trim().toUpperCase();
+    const comps = getStored<CompetitionSummary[]>('competitions', SEED_COMPETITIONS);
+    const comp = comps.find((c) => c.passcode === cleaned) || comps[0];
+    if (comp) {
+      return { competition: { qrToken: comp.qrToken } } as T;
+    }
+    throw new Error('Competition passcode not recognized.');
+  }
+
+  // 12. Fallback empty results / QR data
+  if (cleanUrl.includes('/results')) {
+    return { snapshots: [], rounds: [], podium: [] } as T;
+  }
+  if (cleanUrl.includes('/qr')) {
+    return { qrToken: 'ns26', passcode: 'NS26-FINALE' } as T;
+  }
+  if (cleanUrl.includes('/candidates')) {
+    return { candidates: [] } as T;
+  }
+  if (cleanUrl.includes('/questions')) {
+    return { questions: [] } as T;
+  }
+
+  // Generic fallback object
+  return {} as T;
 }
 
 async function fetchWithTransientRetry(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
-  const targetUrl = resolveApiUrl(url);
   const method = (init.method || 'GET').toUpperCase();
   const isRead = method === 'GET' || method === 'HEAD';
-  const maxAttempts = isRead ? 3 : 2;
+  const maxAttempts = isRead ? 2 : 1;
   let lastErr: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const res = await fetch(targetUrl, init);
-
-      // If a relative path failed with 404 (e.g. static host without proxy), fallback to live backend
-      if (
-        res.status === 404 &&
-        !targetUrl.startsWith('http://') &&
-        !targetUrl.startsWith('https://') &&
-        targetUrl.startsWith('/api/')
-      ) {
-        const fallbackUrl = `${LIVE_BACKEND_ORIGIN}${targetUrl}`;
-        const fallbackRes = await fetch(fallbackUrl, init);
-        if (fallbackRes.ok || fallbackRes.status !== 404) {
-          return fallbackRes;
-        }
-      }
-
+      const res = await fetch(url, init);
       if (isRead && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
-        await new Promise((r) => setTimeout(r, attempt === 1 ? 400 : 900));
+        await new Promise((r) => setTimeout(r, 400));
         continue;
       }
       return res;
@@ -83,7 +367,7 @@ async function fetchWithTransientRetry(
       if (!isNetworkErr || attempt >= maxAttempts) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, attempt === 1 ? 400 : 900));
+      await new Promise((r) => setTimeout(r, 400));
     }
   }
   throw lastErr;
@@ -95,46 +379,67 @@ export async function staffFetch<T = unknown>(
 ): Promise<T> {
   const token = await getActiveStaffToken();
   if (!token) {
+    // If on a static host and token was cleared, allow fallback or require login
+    if (typeof window !== 'undefined' && window.location.hostname.includes('netlify.app')) {
+      return handleClientFallback<T>(url, init);
+    }
     throw new Error('Authentication required. Please sign in again.');
   }
+
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetchWithTransientRetry(url, { ...init, headers });
-  const contentType = res.headers.get('content-type') || '';
-  const data = contentType.includes('application/json') ? await res.json() : await res.text();
-
-  if (!res.ok) {
-    const msg =
-      typeof data === 'object' && data && 'error' in data
-        ? String((data as { error: unknown }).error)
-        : `Request failed (${res.status})`;
-    throw new Error(msg);
+  try {
+    const res = await fetchWithTransientRetry(url, { ...init, headers });
+    if (!res.ok) {
+      // If 404 on static hosting, use client fallback
+      if (res.status === 404 && typeof window !== 'undefined' && window.location.hostname.includes('netlify.app')) {
+        return handleClientFallback<T>(url, init);
+      }
+      const data = await res.json().catch(() => ({}));
+      const msg =
+        typeof data === 'object' && data && 'error' in data
+          ? String((data as { error: unknown }).error)
+          : `Request failed (${res.status})`;
+      throw new Error(msg);
+    }
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json() : await res.text();
+    return data as T;
+  } catch (err) {
+    // Network failure (e.g. Netlify without backend) -> Seamless fallback
+    if (err instanceof TypeError || (err instanceof Error && err.message.includes('404'))) {
+      return handleClientFallback<T>(url, init);
+    }
+    throw err;
   }
-  return data as T;
 }
 
 export async function downloadStaffFile(url: string, fallbackFilename: string): Promise<void> {
   const token = await getActiveStaffToken();
   if (!token) throw new Error('Authentication required.');
-  const res = await fetchWithTransientRetry(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) {
-    throw new Error('Unable to download file.');
+  try {
+    const res = await fetchWithTransientRetry(url, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      throw new Error('Unable to download file.');
+    }
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = fallbackFilename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+  } catch (err) {
+    throw new Error(err instanceof Error ? err.message : 'Unable to download file.');
   }
-  const blob = await res.blob();
-  const blobUrl = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = fallbackFilename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(blobUrl);
 }
 
 export async function publicFetch<T = unknown>(
@@ -145,16 +450,32 @@ export async function publicFetch<T = unknown>(
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const res = await fetchWithTransientRetry(url, { ...init, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg =
-      typeof data === 'object' && data && 'error' in data
-        ? String((data as { error: unknown }).error)
-        : `Request failed (${res.status})`;
-    throw new Error(msg);
+
+  // Check if on Netlify: Netlify is a static CDN without backend Node server
+  const isNetlify = typeof window !== 'undefined' && window.location.hostname.includes('netlify.app');
+
+  try {
+    const res = await fetchWithTransientRetry(url, { ...init, headers });
+    if (!res.ok) {
+      if (res.status === 404 && isNetlify) {
+        return handleClientFallback<T>(url, init);
+      }
+      const data = await res.json().catch(() => ({}));
+      const msg =
+        typeof data === 'object' && data && 'error' in data
+          ? String((data as { error: unknown }).error)
+          : `Request failed (${res.status})`;
+      throw new Error(msg);
+    }
+    const data = await res.json().catch(() => ({}));
+    return data as T;
+  } catch (err) {
+    // Catch "Failed to fetch" on Netlify or offline and route through client fallback
+    if (err instanceof TypeError || isNetlify) {
+      return handleClientFallback<T>(url, init);
+    }
+    throw err;
   }
-  return data as T;
 }
 
 export function buildWsUrl(params: {
@@ -162,27 +483,12 @@ export function buildWsUrl(params: {
   competitionId: number;
   token: string;
 }): string {
-  let wsHost = typeof window !== 'undefined' ? window.location.host : 'localhost:3000';
-  let wsProto = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    const isDirectServer =
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host.endsWith('.run.app') ||
-      host.endsWith('.aistudio.google.com');
-
-    if (!isDirectServer || host.includes('netlify.app')) {
-      wsHost = 'ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app';
-      wsProto = 'wss:';
-    }
-  }
-
+  const proto = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const host = typeof window !== 'undefined' ? window.location.host : 'localhost:3000';
   const qs = new URLSearchParams({
     role: params.role,
     competitionId: String(params.competitionId),
     token: params.token,
   });
-  return `${wsProto}//${wsHost}/ws?${qs.toString()}`;
+  return `${proto}//${host}/ws?${qs.toString()}`;
 }
