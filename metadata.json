@@ -1,0 +1,6 @@
+{
+  "name": "NOOR SHOW 26 — Live Quiz Management Platform",
+  "description": "Official multi-competition live quiz and competition management platform for NOOR SHOW 26 with real-time synchronization, role-based dashboards, AI Word question import, and reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@custom-variant sm {
+  @media (width >= 40rem) {
+    :where(html:not(.ns-forced-desktop-mobile)) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant md {
+  @media (width >= 48rem) {
+    :where(html:not(.ns-forced-desktop-mobile)) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant lg {
+  @media (width >= 64rem) {
+    :where(html:not(.ns-forced-desktop-mobile)) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant xl {
+  @media (width >= 80rem) {
+    :where(html:not(.ns-forced-desktop-mobile)) & {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --font-sans: "Nippo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-noor-lime: #A4CE39;
+  --color-noor-green: #23A447;
+  --color-noor-emerald: #1F9D42;
+  --color-noor-purple: #662D91;
+  --color-noor-flame: #F04E23;
+  --color-noor-orange: #F58220;
+  --color-noor-amber: #FDB913;
+  --color-noor-charcoal: #231F20;
+  --color-noor-surface: #F8FAF9;
+  --color-noor-border: #E2E8E4;
+}
+
+@layer base {
+  html.ns-forced-desktop-mobile {
+    zoom: var(--ns-mobile-zoom, 1);
+  }
+
+  html,
+  body {
+    font-family: "Nippo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #F8FAF9;
+    color: #231F20;
+    color-scheme: light;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  html.ns-forced-desktop-mobile input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  html.ns-forced-desktop-mobile select,
+  html.ns-forced-desktop-mobile textarea {
+    font-size: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+html.ns-forced-desktop-mobile .min-h-dvh {
+  min-height: calc(100dvh / var(--ns-mobile-zoom, 1));
+}
+
+html.ns-forced-desktop-mobile .h-dvh {
+  height: calc(100dvh / var(--ns-mobile-zoom, 1));
+}
+
+html.ns-forced-desktop-mobile .min-h-screen {
+  min-height: calc(100vh / var(--ns-mobile-zoom, 1));
+}
+
+html.ns-forced-desktop-mobile .h-screen {
+  height: calc(100vh / var(--ns-mobile-zoom, 1));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bg-noor-gradient {
+  background-image: linear-gradient(135deg, #A4CE39 0%, #23A447 100%);
+}
+
+.bg-noor-gradient-horizontal {
+  background-image: linear-gradient(90deg, #A4CE39 0%, #23A447 100%);
+}
+
+.bg-noor-flame-gradient {
+  background-image: linear-gradient(135deg, #F04E23 0%, #F58220 55%, #FDB913 100%);
+}
+
+.text-noor-gradient {
+  background-image: linear-gradient(135deg, #7CB322 0%, #1F9D42 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #231F20 !important;
+  }
+}
+
+@keyframes nsBalloonFloat {
+  0% {
+    transform: translateY(24px) scale(0.9) rotate(-4deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(-28px) scale(1.04) rotate(5deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-76px) scale(0.96) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+@keyframes nsConfettiDrop {
+  0% {
+    transform: translateY(-16px) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(58px) rotate(220deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes nsSadSway {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(3px) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(2px) rotate(6deg);
+  }
+}
+
+@keyframes nsTearDrop {
+  0% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(22px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.ns-balloon-float {
+  animation: nsBalloonFloat 3.4s ease-in-out infinite;
+}
+
+.ns-confetti-drop {
+  animation: nsConfettiDrop 2.6s ease-out infinite;
+}
+
+.ns-sad-sway {
+  animation: nsSadSway 2.4s ease-in-out infinite;
+}
+
+.ns-tear-drop {
+  animation: nsTearDrop 1.8s ease-in infinite;
+}
+

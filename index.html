@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      (function () {
+        try {
+          var iw = window.innerWidth || document.documentElement.clientWidth || 0;
+          var ih = window.innerHeight || document.documentElement.clientHeight || 0;
+          var sw = window.screen && window.screen.width ? window.screen.width : 0;
+          var aw = window.screen && window.screen.availWidth ? window.screen.availWidth : 0;
+          var minSw = sw > 0 && aw > 0 ? Math.min(sw, aw) : sw || aw;
+          var ow = window.outerWidth || 0;
+          var isTouch =
+            (window.matchMedia &&
+              (window.matchMedia('(pointer: coarse)').matches ||
+                window.matchMedia('(any-pointer: coarse)').matches)) ||
+            (navigator.maxTouchPoints || 0) > 0;
+          var noHover = window.matchMedia ? window.matchMedia('(hover: none)').matches : false;
+          var narrowScreen = (minSw > 0 && minSw < 768) || (ow > 0 && ow < 768);
+          var portraitForced = isTouch && noHover && iw >= 900 && ih > iw * 1.55;
+          if (iw >= 768 && (narrowScreen || portraitForced)) {
+            var targetW = minSw > 0 && minSw < 768 ? minSw : ow > 0 && ow < 768 ? ow : 412;
+            var z = Math.min(2.8, Math.max(1.4, iw / targetW));
+            document.documentElement.classList.add('ns-forced-desktop-mobile');
+            document.documentElement.style.setProperty('--ns-mobile-zoom', z.toFixed(4));
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>NOOR SHOW 26 — Live Quiz Management Platform</title>
+    <meta
+      name="description"
+      content="Official multi-competition live quiz and competition management platform for NOOR SHOW 26."
+    />
+    <meta name="theme-color" content="#1F9D42" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="NOOR SHOW 26" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <meta property="og:title" content="NOOR SHOW 26 — Live Quiz Management Platform" />
+    <meta
+      property="og:description"
+      content="Official multi-competition live quiz and competition management platform for NOOR SHOW 26."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=nippo@200,300,400,500,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8FAF9] text-[#231F20] antialiased selection:bg-[#A4CE39]/30 selection:text-[#231F20]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
