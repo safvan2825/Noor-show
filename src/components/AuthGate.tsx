@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, ShieldCheck, Smartphone, Eye, EyeOff, User, Lock, X, ArrowRight } from 'lucide-react';
-import { FourPointStar, NoorIcon } from './NoorBrand.tsx';
-import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { publicFetch, setStaffToken } from '../lib/api.ts';
 import type { StaffUser } from '../types/quiz.ts';
+import { CinematicHero } from './cinema/CinematicHero.tsx';
+import { ShowcaseSections } from './cinema/ShowcaseSections.tsx';
 
 type LoginRole = 'admin' | 'quizmaster' | 'candidate';
 
@@ -46,10 +46,39 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const openLoginModal = () => {
+  // Responsive & accessibility flags for 3D/WebGL hero optimization
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    let mq: MediaQueryList | null = null;
+    const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    if (typeof window.matchMedia === 'function') {
+      mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mq.addEventListener('change', onMotionChange);
+    }
+    return () => {
+      window.removeEventListener('resize', onResize);
+      mq?.removeEventListener('change', onMotionChange);
+    };
+  }, []);
+
+  const openLoginModal = useCallback((preferredTab?: LoginRole) => {
+    if (preferredTab) {
+      setActiveTab(preferredTab);
+    }
+    setError(null);
     setLoginClosing(false);
     setShowLoginModal(true);
-  };
+  }, []);
 
   const closeLoginModal = useCallback(() => {
     setLoginClosing(true);
@@ -65,7 +94,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
     return () => window.clearTimeout(timer);
   }, [loginClosing]);
 
-  // Lock background scrolling while open (scroll position is preserved) and close on Escape.
+  // Lock background scrolling while open and close on Escape.
   useEffect(() => {
     if (!showLoginModal) return;
     const { body } = document;
@@ -162,96 +191,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   };
 
   return (
-    <div className="relative min-h-dvh bg-[#801313] text-[#231F20] flex flex-col justify-between overflow-x-hidden selection:bg-[#A4CE39]/30 selection:text-white">
-      {/* Official Poster Artwork Cinematic Background */}
-      <div
-        className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-90"
-        style={{
-          backgroundImage: `url('/assets/aistudio/file_00000000cf748210a4dd66a5002891fc_906de340.png')`,
-        }}
-      />
-      <div className="absolute inset-0 bg-black/15 pointer-events-none" />
+    <div className="relative min-h-dvh bg-[#0C0507] text-[#FBF1DD] overflow-x-clip selection:bg-[#FDB913]/30 selection:text-white">
+      {/* Focused 4-Section Public Homepage: 1. Hero + Compact Menu · 2. About · 3. Countdown · 4. Footer */}
+      <main>
+        <CinematicHero
+          isMobile={isMobile}
+          reducedMotion={reducedMotion}
+          onLoginClick={() => openLoginModal('admin')}
+        />
 
-      {/* Top Header matching IMG_20261217_091959 exactly — No white box */}
-      <header className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
-        {/* Left: White logo + text + vertical divider + Official Competition Control System */}
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 select-none">
-            <NoorIcon className="h-9 sm:h-11 w-auto shrink-0" color="#FFFFFF" />
-            <div className="flex flex-col leading-none">
-              <span className="font-black tracking-wider text-sm sm:text-base text-white uppercase">
-                NOOR
-              </span>
-              <span className="font-black tracking-wider text-sm sm:text-base text-white uppercase mt-0.5">
-                SHOW 26
-              </span>
-              <span className="text-[9px] sm:text-[10px] text-white/90 font-medium tracking-normal mt-1">
-                Rekindle the Legacy
-              </span>
-            </div>
-          </div>
-
-          {/* Thin vertical separator line */}
-          <div className="hidden sm:block w-[1.5px] h-9 bg-white/70 mx-1 sm:mx-2 shrink-0" />
-
-          {/* Official Competition Control System with cream diamond star */}
-          <div className="hidden sm:flex items-center gap-2 text-white">
-            <FourPointStar className="w-4 h-4 text-[#FDF5E2] shrink-0" color="#FDF5E2" />
-            <div className="flex flex-col text-xs font-semibold leading-tight text-white/95">
-              <span>Official Competition</span>
-              <span>Control System</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Center / ambient wavy lines like in the poster reference */}
-        <div className="hidden lg:flex items-center justify-center flex-1 px-4 pointer-events-none opacity-45">
-          <svg className="w-28 h-6 text-[#E03A14]" viewBox="0 0 100 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M0 5 C20 0 35 10 50 5 C65 0 80 10 100 5" />
-            <path d="M0 10 C20 5 35 15 50 10 C65 5 80 15 100 10" />
-            <path d="M0 15 C20 10 35 20 50 15 C65 10 80 20 100 15" />
-          </svg>
-        </div>
-
-        {/* Right: Install PWA (subtle pill) & Cream Pill Login Button */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <PWAInstallButton
-            compact
-            className="rounded-full bg-white/15 hover:bg-white/25 text-white border-white/25 backdrop-blur-xs text-xs px-3.5 py-2"
-          />
-          <button
-            type="button"
-            onClick={openLoginModal}
-            className="px-6 py-2 rounded-full bg-[#FDF5E2] hover:bg-white text-[#4A1118] text-sm font-bold shadow-md inline-flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <User className="w-4 h-4 text-[#4A1118] stroke-[2.2]" />
-            <span>Login</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main Center Area (Poster Showcase) */}
-      <main className="relative z-20 flex-1 w-full max-w-5xl mx-auto px-4 py-10 flex flex-col items-center justify-end">
-        {/* Bottom Event Badge matching poster artwork */}
-        <div className="w-full max-w-xl bg-black/50 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-around gap-3 text-white text-xs sm:text-sm font-medium shadow-2xl">
-          <div className="flex items-center gap-2">
-            <span className="text-amber-400 font-bold">📅 30 - 31</span>
-            <span>DECEMBER 2026</span>
-          </div>
-          <div className="hidden sm:block w-px h-5 bg-white/20" />
-          <div className="flex items-center gap-2 text-center sm:text-left">
-            <span className="text-amber-400 font-bold">📍</span>
-            <span>Noorul Huda Centre for Excellence Madannoor</span>
-          </div>
-        </div>
+        <ShowcaseSections reducedMotion={reducedMotion} />
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-20 w-full max-w-6xl mx-auto px-4 py-4 text-center text-xs text-white/70">
-        NOOR SHOW 26 · Rekindle the Legacy
-      </footer>
-
-      {/* Sign-in panel — recreated from the original NOOR SHOW 26 poster */}
+      {/* Preserved Sign-In Panel (Admin · Quizmaster · Candidate) */}
       {showLoginModal && (
         <div
           data-state={loginClosing ? 'closing' : 'open'}
@@ -267,14 +219,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             }}
           >
             <div className="ns-login-frame ns-login-font relative w-full max-w-[33rem]">
-              {/* Offset poster-style corner brackets */}
               <span className="ns-login-bracket ns-login-bracket--tl" aria-hidden="true" />
               <span className="ns-login-bracket ns-login-bracket--br" aria-hidden="true" />
               <span className="ns-login-cut-accent" aria-hidden="true" />
 
               <div className="ns-login-panel px-5 pt-8 pb-6 min-[400px]:px-7 sm:px-10 sm:pt-10 sm:pb-9">
-
-                {/* Close button */}
                 <button
                   type="button"
                   onClick={closeLoginModal}
@@ -284,7 +233,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   <X className="w-5 h-5 stroke-[2.2]" />
                 </button>
 
-                {/* Heading */}
                 <h2
                   id="ns-login-title"
                   className="text-[2rem] leading-none sm:text-[2.6rem] font-bold text-[#5E1018] tracking-[-0.01em] pr-12"
@@ -292,7 +240,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   Sign In
                 </h2>
 
-                {/* Role segmented control */}
                 <div
                   role="tablist"
                   aria-label="Sign in role"
@@ -316,7 +263,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                           type="button"
                           role="tab"
                           aria-selected={isActive}
-                          onClick={() => { setActiveTab(tab.id); setError(null); }}
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            setError(null);
+                          }}
                           className={`flex-auto min-w-0 min-h-[44px] sm:min-h-[48px] px-0.5 min-[360px]:px-1 sm:px-2 rounded-[12px] text-[11.5px] tracking-[-0.01em] min-[400px]:text-[13.5px] sm:text-[15px] font-semibold flex items-center justify-center gap-1 sm:gap-2 transition-all duration-200 ${
                             isActive
                               ? 'ns-login-tab-active text-white'
@@ -345,9 +295,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   </div>
                 )}
 
-                {/* Admin Form */}
                 {activeTab === 'admin' && (
-                  <form onSubmit={handleAdminPasswordLogin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                  <form
+                    onSubmit={handleAdminPasswordLogin}
+                    className="mt-6 sm:mt-7 space-y-4 sm:space-y-5"
+                  >
                     <div className="relative">
                       <User className={fieldIconClass} />
                       <input
@@ -391,9 +343,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   </form>
                 )}
 
-                {/* Quizmaster Form */}
                 {activeTab === 'quizmaster' && (
-                  <form onSubmit={handleQuizmasterLogin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                  <form
+                    onSubmit={handleQuizmasterLogin}
+                    className="mt-6 sm:mt-7 space-y-4 sm:space-y-5"
+                  >
                     <div className="relative">
                       <User className={fieldIconClass} />
                       <input
@@ -437,9 +391,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   </form>
                 )}
 
-                {/* Candidate Form */}
                 {activeTab === 'candidate' && (
-                  <form onSubmit={handleCandidateJoin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                  <form
+                    onSubmit={handleCandidateJoin}
+                    className="mt-6 sm:mt-7 space-y-4 sm:space-y-5"
+                  >
                     <div className="relative">
                       <KeyRound className={fieldIconClass} />
                       <input
@@ -461,7 +417,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                 )}
               </div>
 
-              {/* Golden-orange diamond, top centre */}
               <div
                 aria-hidden="true"
                 className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none"

@@ -4587,5 +4587,83 @@ export function createApiRouter(): Router {
     }
   });
 
+  // ==================== PUBLIC HOMEPAGE SHOWCASE ====================
+
+  router.get('/public/showcase', async (_req, res) => {
+    try {
+      await ensureDatabaseSchema();
+      const [compRows, snapRows] = await Promise.all([
+        withDbRetry(() =>
+          db
+            .select({
+              id: competitions.id,
+              name: competitions.name,
+              description: competitions.description,
+              category: competitions.category,
+              mode: competitions.mode,
+              teamSize: competitions.teamSize,
+              status: competitions.status,
+              scheduledAt: competitions.scheduledAt,
+              createdAt: competitions.createdAt,
+            })
+            .from(competitions)
+            .orderBy(desc(competitions.createdAt)),
+        ),
+        withDbRetry(() =>
+          db
+            .select({
+              id: finalisationSnapshots.id,
+              competitionId: finalisationSnapshots.competitionId,
+              version: finalisationSnapshots.version,
+              rankingsJson: finalisationSnapshots.rankingsJson,
+              teamStandingsJson: finalisationSnapshots.teamStandingsJson,
+              createdAt: finalisationSnapshots.createdAt,
+            })
+            .from(finalisationSnapshots)
+            .orderBy(desc(finalisationSnapshots.createdAt))
+            .limit(8),
+        ),
+      ]);
+
+      const compNameById = new Map(compRows.map((c) => [c.id, c.name]));
+      const results = snapRows.map((snap) => {
+        const rankings = Array.isArray(snap.rankingsJson)
+          ? (snap.rankingsJson as Array<Record<string, unknown>>)
+              .slice(0, 3)
+              .map((r) => ({
+                rank: Number(r.rank || 0),
+                participantCode: String(r.participantCode || ''),
+                teams: Array.isArray(r.teams) ? r.teams.map(String) : [],
+                totalScore: Number(r.totalScore || 0),
+              }))
+          : [];
+        const teamStandings = Array.isArray(snap.teamStandingsJson)
+          ? (snap.teamStandingsJson as Array<Record<string, unknown>>).map((t) => ({
+              team: String(t.team || ''),
+              totalScore: Number(t.totalScore || 0),
+              participantsCount: Number(t.participantsCount || 0),
+            }))
+          : [];
+        return {
+          id: snap.id,
+          competitionId: snap.competitionId,
+          competitionName: compNameById.get(snap.competitionId) || 'NOOR SHOW 26 Quiz',
+          version: snap.version,
+          createdAt: snap.createdAt,
+          podium: rankings,
+          teamStandings,
+        };
+      });
+
+      res.json({
+        competitions: compRows,
+        results,
+      });
+    } catch (err) {
+      console.error('Public showcase error:', err);
+      res.status(503).json({ competitions: [], results: [] });
+    }
+  });
+
   return router;
 }

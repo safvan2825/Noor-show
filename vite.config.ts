@@ -153,6 +153,9 @@ export default defineConfig(() => {
         'react-dom/client',
         'motion/react',
         'lucide-react',
+        'three',
+        'gsap',
+        'gsap/ScrollTrigger',
       ],
     },
     resolve: {

@@ -351,6 +351,24 @@ function handleClientFallback<T>(url: string, init: RequestInit = {}): T {
     } as T;
   }
 
+  if (cleanUrl.endsWith('/api/public/showcase')) {
+    const comps = getStored<CompetitionSummary[]>('competitions', SEED_COMPETITIONS).map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description,
+      category: c.category,
+      mode: c.mode,
+      teamSize: c.teamSize,
+      status: c.status,
+      scheduledAt: c.scheduledAt,
+      createdAt: c.createdAt,
+    }));
+    return {
+      competitions: comps,
+      results: [],
+    } as T;
+  }
+
   // 12. Fallback empty results / QR data
   if (cleanUrl.includes('/results')) {
     return { snapshots: [], rounds: [], podium: [] } as T;

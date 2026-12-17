@@ -261,9 +261,7 @@
 
 .ns-login-overlay {
   background:
-    radial-gradient(120% 90% at 50% 45%, rgba(40, 8, 10, 0.45) 0%, rgba(14, 4, 5, 0.72) 100%);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+    radial-gradient(120% 90% at 50% 45%, rgba(40, 8, 10, 0.56) 0%, rgba(12, 3, 5, 0.84) 100%);
   animation: nsLoginOverlayIn 260ms ease-out both;
 }
 .ns-login-overlay[data-state="closing"] {
@@ -420,4 +418,208 @@
   .ns-login-bracket { width: 60px; height: 60px; }
   .ns-login-bracket--tl { top: -8px; left: -8px; }
   .ns-login-bracket--br { bottom: -8px; right: -8px; }
+}
+
+/* ============================================================
+   NOOR SHOW 26 — Cinematic 3D Homepage Atmosphere & Motion
+   ============================================================ */
+.font-cinema-display {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+.font-cinema-body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@keyframes nsCloudDriftSlow {
+  0% { transform: translate3d(0%, 0, 0) scale(1.06); }
+  50% { transform: translate3d(-3.2%, 0.8%, 0) scale(1.09); }
+  100% { transform: translate3d(0%, 0, 0) scale(1.06); }
+}
+
+@keyframes nsCloudDriftCounter {
+  0% { transform: translate3d(-2.5%, 0.5%, 0) scale(1.1); }
+  50% { transform: translate3d(1.8%, -0.6%, 0) scale(1.06); }
+  100% { transform: translate3d(-2.5%, 0.5%, 0) scale(1.1); }
+}
+
+@keyframes nsFogFlow {
+  0%, 100% { transform: translate3d(-2%, 0, 0); opacity: 0.42; }
+  50% { transform: translate3d(2%, -8px, 0); opacity: 0.62; }
+}
+
+@keyframes nsLanternCycle {
+  0%, 100% {
+    opacity: 0.58;
+    transform: translate3d(-50%, -50%, 0) scale(0.92);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.14);
+  }
+  70% {
+    opacity: 0.86;
+    transform: translate3d(-50%, -50%, 0) scale(1.04);
+  }
+}
+
+@keyframes nsBeamSweepRotate {
+  0% {
+    transform: rotate(-8deg) scaleX(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: rotate(6deg) scaleX(1.04);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(-8deg) scaleX(0.96);
+    opacity: 0.72;
+  }
+}
+
+@keyframes nsBeamCorePulse {
+  0%, 100% { opacity: 0.45; }
+  45% { opacity: 0.88; }
+}
+
+@keyframes nsOceanSwellBack {
+  0%, 100% { transform: translate3d(-1.4%, 0, 0); }
+  50% { transform: translate3d(1.4%, -5px, 0); }
+}
+
+@keyframes nsOceanSwellFront {
+  0%, 100% { transform: translate3d(1.6%, 2px, 0); }
+  50% { transform: translate3d(-1.8%, -7px, 0); }
+}
+
+@keyframes nsHeroTitleReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nsHeroSubReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ns-cloud-drift-slow {
+  animation: nsCloudDriftSlow 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ns-cloud-drift-counter {
+  animation: nsCloudDriftCounter 44s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ns-fog-flow {
+  animation: nsFogFlow 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ns-lantern-cycle {
+  animation: nsLanternCycle 5.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ns-beam-sweep-rotate {
+  animation: nsBeamSweepRotate 11s ease-in-out infinite;
+  transform-origin: 95% 86%;
+  will-change: transform, opacity;
+}
+
+.ns-beam-core-pulse {
+  animation: nsBeamCorePulse 5.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.ns-ocean-swell-back {
+  animation: nsOceanSwellBack 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ns-ocean-swell-front {
+  animation: nsOceanSwellFront 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ns-hero-title-in {
+  animation: nsHeroTitleReveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.ns-hero-sub-in {
+  animation: nsHeroSubReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 320ms both;
+}
+
+.ns-hero-cta-in {
+  animation: nsHeroSubReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 480ms both;
+}
+
+/* Pause offscreen hero animations automatically when scrolled out */
+.ns-hero-paused .ns-cloud-drift-slow,
+.ns-hero-paused .ns-cloud-drift-counter,
+.ns-hero-paused .ns-fog-flow,
+.ns-hero-paused .ns-lantern-cycle,
+.ns-hero-paused .ns-beam-sweep-rotate,
+.ns-hero-paused .ns-beam-core-pulse,
+.ns-hero-paused .ns-ocean-swell-back,
+.ns-hero-paused .ns-ocean-swell-front,
+.ns-hero-paused .ns-leaf-sway,
+.ns-hero-paused .ns-scroll-bounce {
+  animation-play-state: paused !important;
+}
+
+/* Footer delicate floating golden particles */
+@keyframes nsFooterMote {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(10px, -42px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.ns-footer-mote {
+  animation: nsFooterMote var(--mote-dur, 7.5s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-cloud-drift-slow,
+  .ns-cloud-drift-counter,
+  .ns-fog-flow,
+  .ns-lantern-cycle,
+  .ns-beam-sweep-rotate,
+  .ns-beam-core-pulse,
+  .ns-ocean-swell-back,
+  .ns-ocean-swell-front,
+  .ns-hero-title-in,
+  .ns-hero-sub-in,
+  .ns-hero-cta-in,
+  .ns-footer-mote {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
