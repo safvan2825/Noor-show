@@ -228,3 +228,61 @@ html.ns-forced-desktop-mobile .h-screen {
   animation: nsTearDrop 1.8s ease-in infinite;
 }
 
+@keyframes nsWaveDrift1 {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-16px) translateY(-5px); }
+}
+
+@keyframes nsWaveDrift2 {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(20px) translateY(-7px); }
+}
+
+@keyframes nsWaveDrift3 {
+  0%, 100% { transform: translateX(0px) translateY(0px); }
+  50% { transform: translateX(-10px) translateY(-3px); }
+}
+
+@keyframes nsLanternPulse {
+  0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 10px rgba(253,185,19,0.7)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 22px rgba(253,185,19,0.95)); }
+}
+
+@keyframes nsBeamSweep {
+  0%, 100% { opacity: 0.5; transform: scaleX(0.98); }
+  50% { opacity: 0.78; transform: scaleX(1.02); }
+}
+
+@keyframes nsLeafSway {
+  0%, 100% { transform: rotate(0deg); }
+  33% { transform: rotate(1.6deg) translateY(-2px); }
+  66% { transform: rotate(-1.4deg) translateY(1px); }
+}
+
+@keyframes nsBubbleFloat {
+  0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+  20% { opacity: 0.75; }
+  100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+}
+
+@keyframes nsDustDrift {
+  0% { transform: translateY(0px) translateX(0px) scale(0.6); opacity: 0; }
+  30% { opacity: 0.85; }
+  100% { transform: translateY(-60px) translateX(20px) scale(1.1); opacity: 0; }
+}
+
+@keyframes nsScrollBounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+  60% { transform: translateY(-3px); }
+}
+
+.ns-wave-layer-1 { animation: nsWaveDrift1 7s ease-in-out infinite; }
+.ns-wave-layer-2 { animation: nsWaveDrift2 9s ease-in-out infinite; }
+.ns-wave-layer-3 { animation: nsWaveDrift3 5.5s ease-in-out infinite; }
+.ns-lantern-glow { animation: nsLanternPulse 3.5s ease-in-out infinite; }
+.ns-beam-sweep { animation: nsBeamSweep 4s ease-in-out infinite; transform-origin: right center; }
+.ns-leaf-sway { animation: nsLeafSway 6s ease-in-out infinite; transform-origin: bottom center; }
+.ns-scroll-bounce { animation: nsScrollBounce 2.5s infinite; }
+
+
