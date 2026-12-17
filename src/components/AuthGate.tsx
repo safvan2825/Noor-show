@@ -100,6 +100,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           password: adminPassword,
         }),
       });
+      if (!data?.token || !data?.user) {
+        throw new Error('Authentication server did not return valid session credentials.');
+      }
       setStaffToken(data.token);
       onStaffAuthenticated(data.user);
     } catch (err) {
@@ -121,6 +124,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           body: JSON.stringify({ username: username.trim(), password }),
         },
       );
+      if (!data?.token || !data?.user) {
+        throw new Error('Authentication server did not return valid session credentials.');
+      }
       setStaffToken(data.token);
       onStaffAuthenticated(data.user);
     } catch (err) {

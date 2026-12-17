@@ -5,7 +5,19 @@ import { db, isTransientDbError, withDbRetry } from '../db/index.ts';
 import { adminAccounts, quizmasterAssignments, quizmasters } from '../db/schema.ts';
 
 const SESSION_SECRET =
-  process.env['SESSION_SECRET'] || crypto.randomBytes(32).toString('hex');
+  process.env['SESSION_SECRET'] ||
+  crypto
+    .createHmac('sha256', 'ns26-session-signing-key')
+    .update(
+      [
+        process.env['SQL_HOST'] || '',
+        process.env['SQL_DB_NAME'] || '',
+        process.env['SQL_USER'] || '',
+        process.env['SQL_PASSWORD'] || '',
+        process.env['GEMINI_API_KEY'] || '',
+      ].join('|') || 'noorshow26-local-dev',
+    )
+    .digest('hex');
 
 export interface StaffPrincipal {
   role: 'admin' | 'quizmaster';

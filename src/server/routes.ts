@@ -7,6 +7,7 @@ import QRCode from 'qrcode';
 import * as XLSX from 'xlsx';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { db, isTransientDbError, withDbRetry } from '../db/index.ts';
+import { ensureDatabaseSchema } from '../db/ensureSchema.ts';
 import {
   adminAccounts,
   answers,
@@ -369,7 +370,9 @@ export async function migrateToOriginalMarksScoring(): Promise<void> {
 
 export function createApiRouter(): Router {
   const router = express.Router();
-  void migrateToOriginalMarksScoring();
+  void ensureDatabaseSchema()
+    .then(() => migrateToOriginalMarksScoring())
+    .catch((err) => console.error('Startup schema/migration warning:', err));
 
   // ==================== AUTH ====================
 
@@ -402,13 +405,14 @@ export function createApiRouter(): Router {
         res.json({ hasAdminAccount: true });
         return;
       }
+      await ensureDatabaseSchema();
       const existing = await withDbRetry(() =>
         db.select({ id: adminAccounts.id }).from(adminAccounts).limit(1),
       );
       res.json({ hasAdminAccount: existing.length > 0 });
     } catch (err) {
       console.error('Admin status error:', err);
-      res.json({ hasAdminAccount: true });
+      res.status(503).json({ error: 'Database is waking up.', hasAdminAccount: true });
     }
   });
 
@@ -432,6 +436,7 @@ export function createApiRouter(): Router {
         return;
       }
 
+      await ensureDatabaseSchema();
       const existing = await withDbRetry(() =>
         db.select({ id: adminAccounts.id }).from(adminAccounts).limit(1),
       );
@@ -512,6 +517,7 @@ export function createApiRouter(): Router {
         return;
       }
 
+      await ensureDatabaseSchema();
       const rows = await withDbRetry(() =>
         db
           .select()
@@ -519,8 +525,27 @@ export function createApiRouter(): Router {
           .orderBy(asc(adminAccounts.id))
           .limit(1),
       );
-      const admin = rows[0];
-      if (!admin || admin.username !== username || !verifyPassword(password, admin.passwordHash)) {
+      let admin = rows[0];
+      if (!admin) {
+        if (username.length < 3 || password.length < 6) {
+          res.status(400).json({
+            error: 'Username (min 3 characters) and password (min 6 characters) are required for initial administrator setup.',
+          });
+          return;
+        }
+        const [created] = await withDbRetry(() =>
+          db
+            .insert(adminAccounts)
+            .values({
+              username,
+              displayName: 'NOOR SHOW 26 Administrator',
+              passwordHash: hashPassword(password),
+              isActive: true,
+            })
+            .returning(),
+        );
+        admin = created;
+      } else if (admin.username !== username || !verifyPassword(password, admin.passwordHash)) {
         res.status(401).json({ error: 'Invalid administrator username or password.' });
         return;
       }

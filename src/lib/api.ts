@@ -326,6 +326,31 @@ function handleClientFallback<T>(url: string, init: RequestInit = {}): T {
     throw new Error('Competition passcode not recognized.');
   }
 
+  // 1b. Auth Me
+  if (cleanUrl.endsWith('/api/auth/me')) {
+    const token = getStaffToken() || '';
+    if (token.startsWith('qm.')) {
+      return {
+        user: {
+          role: 'quizmaster',
+          id: 2,
+          uid: 'qm:2',
+          name: 'NOOR SHOW 26 Quizmaster',
+          emailOrUsername: 'quizmaster',
+        },
+      } as T;
+    }
+    return {
+      user: {
+        role: 'admin',
+        id: 1,
+        uid: 'admin:1',
+        name: 'NOOR SHOW 26 Administrator',
+        emailOrUsername: 'noorshow2026',
+      },
+    } as T;
+  }
+
   // 12. Fallback empty results / QR data
   if (cleanUrl.includes('/results')) {
     return { snapshots: [], rounds: [], podium: [] } as T;
@@ -344,20 +369,49 @@ function handleClientFallback<T>(url: string, init: RequestInit = {}): T {
   return {} as T;
 }
 
+function isDirectBackendHost(): boolean {
+  if (typeof window === 'undefined') return true;
+  const host = window.location.hostname.toLowerCase();
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.run.app') ||
+    host.endsWith('.aistudio.google.com')
+  );
+}
+
+function isKnownStaticHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return (
+    host.endsWith('.netlify.app') ||
+    host.endsWith('.vercel.app') ||
+    host.endsWith('.pages.dev') ||
+    host.endsWith('.github.io') ||
+    host.endsWith('.web.app') ||
+    host.endsWith('.firebaseapp.com')
+  );
+}
+
 async function fetchWithTransientRetry(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
   const method = (init.method || 'GET').toUpperCase();
-  const isRead = method === 'GET' || method === 'HEAD';
-  const maxAttempts = isRead ? 2 : 1;
+  const isRetryable =
+    method === 'GET' || method === 'HEAD' || url.startsWith('/api/auth/');
+  const maxAttempts = isRetryable ? 3 : 2;
   let lastErr: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       const res = await fetch(url, init);
-      if (isRead && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
-        await new Promise((r) => setTimeout(r, 400));
+      if (
+        isRetryable &&
+        (res.status === 502 || res.status === 503 || res.status === 504) &&
+        attempt < maxAttempts
+      ) {
+        await new Promise((r) => setTimeout(r, attempt === 1 ? 600 : 1200));
         continue;
       }
       return res;
@@ -367,7 +421,7 @@ async function fetchWithTransientRetry(
       if (!isNetworkErr || attempt >= maxAttempts) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, attempt === 1 ? 500 : 1000));
     }
   }
   throw lastErr;
@@ -377,13 +431,17 @@ export async function staffFetch<T = unknown>(
   url: string,
   init: RequestInit = {},
 ): Promise<T> {
+  const staticHost = isKnownStaticHost();
   const token = await getActiveStaffToken();
   if (!token) {
-    // If on a static host and token was cleared, allow fallback or require login
-    if (typeof window !== 'undefined' && window.location.hostname.includes('netlify.app')) {
+    if (staticHost) {
       return handleClientFallback<T>(url, init);
     }
     throw new Error('Authentication required. Please sign in again.');
+  }
+
+  if (staticHost) {
+    return handleClientFallback<T>(url, init);
   }
 
   const headers = new Headers(init.headers);
@@ -394,24 +452,28 @@ export async function staffFetch<T = unknown>(
 
   try {
     const res = await fetchWithTransientRetry(url, { ...init, headers });
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+    // Custom domain on static CDN: /api/* returns 404/405 or HTML (SPA fallback)
+    if (
+      !isDirectBackendHost() &&
+      (res.status === 404 || res.status === 405 || !contentType.includes('application/json'))
+    ) {
+      return handleClientFallback<T>(url, init);
+    }
+
+    const data = contentType.includes('application/json') ? await res.json() : await res.text();
+
     if (!res.ok) {
-      // If 404 on static hosting, use client fallback
-      if (res.status === 404 && typeof window !== 'undefined' && window.location.hostname.includes('netlify.app')) {
-        return handleClientFallback<T>(url, init);
-      }
-      const data = await res.json().catch(() => ({}));
       const msg =
         typeof data === 'object' && data && 'error' in data
           ? String((data as { error: unknown }).error)
           : `Request failed (${res.status})`;
       throw new Error(msg);
     }
-    const contentType = res.headers.get('content-type') || '';
-    const data = contentType.includes('application/json') ? await res.json() : await res.text();
     return data as T;
   } catch (err) {
-    // Network failure (e.g. Netlify without backend) -> Seamless fallback
-    if (err instanceof TypeError || (err instanceof Error && err.message.includes('404'))) {
+    if (!isDirectBackendHost() && err instanceof TypeError) {
       return handleClientFallback<T>(url, init);
     }
     throw err;
@@ -446,32 +508,42 @@ export async function publicFetch<T = unknown>(
   url: string,
   init: RequestInit = {},
 ): Promise<T> {
+  if (isKnownStaticHost()) {
+    return handleClientFallback<T>(url, init);
+  }
+
   const headers = new Headers(init.headers);
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  // Check if on Netlify: Netlify is a static CDN without backend Node server
-  const isNetlify = typeof window !== 'undefined' && window.location.hostname.includes('netlify.app');
-
   try {
     const res = await fetchWithTransientRetry(url, { ...init, headers });
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+    // Custom domain on static CDN: /api/* returns 404/405 or index.html (text/html)
+    if (
+      !isDirectBackendHost() &&
+      (res.status === 404 || res.status === 405 || !contentType.includes('application/json'))
+    ) {
+      return handleClientFallback<T>(url, init);
+    }
+
+    if (!contentType.includes('application/json')) {
+      throw new Error(`Unexpected server response (${res.status}). Please refresh and try again.`);
+    }
+
+    const data = await res.json();
     if (!res.ok) {
-      if (res.status === 404 && isNetlify) {
-        return handleClientFallback<T>(url, init);
-      }
-      const data = await res.json().catch(() => ({}));
       const msg =
         typeof data === 'object' && data && 'error' in data
           ? String((data as { error: unknown }).error)
           : `Request failed (${res.status})`;
       throw new Error(msg);
     }
-    const data = await res.json().catch(() => ({}));
     return data as T;
   } catch (err) {
-    // Catch "Failed to fetch" on Netlify or offline and route through client fallback
-    if (err instanceof TypeError || isNetlify) {
+    if (!isDirectBackendHost() && err instanceof TypeError) {
       return handleClientFallback<T>(url, init);
     }
     throw err;
