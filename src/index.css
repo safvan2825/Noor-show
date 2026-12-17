@@ -1,37 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant sm {
-  @media (width >= 40rem) {
-    :where(html:not(.ns-forced-desktop-mobile)) & {
-      @slot;
-    }
-  }
-}
-
-@custom-variant md {
-  @media (width >= 48rem) {
-    :where(html:not(.ns-forced-desktop-mobile)) & {
-      @slot;
-    }
-  }
-}
-
-@custom-variant lg {
-  @media (width >= 64rem) {
-    :where(html:not(.ns-forced-desktop-mobile)) & {
-      @slot;
-    }
-  }
-}
-
-@custom-variant xl {
-  @media (width >= 80rem) {
-    :where(html:not(.ns-forced-desktop-mobile)) & {
-      @slot;
-    }
-  }
-}
-
 @theme {
   --font-sans: "Nippo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-noor-lime: #A4CE39;
@@ -47,10 +15,6 @@
 }
 
 @layer base {
-  html.ns-forced-desktop-mobile {
-    zoom: var(--ns-mobile-zoom, 1);
-  }
-
   html,
   body {
     font-family: "Nippo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -79,12 +43,6 @@
     }
   }
 
-  html.ns-forced-desktop-mobile input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  html.ns-forced-desktop-mobile select,
-  html.ns-forced-desktop-mobile textarea {
-    font-size: 16px;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -95,22 +53,6 @@
       scroll-behavior: auto !important;
     }
   }
-}
-
-html.ns-forced-desktop-mobile .min-h-dvh {
-  min-height: calc(100dvh / var(--ns-mobile-zoom, 1));
-}
-
-html.ns-forced-desktop-mobile .h-dvh {
-  height: calc(100dvh / var(--ns-mobile-zoom, 1));
-}
-
-html.ns-forced-desktop-mobile .min-h-screen {
-  min-height: calc(100vh / var(--ns-mobile-zoom, 1));
-}
-
-html.ns-forced-desktop-mobile .h-screen {
-  height: calc(100vh / var(--ns-mobile-zoom, 1));
 }
 
 .pt-safe {
