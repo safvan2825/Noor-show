@@ -1,9 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { KeyRound, ShieldCheck, UserCheck, Smartphone, Eye, EyeOff, User, Lock, X, LogIn } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { KeyRound, ShieldCheck, Smartphone, Eye, EyeOff, User, Lock, X, ArrowRight } from 'lucide-react';
 import { FourPointStar, NoorIcon } from './NoorBrand.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { publicFetch, setStaffToken } from '../lib/api.ts';
 import type { StaffUser } from '../types/quiz.ts';
+
+type LoginRole = 'admin' | 'quizmaster' | 'candidate';
+
+const roleTabs: { id: LoginRole; label: string; icon: typeof User }[] = [
+  { id: 'admin', label: 'Admin', icon: ShieldCheck },
+  { id: 'quizmaster', label: 'Quizmaster', icon: User },
+  { id: 'candidate', label: 'Candidate', icon: Smartphone },
+];
+
+const LOGIN_CLOSE_MS = 200;
+
+const fieldClass =
+  'ns-login-field w-full min-h-[52px] sm:min-h-[56px] pl-12 sm:pl-[3.25rem] py-3 rounded-[14px] border border-[#E3CFAD] text-base text-[#2B1A17] font-medium placeholder-[#6E5648] focus:outline-none focus:border-[#1F5A32] transition-all';
+const fieldIconClass =
+  'w-5 h-5 text-[#4A2C24] absolute left-4 sm:left-[1.15rem] top-1/2 -translate-y-1/2 pointer-events-none';
+const eyeButtonClass =
+  'absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-[#4A2C24] hover:text-[#1F5A32] hover:bg-[#F1E2C6] transition-colors';
+const submitClass =
+  'ns-login-submit w-full min-h-[54px] sm:min-h-[60px] rounded-[14px] text-white font-semibold text-[17px] sm:text-lg tracking-[0.01em] flex items-center justify-center gap-2.5 disabled:opacity-70';
 
 interface AuthGateProps {
   onStaffAuthenticated: (user: StaffUser) => void;
@@ -15,7 +34,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   onCandidateNavigate,
 }) => {
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'admin' | 'quizmaster' | 'candidate'>('admin');
+  const [loginClosing, setLoginClosing] = useState(false);
+  const [activeTab, setActiveTab] = useState<LoginRole>('admin');
   const [adminUsername, setAdminUsername] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [hasAdminAccount, setHasAdminAccount] = useState(true);
@@ -25,6 +45,41 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const openLoginModal = () => {
+    setLoginClosing(false);
+    setShowLoginModal(true);
+  };
+
+  const closeLoginModal = useCallback(() => {
+    setLoginClosing(true);
+  }, []);
+
+  // Finish the closing animation before unmounting the panel.
+  useEffect(() => {
+    if (!loginClosing) return;
+    const timer = window.setTimeout(() => {
+      setShowLoginModal(false);
+      setLoginClosing(false);
+    }, LOGIN_CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [loginClosing]);
+
+  // Lock background scrolling while open (scroll position is preserved) and close on Escape.
+  useEffect(() => {
+    if (!showLoginModal) return;
+    const { body } = document;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeLoginModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showLoginModal, closeLoginModal]);
 
   useEffect(() => {
     publicFetch<{ hasAdminAccount: boolean }>('/api/auth/admin/status')
@@ -160,7 +215,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           />
           <button
             type="button"
-            onClick={() => setShowLoginModal(true)}
+            onClick={openLoginModal}
             className="px-6 py-2 rounded-full bg-[#FDF5E2] hover:bg-white text-[#4A1118] text-sm font-bold shadow-md inline-flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <User className="w-4 h-4 text-[#4A1118] stroke-[2.2]" />
@@ -190,195 +245,226 @@ export const AuthGate: React.FC<AuthGateProps> = ({
         NOOR SHOW 26 · Rekindle the Legacy
       </footer>
 
-      {/* Login Modal / Floating Card matching reference artwork exactly */}
+      {/* Sign-in panel — recreated from the original NOOR SHOW 26 poster */}
       {showLoginModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs no-print animate-in fade-in duration-200">
-          <div className="absolute inset-0" onClick={() => setShowLoginModal(false)} />
-          
-          <div className="relative w-full max-w-lg bg-[#FFF9EE] border border-[#E8D9C2] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 z-10">
-            
-            {/* Close button */}
-            <button
-              type="button"
-              onClick={() => setShowLoginModal(false)}
-              className="absolute right-5 top-5 p-2 rounded-full bg-[#F2ECE1] text-[#5A6165] hover:text-[#231F20] hover:bg-[#E5DBCA] transition-colors"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </button>
+        <div
+          data-state={loginClosing ? 'closing' : 'open'}
+          className="ns-login-overlay fixed inset-0 z-50 overflow-y-auto overflow-x-hidden no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ns-login-title"
+        >
+          <div
+            className="min-h-full w-full flex items-center justify-center px-4 py-8 sm:p-8"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeLoginModal();
+            }}
+          >
+            <div className="ns-login-frame ns-login-font relative w-full max-w-[33rem]">
+              {/* Offset poster-style corner brackets */}
+              <span className="ns-login-bracket ns-login-bracket--tl" aria-hidden="true" />
+              <span className="ns-login-bracket ns-login-bracket--br" aria-hidden="true" />
+              <span className="ns-login-cut-accent" aria-hidden="true" />
 
-            {/* Top Decorative Sparkle */}
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rotate-45 bg-[#F58220] border-2 border-[#FFF9EE] rounded-sm shadow-xs" />
+              <div className="ns-login-panel px-5 pt-8 pb-6 min-[400px]:px-7 sm:px-10 sm:pt-10 sm:pb-9">
 
-            {/* Heading */}
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#231F20] tracking-tight">
-                Sign In
-              </h2>
-            </div>
+                {/* Close button */}
+                <button
+                  type="button"
+                  onClick={closeLoginModal}
+                  className="absolute right-9 top-4 sm:right-12 sm:top-5 w-9 h-9 rounded-full flex items-center justify-center text-[#7A4A3A] hover:text-[#5E1018] hover:bg-[#EFDDBF]/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5A32]/40"
+                  aria-label="Close sign in"
+                >
+                  <X className="w-5 h-5 stroke-[2.2]" />
+                </button>
 
-            {/* Role Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F2ECE1] rounded-2xl">
-              <button
-                type="button"
-                onClick={() => { setActiveTab('admin'); setError(null); }}
-                className={`min-h-[44px] px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  activeTab === 'admin'
-                    ? 'bg-[#1E4D2B] text-white shadow-md'
-                    : 'text-[#5A6165] hover:text-[#231F20]'
-                }`}
-              >
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Admin</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('quizmaster'); setError(null); }}
-                className={`min-h-[44px] px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  activeTab === 'quizmaster'
-                    ? 'bg-[#662D91] text-white shadow-md'
-                    : 'text-[#5A6165] hover:text-[#231F20]'
-                }`}
-              >
-                <UserCheck className="w-4 h-4 shrink-0" />
-                <span>Quizmaster</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('candidate'); setError(null); }}
-                className={`min-h-[44px] px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  activeTab === 'candidate'
-                    ? 'bg-[#231F20] text-white shadow-md'
-                    : 'text-[#5A6165] hover:text-[#231F20]'
-                }`}
-              >
-                <Smartphone className="w-4 h-4 shrink-0" />
-                <span>Candidate</span>
-              </button>
-            </div>
+                {/* Heading */}
+                <h2
+                  id="ns-login-title"
+                  className="text-[2rem] leading-none sm:text-[2.6rem] font-bold text-[#5E1018] tracking-[-0.01em] pr-12"
+                >
+                  Sign In
+                </h2>
 
-            {error && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                {error}
+                {/* Role segmented control */}
+                <div
+                  role="tablist"
+                  aria-label="Sign in role"
+                  className="ns-login-segment mt-6 sm:mt-7 flex items-stretch p-1 rounded-[16px] border border-[#E3CFAD]"
+                >
+                  {roleTabs.map((tab, index) => {
+                    const isActive = activeTab === tab.id;
+                    const prevActive = index > 0 && activeTab === roleTabs[index - 1].id;
+                    const Icon = tab.icon;
+                    return (
+                      <React.Fragment key={tab.id}>
+                        {index > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className={`self-center w-px h-6 shrink-0 transition-opacity ${
+                              isActive || prevActive ? 'opacity-0' : 'bg-[#D9C3A0] opacity-100'
+                            }`}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => { setActiveTab(tab.id); setError(null); }}
+                          className={`flex-auto min-w-0 min-h-[44px] sm:min-h-[48px] px-0.5 min-[360px]:px-1 sm:px-2 rounded-[12px] text-[11.5px] tracking-[-0.01em] min-[400px]:text-[13.5px] sm:text-[15px] font-semibold flex items-center justify-center gap-1 sm:gap-2 transition-all duration-200 ${
+                            isActive
+                              ? 'ns-login-tab-active text-white'
+                              : 'text-[#3A2420] hover:text-[#5E1018] hover:bg-[#EFDFC2]/70'
+                          }`}
+                        >
+                          <Icon
+                            className={`w-3.5 h-3.5 min-[400px]:w-4 min-[400px]:h-4 sm:w-[18px] sm:h-[18px] shrink-0 max-[339px]:hidden ${
+                              isActive ? 'text-white' : 'text-[#3A2420]'
+                            }`}
+                            strokeWidth={isActive ? 2.3 : 2}
+                          />
+                          <span className="truncate">{tab.label}</span>
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="mt-5 p-3.5 rounded-[12px] bg-[#FBE3DC] border border-[#E9B7A9] text-xs sm:text-[13px] text-[#8A1C1C] font-medium"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                {/* Admin Form */}
+                {activeTab === 'admin' && (
+                  <form onSubmit={handleAdminPasswordLogin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                    <div className="relative">
+                      <User className={fieldIconClass} />
+                      <input
+                        type="text"
+                        value={adminUsername}
+                        onChange={(e) => setAdminUsername(e.target.value)}
+                        placeholder="Username"
+                        aria-label="Username"
+                        autoComplete="username"
+                        required
+                        className={`${fieldClass} pr-4`}
+                      />
+                    </div>
+
+                    <div className="relative">
+                      <Lock className={fieldIconClass} />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={adminPassword}
+                        onChange={(e) => setAdminPassword(e.target.value)}
+                        placeholder="Password"
+                        aria-label="Password"
+                        autoComplete="current-password"
+                        required
+                        className={`${fieldClass} pr-12`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className={eyeButtonClass}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
+                    </div>
+
+                    <button type="submit" disabled={loading} className={submitClass}>
+                      <span>{loading ? 'Signing in…' : 'Sign In'}</span>
+                      {!loading && <ArrowRight className="w-5 h-5 stroke-[2.4]" />}
+                    </button>
+                  </form>
+                )}
+
+                {/* Quizmaster Form */}
+                {activeTab === 'quizmaster' && (
+                  <form onSubmit={handleQuizmasterLogin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                    <div className="relative">
+                      <User className={fieldIconClass} />
+                      <input
+                        type="text"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Username"
+                        aria-label="Username"
+                        autoComplete="username"
+                        required
+                        className={`${fieldClass} pr-4`}
+                      />
+                    </div>
+
+                    <div className="relative">
+                      <Lock className={fieldIconClass} />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Password"
+                        aria-label="Password"
+                        autoComplete="current-password"
+                        required
+                        className={`${fieldClass} pr-12`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className={eyeButtonClass}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
+                    </div>
+
+                    <button type="submit" disabled={loading} className={submitClass}>
+                      <span>{loading ? 'Verifying…' : 'Sign In'}</span>
+                      {!loading && <ArrowRight className="w-5 h-5 stroke-[2.4]" />}
+                    </button>
+                  </form>
+                )}
+
+                {/* Candidate Form */}
+                {activeTab === 'candidate' && (
+                  <form onSubmit={handleCandidateJoin} className="mt-6 sm:mt-7 space-y-4 sm:space-y-5">
+                    <div className="relative">
+                      <KeyRound className={fieldIconClass} />
+                      <input
+                        type="text"
+                        value={passcode}
+                        onChange={(e) => setPasscode(e.target.value.toUpperCase())}
+                        placeholder="Competition Passcode (NS26-XXXXXX)"
+                        aria-label="Competition passcode"
+                        required
+                        className={`${fieldClass} pr-4 font-semibold tracking-wider uppercase placeholder:normal-case placeholder:tracking-normal placeholder:font-medium`}
+                      />
+                    </div>
+
+                    <button type="submit" disabled={loading} className={submitClass}>
+                      <span>{loading ? 'Checking Passcode…' : 'Sign In'}</span>
+                      {!loading && <ArrowRight className="w-5 h-5 stroke-[2.4]" />}
+                    </button>
+                  </form>
+                )}
               </div>
-            )}
 
-            {/* Admin Form */}
-            {activeTab === 'admin' && (
-              <form onSubmit={handleAdminPasswordLogin} className="space-y-4">
-                <div className="relative">
-                  <User className="w-5 h-5 text-[#8C7A6B] absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={adminUsername}
-                    onChange={(e) => setAdminUsername(e.target.value)}
-                    placeholder="Username"
-                    autoComplete="username"
-                    required
-                    className="w-full min-h-[52px] pl-12 pr-4 py-3 rounded-2xl bg-[#F7F2E8] border border-[#E2D5C1] text-base text-[#231F20] placeholder-[#8C7A6B] focus:outline-none focus:border-[#1E4D2B] focus:bg-white transition-all"
-                  />
-                </div>
-
-                <div className="relative">
-                  <Lock className="w-5 h-5 text-[#8C7A6B] absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Password"
-                    autoComplete="current-password"
-                    required
-                    className="w-full min-h-[52px] pl-12 pr-12 py-3 rounded-2xl bg-[#F7F2E8] border border-[#E2D5C1] text-base text-[#231F20] placeholder-[#8C7A6B] focus:outline-none focus:border-[#1E4D2B] focus:bg-white transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8C7A6B] hover:text-[#231F20]"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-[#1E4D2B] to-[#23A447] text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition-all disabled:opacity-60"
-                >
-                  <span>{loading ? 'Signing in…' : 'Sign In →'}</span>
-                </button>
-              </form>
-            )}
-
-            {/* Quizmaster Form */}
-            {activeTab === 'quizmaster' && (
-              <form onSubmit={handleQuizmasterLogin} className="space-y-4">
-                <div className="relative">
-                  <User className="w-5 h-5 text-[#8C7A6B] absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Username"
-                    autoComplete="username"
-                    required
-                    className="w-full min-h-[52px] pl-12 pr-4 py-3 rounded-2xl bg-[#F7F2E8] border border-[#E2D5C1] text-base text-[#231F20] placeholder-[#8C7A6B] focus:outline-none focus:border-[#662D91] focus:bg-white transition-all"
-                  />
-                </div>
-
-                <div className="relative">
-                  <Lock className="w-5 h-5 text-[#8C7A6B] absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    autoComplete="current-password"
-                    required
-                    className="w-full min-h-[52px] pl-12 pr-12 py-3 rounded-2xl bg-[#F7F2E8] border border-[#E2D5C1] text-base text-[#231F20] placeholder-[#8C7A6B] focus:outline-none focus:border-[#662D91] focus:bg-white transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8C7A6B] hover:text-[#231F20]"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full min-h-[54px] rounded-2xl bg-[#662D91] text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg hover:bg-[#55247A] transition-all disabled:opacity-60"
-                >
-                  <span>{loading ? 'Verifying…' : 'Sign In →'}</span>
-                </button>
-              </form>
-            )}
-
-            {/* Candidate Form */}
-            {activeTab === 'candidate' && (
-              <form onSubmit={handleCandidateJoin} className="space-y-4">
-                <div className="relative">
-                  <KeyRound className="w-5 h-5 text-[#8C7A6B] absolute left-4 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value.toUpperCase())}
-                    placeholder="Competition Passcode (NS26-XXXXXX)"
-                    required
-                    className="w-full min-h-[52px] pl-12 pr-4 py-3 rounded-2xl bg-[#F7F2E8] border border-[#E2D5C1] text-base font-semibold tracking-wider uppercase text-[#231F20] placeholder-[#8C7A6B] focus:outline-none focus:border-[#231F20] focus:bg-white transition-all"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full min-h-[54px] rounded-2xl bg-[#231F20] text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg hover:bg-[#3A3537] transition-all disabled:opacity-60"
-                >
-                  <span>{loading ? 'Checking Passcode…' : 'Sign In →'}</span>
-                </button>
-              </form>
-            )}
+              {/* Golden-orange diamond, top centre */}
+              <div
+                aria-hidden="true"
+                className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none"
+              >
+                <span className="block w-10 sm:w-14 h-px bg-gradient-to-l from-[#E9A23B] to-transparent" />
+                <span className="ns-login-diamond block w-4 h-4 sm:w-[18px] sm:h-[18px] rotate-45 rounded-[3px]" />
+                <span className="block w-10 sm:w-14 h-px bg-gradient-to-r from-[#E9A23B] to-transparent" />
+              </div>
+            </div>
           </div>
         </div>
       )}
