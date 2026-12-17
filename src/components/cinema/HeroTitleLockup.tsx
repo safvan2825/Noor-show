@@ -118,7 +118,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
         <div className="ns-hero-sub-in">
           <img
             src="/assets/cinema/emblem-gold.webp"
-            alt="NOOR SHOW 26 Official Logo"
+            alt="NOOR SHOW 26 Emblem"
             className="h-11 sm:h-13 w-auto object-contain drop-shadow-[0_6px_16px_rgba(253,185,19,0.35)] select-none"
             draggable={false}
           />
@@ -224,39 +224,73 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
         </div>
       </div>
 
-      {/* Dimensional NOOR SHOW 26 Title Graphic + Rekindle the Legacy Theme Tagline (z-10, cleanly below top bar z-40) */}
-      <div className="relative z-10 w-full max-w-[330px] sm:max-w-[520px] lg:max-w-[600px] my-auto py-4">
+      {/* Dimensional 3D Metallic-Gold Serif Hero Centerpiece: REKINDLE THE LEGACY
+          Positioned cleanly in the open crimson sky left of the lighthouse & beam (z-10, below menu z-40) */}
+      <div className="relative z-10 w-full max-w-[330px] sm:max-w-[540px] lg:max-w-[650px] mt-[6svh] mb-auto sm:my-auto sm:pb-[8svh] py-3">
         <div className="ns-hero-title-in relative">
+          {/* Warm atmospheric golden bloom behind lettering */}
           <div
             aria-hidden="true"
-            className="absolute -inset-6 rounded-full opacity-45 blur-2xl pointer-events-none"
+            className="absolute -inset-x-6 -inset-y-5 rounded-full opacity-55 blur-2xl pointer-events-none"
             style={{
               background:
-                'radial-gradient(circle, rgba(245, 166, 35, 0.42) 0%, rgba(160, 28, 12, 0.14) 55%, rgba(0,0,0,0) 75%)',
+                'radial-gradient(ellipse at 36% 52%, rgba(253, 185, 19, 0.34) 0%, rgba(168, 32, 14, 0.16) 55%, rgba(0,0,0,0) 78%)',
             }}
           />
-          <div className="relative flex flex-col sm:block">
-            <img
-              src="/assets/cinema/title-3d.webp"
-              alt="NOOR SHOW 26"
-              className="w-[62vw] max-w-[260px] sm:w-[410px] sm:max-w-none lg:w-[475px] h-auto object-contain select-none"
-              style={{
-                filter: 'drop-shadow(0 18px 34px rgba(14, 2, 4, 0.72))',
-              }}
-              draggable={false}
-            />
-            {/* Subtle theme tagline integrated beside "26" */}
-            <div className="mt-2.5 sm:mt-0 sm:absolute sm:left-[222px] lg:left-[262px] sm:bottom-[14px] lg:bottom-[20px]">
-              <p className="font-cinema-display text-sm sm:text-base lg:text-lg font-semibold tracking-[0.18em] text-[#FFF7E2] leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                Rekindle
-                <br />
-                the Legacy
-              </p>
+
+          <div className="relative ns-gold-3d-wrap select-none">
+            {/* Multi-plane 3D bronze-gold extrusion stack projecting away from lighthouse beam */}
+            {[
+              { x: -3.2, y: 6.2, color: '#220802' },
+              { x: -2.6, y: 5.0, color: '#3F1702' },
+              { x: -2.0, y: 3.9, color: '#5F2A03' },
+              { x: -1.4, y: 2.8, color: '#844205' },
+              { x: -0.9, y: 1.8, color: '#AD6109' },
+              { x: -0.4, y: 0.9, color: '#D88D18' },
+            ].map((layer, idx) => (
               <span
+                key={idx}
                 aria-hidden="true"
-                className="block mt-2 w-20 h-[2.5px] rounded-full bg-gradient-to-r from-[#FDB913] via-[#F58220] to-transparent"
-              />
-            </div>
+                className="pointer-events-none absolute inset-0 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em]"
+                style={{
+                  color: layer.color,
+                  transform: `translate3d(${layer.x}px, ${layer.y}px, 0)`,
+                }}
+              >
+                <span className="block">REKINDLE</span>
+                <span className="block whitespace-nowrap">THE LEGACY</span>
+              </span>
+            ))}
+
+            {/* Sculpted brushed metallic-gold front typography face */}
+            <h1 className="relative z-10 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em] ns-gold-3d-face">
+              <span className="block">REKINDLE</span>
+              <span className="block whitespace-nowrap">THE LEGACY</span>
+            </h1>
+
+            {/* Specular upper-right bevel glint catching warm light from the crystal lantern */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em] ns-gold-3d-rim"
+              style={{
+                transform: 'translate3d(0.7px, -0.7px, 0)',
+              }}
+            >
+              <span className="block">REKINDLE</span>
+              <span className="block whitespace-nowrap">THE LEGACY</span>
+            </span>
+          </div>
+
+          {/* Subtle tapered antique-gold horizon line anchoring the sculpted title */}
+          <div
+            aria-hidden="true"
+            className="mt-4 sm:mt-5 flex items-center gap-2.5 max-w-[180px] sm:max-w-[260px]"
+          >
+            <FourPointStar
+              className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 drop-shadow-[0_0_8px_rgba(253,185,19,0.85)]"
+              color="#FFE79A"
+            />
+            <span className="flex-1 h-[1.5px] bg-gradient-to-r from-[#FFE79A] via-[#FDB913]/80 to-transparent" />
           </div>
         </div>
       </div>
