@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, KeyRound, Lock, ShieldCheck, Smartphone, UserCheck } from 'lucide-react';
-import { FourPointStar, NoorLogoLockup } from './NoorBrand.tsx';
+import { ArrowRight, KeyRound, Lock, ShieldCheck, Smartphone, UserCheck, Eye, EyeOff } from 'lucide-react';
+import { NoorLogoLockup } from './NoorBrand.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { publicFetch, setStaffToken } from '../lib/api.ts';
 import type { StaffUser } from '../types/quiz.ts';
@@ -21,6 +21,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [passcode, setPasscode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,63 +100,41 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#F8FAF9] flex flex-col">
-      {/* Top accent bar in official NOOR SHOW 26 Lime-to-Green gradient */}
+    <div className="min-h-dvh bg-[#F8FAF9] flex flex-col justify-between selection:bg-[#A4CE39]/30 selection:text-[#231F20]">
+      {/* Top accent bar */}
       <div className="h-1.5 w-full bg-noor-gradient-horizontal" />
 
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between gap-3">
-        <NoorLogoLockup />
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2 text-xs text-[#5A6165]">
-            <span>Official Event System</span>
-            <span aria-hidden="true">·</span>
-            <span>Live Quiz Platform</span>
-          </div>
-          <PWAInstallButton compact />
-        </div>
+      {/* Top Header with PWA install button */}
+      <header className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <NoorLogoLockup compact />
+        <PWAInstallButton compact />
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 content-start lg:content-center items-start lg:items-center">
-        {/* Left Brand Context Column */}
-        <div className="lg:col-span-6 space-y-4 sm:space-y-6">
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#662D91]">
-            <FourPointStar className="w-3.5 h-3.5" color="#662D91" />
-            <span>Official Competition Control System</span>
-          </div>
-
-          <h1
-            className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#231F20] leading-[1.15]"
-            style={{ textWrap: 'balance' }}
-          >
-            Live Quiz &amp; Competition Management Platform
-          </h1>
-
-          <p className="text-base text-[#5A6165] leading-relaxed max-w-xl">
-            Run multiple official NOOR SHOW 26 quiz competitions simultaneously with synchronized
-            question progression, authoritative timers, verified candidate entry, and instant
-            official reporting across Victus, Gladius, Legion, and Titan.
-          </p>
-
-          <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 border-t border-[#E2E8E4] max-w-lg">
-            <div>
-              <p className="text-xs font-medium text-[#5A6165]">Participation</p>
-              <p className="text-sm font-bold text-[#231F20] mt-0.5 sm:mt-1">Individual &amp; Team</p>
+      {/* Main Ultra-Minimal Container */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 flex items-center justify-center">
+        <div className="w-full max-w-4xl bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          
+          {/* Left Branding Column (Desktop) */}
+          <div className="lg:col-span-5 p-6 sm:p-10 bg-[#F8FAF9]/80 border-b lg:border-b-0 lg:border-r border-[#E2E8E4] flex flex-col justify-between">
+            <div className="space-y-4">
+              <NoorLogoLockup />
+              <p className="text-xs text-[#5A6165] leading-relaxed pt-2">
+                Official multi-competition live quiz management platform for NOOR SHOW 26.
+              </p>
             </div>
-            <div>
-              <p className="text-xs font-medium text-[#5A6165]">Question Engine</p>
-              <p className="text-sm font-bold text-[#231F20] mt-0.5 sm:mt-1">10 Formats + AI</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[#5A6165]">Synchronization</p>
-              <p className="text-sm font-bold text-[#1F9D42] mt-0.5 sm:mt-1">Real-Time Live</p>
+            <div className="hidden lg:block pt-8 text-[11px] text-[#5A6165]">
+              NOOR SHOW 26 · Rekindle the Legacy
             </div>
           </div>
-        </div>
 
-        {/* Right Role Access Card */}
-        <div className="lg:col-span-6">
-          <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 sm:p-8 shadow-sm">
-            {/* Role Switcher */}
+          {/* Right Login Form Column */}
+          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+            
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#231F20] mb-5">
+              SIGN IN
+            </h1>
+
+            {/* Role Switcher Segmented Control */}
             <div
               className="grid grid-cols-3 gap-1 p-1 bg-[#F2F5F3] rounded-xl mb-6"
               role="tablist"
@@ -169,13 +148,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   setActiveTab('admin');
                   setError(null);
                 }}
-                className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-semibold rounded-lg transition-all ${
                   activeTab === 'admin'
-                    ? 'bg-white text-[#231F20] shadow-xs'
+                    ? 'bg-noor-gradient text-white shadow-xs'
                     : 'text-[#5A6165] hover:text-[#231F20]'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#1F9D42] shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Admin</span>
               </button>
               <button
@@ -186,13 +165,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   setActiveTab('quizmaster');
                   setError(null);
                 }}
-                className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-semibold rounded-lg transition-all ${
                   activeTab === 'quizmaster'
-                    ? 'bg-white text-[#231F20] shadow-xs'
+                    ? 'bg-[#662D91] text-white shadow-xs'
                     : 'text-[#5A6165] hover:text-[#231F20]'
                 }`}
               >
-                <UserCheck className="w-3.5 h-3.5 text-[#662D91] shrink-0" />
+                <UserCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Quizmaster</span>
               </button>
               <button
@@ -203,96 +182,88 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   setActiveTab('candidate');
                   setError(null);
                 }}
-                className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-semibold rounded-lg transition-all ${
                   activeTab === 'candidate'
-                    ? 'bg-white text-[#231F20] shadow-xs'
+                    ? 'bg-[#231F20] text-white shadow-xs'
                     : 'text-[#5A6165] hover:text-[#231F20]'
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5 text-[#F58220] shrink-0" />
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
                 <span>Candidate</span>
               </button>
             </div>
 
             {error && (
-              <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
                 {error}
               </div>
             )}
 
+            {/* Admin Form */}
             {activeTab === 'admin' && (
-              <div className="space-y-4">
+              <form onSubmit={handleAdminPasswordLogin} className="space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#231F20]">
-                    {hasAdminAccount ? 'Platform Administrator Sign-In' : 'Set Up Administrator Account'}
-                  </h2>
-                  <p className="text-xs text-[#5A6165] mt-1 leading-relaxed">
-                    Restricted to the single designated NOOR SHOW 26 administrator account for
-                    competitions, Quizmaster accounts, candidate databases, and platform settings.
-                  </p>
+                  <label className="block text-xs font-medium text-[#231F20] mb-1">
+                    Username
+                  </label>
+                  <input
+                    type="text"
+                    value={adminUsername}
+                    onChange={(e) => setAdminUsername(e.target.value)}
+                    placeholder="Enter admin username"
+                    autoComplete="username"
+                    required
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
+                  />
                 </div>
 
-                <form onSubmit={handleAdminPasswordLogin} className="space-y-3.5">
-                  <div>
-                    <label className="block text-xs font-medium text-[#231F20] mb-1.5">
-                      Admin Username
-                    </label>
+                <div>
+                  <label className="block text-xs font-medium text-[#231F20] mb-1">
+                    Password
+                  </label>
+                  <div className="relative">
                     <input
-                      type="text"
-                      value={adminUsername}
-                      onChange={(e) => setAdminUsername(e.target.value)}
-                      placeholder="Enter administrator username"
-                      autoComplete="username"
-                      required
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#231F20] mb-1.5">
-                      Admin Password
-                    </label>
-                    <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
-                      placeholder="Enter administrator password"
+                      placeholder="Enter admin password"
                       autoComplete="current-password"
                       required
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
+                      className="w-full min-h-[44px] px-3.5 pr-10 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6165] hover:text-[#231F20] p-1"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-noor-gradient text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-opacity disabled:opacity-60"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>
-                      {loading
-                        ? 'Signing in…'
-                        : hasAdminAccount
-                          ? 'Sign in as Administrator'
-                          : 'Create & Sign in as Administrator'}
-                    </span>
-                  </button>
-                </form>
-              </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-noor-gradient text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:opacity-95 transition-opacity disabled:opacity-60"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>
+                    {loading
+                      ? 'Signing in…'
+                      : hasAdminAccount
+                        ? 'Sign In →'
+                        : 'Create & Sign In →'}
+                  </span>
+                </button>
+              </form>
             )}
 
+            {/* Quizmaster Form */}
             {activeTab === 'quizmaster' && (
               <form onSubmit={handleQuizmasterLogin} className="space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#231F20]">Quizmaster Sign-In</h2>
-                  <p className="text-xs text-[#5A6165] mt-1">
-                    Use the username and password issued by the Administrator to manage your
-                    assigned competitions.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#231F20] mb-1.5">
+                  <label className="block text-xs font-medium text-[#231F20] mb-1">
                     Username
                   </label>
                   <input
@@ -301,49 +272,52 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="e.g. qm.senior"
                     autoComplete="username"
-                      required
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#662D91] focus:ring-2 focus:ring-[#662D91]/15"
-                    />
+                    required
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#662D91] focus:ring-2 focus:ring-[#662D91]/15"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#231F20] mb-1.5">
+                  <label className="block text-xs font-medium text-[#231F20] mb-1">
                     Password
                   </label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your Quizmaster password"
-                    autoComplete="current-password"
-                    required
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#662D91] focus:ring-2 focus:ring-[#662D91]/15"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter Quizmaster password"
+                      autoComplete="current-password"
+                      required
+                      className="w-full min-h-[44px] px-3.5 pr-10 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-base sm:text-sm text-[#231F20] focus:outline-none focus:border-[#662D91] focus:ring-2 focus:ring-[#662D91]/15"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6165] hover:text-[#231F20] p-1"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#662D91] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#55247A] transition-colors disabled:opacity-60"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#662D91] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-[#55247A] transition-colors disabled:opacity-60"
                 >
                   <Lock className="w-4 h-4" />
-                  <span>{loading ? 'Verifying…' : 'Access Quizmaster Dashboard'}</span>
+                  <span>{loading ? 'Verifying…' : 'Sign In →'}</span>
                 </button>
               </form>
             )}
 
+            {/* Candidate Form */}
             {activeTab === 'candidate' && (
               <form onSubmit={handleCandidateJoin} className="space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#231F20]">Candidate Competition Entry</h2>
-                  <p className="text-xs text-[#5A6165] mt-1">
-                    Scan the official competition QR code with your phone camera, or enter the
-                    unique competition passcode below. No account required.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#231F20] mb-1.5">
+                  <label className="block text-xs font-medium text-[#231F20] mb-1">
                     Competition Passcode
                   </label>
                   <div className="relative">
@@ -354,28 +328,33 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                       onChange={(e) => setPasscode(e.target.value.toUpperCase())}
                       placeholder="NS26-XXXXXX"
                       required
-                      className="w-full min-h-[48px] pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8E4] text-base sm:text-sm font-medium tracking-wider uppercase text-[#231F20] tabular-nums focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
+                      className="w-full min-h-[48px] pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-base sm:text-sm font-medium tracking-wider uppercase text-[#231F20] tabular-nums focus:outline-none focus:border-[#1F9D42] focus:ring-2 focus:ring-[#1F9D42]/15"
                     />
                   </div>
+                  <p className="text-[11px] text-[#5A6165] mt-1.5">
+                    Enter the unique passcode provided by your Quizmaster.
+                  </p>
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-noor-gradient text-white font-medium text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-noor-gradient text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60"
                 >
-                  <span>{loading ? 'Checking Passcode…' : 'Continue to Verification'}</span>
+                  <span>{loading ? 'Checking Passcode…' : 'Sign In →'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
             )}
+
           </div>
+
         </div>
       </main>
 
-      <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 border-t border-[#E2E8E4] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5A6165] text-center sm:text-left">
-        <span>NOOR SHOW 26 · Rekindle the Legacy</span>
-        <span>Official Teams: Victus · Gladius · Legion · Titan</span>
+      {/* Subtle Footer */}
+      <footer className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-xs text-[#5A6165]">
+        NOOR SHOW 26 · Rekindle the Legacy
       </footer>
     </div>
   );
