@@ -82,10 +82,10 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
     if (!textEl) return;
 
     const applyIllumination = (p: number) => {
-      // Muted warm ivory rgb(146, 130, 106) -> Warm glowing gold rgb(255, 224, 138)
-      const r = Math.round(146 + (255 - 146) * p);
-      const g = Math.round(130 + (224 - 130) * p);
-      const b = Math.round(106 + (138 - 106) * p);
+      // Crisp readable warm ivory rgb(184, 165, 134) -> Warm glowing gold rgb(255, 228, 146)
+      const r = Math.round(184 + (255 - 184) * p);
+      const g = Math.round(165 + (228 - 165) * p);
+      const b = Math.round(134 + (146 - 134) * p);
       textEl.style.color = `rgb(${r}, ${g}, ${b})`;
 
       const blurOuter = (26 * p).toFixed(1);
@@ -176,7 +176,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
   return (
     <div
       ref={containerRef}
-      className="relative z-20 bg-[#0C0507] text-[#FBF1DD] font-cinema-body overflow-x-clip"
+      className="relative z-20 bg-[#140306] text-[#FBF1DD] font-cinema-body overflow-x-clip"
     >
       {/* ================================================================
           CONTINUOUS BURGUNDY CANVAS — OFFICIAL LOGO + ABOUT SECTION
@@ -185,15 +185,15 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         className="relative overflow-hidden"
         style={{
           background:
-            'radial-gradient(88% 72% at 50% 52%, rgba(114, 14, 17, 0.30) 0%, rgba(20, 4, 7, 0.94) 64%, #0C0507 100%)',
+            'radial-gradient(92% 68% at 50% 42%, rgba(126, 16, 20, 0.42) 0%, rgba(44, 6, 10, 0.96) 56%, #140306 100%)',
         }}
       >
-        {/* Top atmospheric fade bridging hero ocean bottom (#0C0507) continuously */}
+        {/* Top atmospheric bridge matching hero ocean bottom (#160407) with zero horizontal seam */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-16 sm:h-20 pointer-events-none"
+          className="absolute inset-x-0 top-0 h-10 sm:h-14 pointer-events-none"
           style={{
-            background: 'linear-gradient(180deg, #0C0507 0%, rgba(12, 5, 7, 0) 100%)',
+            background: 'linear-gradient(180deg, #160407 0%, rgba(22, 4, 7, 0) 100%)',
           }}
         />
 
@@ -203,7 +203,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         <section
           id="official-logo"
           aria-label="NOOR SHOW 26 Official Logo"
-          className="relative pt-8 sm:pt-12 lg:pt-14 pb-6 sm:pb-8 px-6 sm:px-8"
+          className="relative pt-3 sm:pt-6 lg:pt-8 pb-5 sm:pb-7 px-6 sm:px-8"
         >
           <div
             data-cinema-reveal
@@ -213,10 +213,10 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             <div className="relative inline-flex items-center justify-center py-2 sm:py-3">
               <div
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[138%] h-[185%] rounded-full pointer-events-none blur-2xl"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[142%] h-[195%] rounded-full pointer-events-none blur-2xl"
                 style={{
                   background:
-                    'radial-gradient(ellipse at center, rgba(253, 212, 114, 0.44) 0%, rgba(245, 176, 65, 0.22) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(12, 5, 7, 0) 88%)',
+                    'radial-gradient(ellipse at center, rgba(255, 224, 140, 0.44) 0%, rgba(245, 176, 65, 0.22) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(22, 4, 7, 0) 88%)',
                 }}
               />
               <img
@@ -225,14 +225,14 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
                 loading="eager"
                 decoding="async"
                 draggable={false}
-                className="relative z-10 w-[min(78vw,310px)] sm:w-[375px] lg:w-[430px] h-auto object-contain select-none"
+                className="relative z-10 w-[min(74vw,295px)] sm:w-[365px] lg:w-[420px] h-auto object-contain select-none"
               />
             </div>
 
             {/* Thin antique-gold divider with small glowing golden 4-point star motif */}
             <div
               aria-hidden="true"
-              className="mt-6 sm:mt-8 flex items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[290px] sm:max-w-[440px]"
+              className="mt-5 sm:mt-7 flex items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[290px] sm:max-w-[440px]"
             >
               <span className="flex-1 h-px bg-gradient-to-r from-transparent via-[#FDB913]/50 to-[#FDB913]/85" />
               <span className="relative inline-flex items-center justify-center">
@@ -256,7 +256,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         <section
           id="about"
           aria-label="About Noor Show 2026"
-          className="relative pt-4 sm:pt-6 lg:pt-7 pb-24 sm:pb-32 px-5 sm:px-8"
+          className="relative pt-3 sm:pt-5 lg:pt-6 pb-20 sm:pb-28 px-5 sm:px-8"
         >
           {/* Scroll-modulated warm amber aura behind text */}
           <div
@@ -264,7 +264,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             aria-hidden="true"
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[82vw] max-w-[740px] h-72 rounded-full pointer-events-none blur-3xl transition-opacity duration-150"
             style={{
-              opacity: 0.06,
+              opacity: 0.08,
               background:
                 'radial-gradient(circle, rgba(253, 185, 19, 0.42) 0%, rgba(168, 36, 16, 0.16) 55%, rgba(0,0,0,0) 78%)',
             }}
@@ -272,8 +272,8 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
 
           <div
             ref={aboutTextRef}
-            className="relative z-10 max-w-[60ch] mx-auto text-center space-y-7 text-[16.5px] sm:text-[19px] lg:text-[20.5px] leading-[1.88] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
-            style={{ color: 'rgb(146, 130, 106)' }}
+            className="relative z-10 max-w-[58ch] mx-auto text-center space-y-6 sm:space-y-7 text-[16px] sm:text-[18.5px] lg:text-[20px] leading-[1.86] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
+            style={{ color: 'rgb(184, 165, 134)' }}
           >
             <p>
               Noor Show is the annual student arts festival of Noorul Huda Islamic Academy,
@@ -289,6 +289,34 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               they create together.
             </p>
           </div>
+
+          {/* Delicate glowing golden wave horizon transitioning smoothly from About to Countdown */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 pointer-events-none leading-none"
+          >
+            <svg
+              viewBox="0 0 1440 48"
+              preserveAspectRatio="none"
+              className="w-full h-7 sm:h-10 block"
+            >
+              <defs>
+                <linearGradient id="nsAboutWaveGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(253,185,19,0)" />
+                  <stop offset="28%" stopColor="rgba(253,185,19,0.52)" />
+                  <stop offset="50%" stopColor="rgba(255,238,176,0.9)" />
+                  <stop offset="72%" stopColor="rgba(253,185,19,0.52)" />
+                  <stop offset="100%" stopColor="rgba(253,185,19,0)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,36 C280,14 540,42 820,26 C1080,12 1280,32 1440,22"
+                fill="none"
+                stroke="url(#nsAboutWaveGold)"
+                strokeWidth="1.4"
+              />
+            </svg>
+          </div>
         </section>
       </div>
 
@@ -298,7 +326,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
       <section
         id="countdown"
         aria-labelledby="countdown-heading"
-        className="relative py-20 sm:py-28 px-5 sm:px-8 border-t border-[#F5B041]/18 overflow-hidden"
+        className="relative py-20 sm:py-28 px-5 sm:px-8 overflow-hidden"
         style={{
           background:
             'radial-gradient(75% 65% at 50% 50%, rgba(116, 15, 19, 0.34) 0%, rgba(22, 4, 8, 0.96) 58%, #090204 100%)',

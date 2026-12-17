@@ -136,12 +136,12 @@ export const OceanShaderCanvas: React.FC<OceanShaderCanvasProps> = ({
           float aspect = uResolution.x / max(1.0, uResolution.y);
           vec2 p = vec2((vUv.x - uLanternPos.x) * aspect, vUv.y - uLanternPos.y);
 
-          // Volumetric golden lighthouse beam fanning leftward from lantern
-          vec2 baseDir = normalize(vec2(-0.96, 0.14 + sin(uBeamAngle) * 0.13));
+          // Volumetric golden lighthouse beam fanning leftward & slightly upward from lantern
+          vec2 baseDir = normalize(vec2(-0.95, 0.24 + sin(uBeamAngle) * 0.08));
           float proj = dot(p, baseDir);
           float dist = length(p);
           float perp = abs(p.x * (-baseDir.y) + p.y * baseDir.x);
-          float halfWidth = 0.032 + max(0.0, proj) * (uIsMobile > 0.5 ? 0.34 : 0.28);
+          float halfWidth = 0.032 + max(0.0, proj) * (uIsMobile > 0.5 ? 0.32 : 0.26);
 
           float beamCone = smoothstep(halfWidth * 1.35, 0.0, perp) * smoothstep(0.0, 0.1, proj);
           float rayRipple = 0.8 + 0.2 * sin(atan(p.y, p.x + 0.0001) * 28.0 + uTime * 0.55);

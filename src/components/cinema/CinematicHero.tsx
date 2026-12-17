@@ -85,7 +85,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
       data-cinema-hero
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative w-full min-h-[100svh] overflow-hidden bg-[#1D0406] flex flex-col justify-between ${
+      className={`relative w-full min-h-[540px] h-[71svh] max-h-[690px] sm:h-[86svh] sm:max-h-[860px] lg:h-[94svh] lg:min-h-[700px] lg:max-h-[960px] overflow-hidden bg-[#1D0406] flex flex-col justify-between ${
         !heroVisible ? 'ns-hero-paused' : ''
       }`}
     >

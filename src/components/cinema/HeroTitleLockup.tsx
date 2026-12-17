@@ -103,7 +103,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
   const isVisibleOpen = menuOpen && !menuClosing;
 
   return (
-    <div className="relative z-[25] w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 lg:pt-12 pb-10 sm:pb-12 flex flex-col justify-between min-h-[100svh]">
+    <div className="relative z-[25] w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-9 lg:pt-11 pb-4 sm:pb-8 flex-1 h-full flex flex-col justify-between">
       {/* Backdrop scrim rendered only while menu is open so clicks anywhere outside close it cleanly */}
       {menuOpen && (
         <div
@@ -225,33 +225,33 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
       </div>
 
       {/* Dimensional 3D Metallic-Gold Serif Hero Centerpiece: REKINDLE THE LEGACY
-          Positioned cleanly in the open crimson sky left of the lighthouse & beam (z-10, below menu z-40) */}
-      <div className="relative z-10 w-full max-w-[330px] sm:max-w-[540px] lg:max-w-[650px] mt-[6svh] mb-auto sm:my-auto sm:pb-[8svh] py-3">
-        <div className="ns-hero-title-in relative">
+          Centered stacked italic lockup nestled right beneath the sweeping golden beam left of the lighthouse */}
+      <div className="relative z-10 w-full max-w-[66vw] min-[400px]:max-w-[268px] sm:max-w-[470px] lg:max-w-[580px] mt-auto mb-[19svh] sm:my-auto sm:pt-[6vh] pl-1 sm:pl-2">
+        <div className="ns-hero-title-in relative flex flex-col items-center text-center">
           {/* Warm atmospheric golden bloom behind lettering */}
           <div
             aria-hidden="true"
             className="absolute -inset-x-6 -inset-y-5 rounded-full opacity-55 blur-2xl pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse at 36% 52%, rgba(253, 185, 19, 0.34) 0%, rgba(168, 32, 14, 0.16) 55%, rgba(0,0,0,0) 78%)',
+                'radial-gradient(ellipse at 48% 50%, rgba(253, 185, 19, 0.34) 0%, rgba(168, 32, 14, 0.16) 55%, rgba(0,0,0,0) 78%)',
             }}
           />
 
-          <div className="relative ns-gold-3d-wrap select-none">
+          <div className="relative ns-gold-3d-wrap -skew-x-[7deg] select-none">
             {/* Multi-plane 3D bronze-gold extrusion stack projecting away from lighthouse beam */}
             {[
-              { x: -3.2, y: 6.2, color: '#220802' },
-              { x: -2.6, y: 5.0, color: '#3F1702' },
-              { x: -2.0, y: 3.9, color: '#5F2A03' },
-              { x: -1.4, y: 2.8, color: '#844205' },
-              { x: -0.9, y: 1.8, color: '#AD6109' },
-              { x: -0.4, y: 0.9, color: '#D88D18' },
+              { x: -2.8, y: 5.4, color: '#220802' },
+              { x: -2.2, y: 4.3, color: '#3F1702' },
+              { x: -1.7, y: 3.3, color: '#5F2A03' },
+              { x: -1.2, y: 2.3, color: '#844205' },
+              { x: -0.7, y: 1.4, color: '#AD6109' },
+              { x: -0.3, y: 0.7, color: '#D88D18' },
             ].map((layer, idx) => (
               <span
                 key={idx}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em]"
+                className="pointer-events-none absolute inset-0 font-cinema-display font-extrabold uppercase text-[clamp(1.62rem,6.5vw,2.2rem)] sm:text-[clamp(2.75rem,4.5vw,4.15rem)] leading-[1.06] tracking-[0.06em]"
                 style={{
                   color: layer.color,
                   transform: `translate3d(${layer.x}px, ${layer.y}px, 0)`,
@@ -263,7 +263,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
             ))}
 
             {/* Sculpted brushed metallic-gold front typography face */}
-            <h1 className="relative z-10 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em] ns-gold-3d-face">
+            <h1 className="relative z-10 font-cinema-display font-extrabold uppercase text-[clamp(1.62rem,6.5vw,2.2rem)] sm:text-[clamp(2.75rem,4.5vw,4.15rem)] leading-[1.06] tracking-[0.06em] ns-gold-3d-face">
               <span className="block">REKINDLE</span>
               <span className="block whitespace-nowrap">THE LEGACY</span>
             </h1>
@@ -271,7 +271,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
             {/* Specular upper-right bevel glint catching warm light from the crystal lantern */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 font-cinema-display font-extrabold uppercase text-[clamp(2rem,8.1vw,2.65rem)] sm:text-[clamp(2.85rem,4.7vw,4.35rem)] leading-[1.09] tracking-[0.09em] ns-gold-3d-rim"
+              className="pointer-events-none absolute inset-0 z-20 font-cinema-display font-extrabold uppercase text-[clamp(1.62rem,6.5vw,2.2rem)] sm:text-[clamp(2.75rem,4.5vw,4.15rem)] leading-[1.06] tracking-[0.06em] ns-gold-3d-rim"
               style={{
                 transform: 'translate3d(0.7px, -0.7px, 0)',
               }}
@@ -281,22 +281,46 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
             </span>
           </div>
 
-          {/* Subtle tapered antique-gold horizon line anchoring the sculpted title */}
-          <div
+          {/* Sweeping curved golden light swoosh & four-point star flare anchoring the lockup */}
+          <svg
             aria-hidden="true"
-            className="mt-4 sm:mt-5 flex items-center gap-2.5 max-w-[180px] sm:max-w-[260px]"
+            viewBox="0 0 320 34"
+            fill="none"
+            className="mt-1 sm:mt-2 w-[88%] max-w-[235px] sm:max-w-[360px] h-auto overflow-visible pointer-events-none"
           >
-            <FourPointStar
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 drop-shadow-[0_0_8px_rgba(253,185,19,0.85)]"
-              color="#FFE79A"
+            <defs>
+              <linearGradient id="nsHeroSwooshGrad" x1="6" y1="28" x2="294" y2="8" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A65E07" stopOpacity="0.15" />
+                <stop offset="28%" stopColor="#F59E0B" stopOpacity="0.88" />
+                <stop offset="68%" stopColor="#FFE694" stopOpacity="1" />
+                <stop offset="100%" stopColor="#FFF7D6" stopOpacity="0.98" />
+              </linearGradient>
+              <filter id="nsHeroSwooshGlow" x="-20%" y="-60%" width="140%" height="220%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {/* Tapered curved swoosh crescent */}
+            <path
+              d="M14 29 C86 11, 184 5, 294 9.5 C208 12, 102 18, 14 29 Z"
+              fill="url(#nsHeroSwooshGrad)"
+              filter="url(#nsHeroSwooshGlow)"
             />
-            <span className="flex-1 h-[1.5px] bg-gradient-to-r from-[#FFE79A] via-[#FDB913]/80 to-transparent" />
-          </div>
+            {/* Terminal four-point golden star flare */}
+            <path
+              d="M294 1 L296.2 7.3 L303 9.5 L296.2 11.7 L294 18 L291.8 11.7 L285 9.5 L291.8 7.3 Z"
+              fill="#FFF4C2"
+              filter="url(#nsHeroSwooshGlow)"
+            />
+          </svg>
         </div>
       </div>
 
-      {/* Balanced bottom breathing space above ocean horizon */}
-      <div className="h-4 sm:h-6" aria-hidden="true" />
+      {/* Compact spacer above bottom blend so ocean surf and logo flow seamlessly */}
+      <div className="h-2 sm:h-4" aria-hidden="true" />
     </div>
   );
 };

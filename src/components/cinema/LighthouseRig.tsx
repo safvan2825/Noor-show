@@ -54,7 +54,7 @@ export const LighthouseRig: React.FC<LighthouseRigProps> = ({
     >
       {/* Anchored deep into bottom ocean waves so foreground surf overlaps stone base & leaves cleanly */}
       <div
-        className="absolute bottom-[1%] sm:bottom-[0.5%] lg:bottom-[0%] right-[-9%] sm:right-[-1%] lg:right-[2%] xl:right-[4%] w-[68vw] max-w-[300px] sm:w-[46vw] sm:max-w-[405px] lg:w-[35vw] lg:max-w-[520px] aspect-[1024/1536] transition-transform duration-300 ease-out"
+        className="absolute bottom-[1.5%] sm:bottom-[0.5%] lg:bottom-[0%] right-[-7%] sm:right-[-1%] lg:right-[2%] xl:right-[4%] w-[64vw] max-w-[280px] sm:w-[44vw] sm:max-w-[395px] lg:w-[34vw] lg:max-w-[500px] aspect-[1024/1536] transition-transform duration-300 ease-out"
         style={{
           transform: `translate3d(${tx}px, ${ty}px, 0)`,
         }}

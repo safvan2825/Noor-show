@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   BookOpenCheck,
@@ -23,32 +23,65 @@ import {
   UserCog,
   X,
 } from 'lucide-react';
-import { logOutFirebase } from './lib/firebase.ts';
 import { setStaffToken, staffFetch } from './lib/api.ts';
-import {
-  exportReportToCsv,
-  exportReportToExcel,
-  exportReportToPdf,
-} from './lib/exports.ts';
 import { NoorIcon, NoorLogoLockup } from './components/NoorBrand.tsx';
 import { AuthGate } from './components/AuthGate.tsx';
-import { QrPasscodeModal } from './components/QrPasscodeModal.tsx';
-import { QuizmastersManager } from './components/QuizmastersManager.tsx';
-import { CandidateDatabasePanel } from './components/CandidateDatabasePanel.tsx';
-import { CompetitionFormModal } from './components/CompetitionFormModal.tsx';
-import { CompetitionWorkspace, type WorkspaceTab } from './components/CompetitionWorkspace.tsx';
-import { ReportsAndResultsPanel } from './components/ReportsAndResultsPanel.tsx';
-import { PlatformSettingsPanel } from './components/PlatformSettingsPanel.tsx';
-import { CandidateQuizApp } from './components/CandidateQuizApp.tsx';
-import { TvDisplayPage } from './components/TvDisplayPage.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { useDeviceLayout } from './hooks/useDeviceLayout.ts';
+import type { WorkspaceTab } from './components/CompetitionWorkspace.tsx';
 import type {
   CompetitionSummary,
   QuizmasterRecord,
   SnapshotRecord,
   StaffUser,
 } from './types/quiz.ts';
+
+const QrPasscodeModal = lazy(() =>
+  import('./components/QrPasscodeModal.tsx').then((m) => ({ default: m.QrPasscodeModal })),
+);
+const QuizmastersManager = lazy(() =>
+  import('./components/QuizmastersManager.tsx').then((m) => ({ default: m.QuizmastersManager })),
+);
+const CandidateDatabasePanel = lazy(() =>
+  import('./components/CandidateDatabasePanel.tsx').then((m) => ({
+    default: m.CandidateDatabasePanel,
+  })),
+);
+const CompetitionFormModal = lazy(() =>
+  import('./components/CompetitionFormModal.tsx').then((m) => ({
+    default: m.CompetitionFormModal,
+  })),
+);
+const CompetitionWorkspace = lazy(() =>
+  import('./components/CompetitionWorkspace.tsx').then((m) => ({
+    default: m.CompetitionWorkspace,
+  })),
+);
+const ReportsAndResultsPanel = lazy(() =>
+  import('./components/ReportsAndResultsPanel.tsx').then((m) => ({
+    default: m.ReportsAndResultsPanel,
+  })),
+);
+const PlatformSettingsPanel = lazy(() =>
+  import('./components/PlatformSettingsPanel.tsx').then((m) => ({
+    default: m.PlatformSettingsPanel,
+  })),
+);
+const CandidateQuizApp = lazy(() =>
+  import('./components/CandidateQuizApp.tsx').then((m) => ({ default: m.CandidateQuizApp })),
+);
+const TvDisplayPage = lazy(() =>
+  import('./components/TvDisplayPage.tsx').then((m) => ({ default: m.TvDisplayPage })),
+);
+
+const LazyFallback: React.FC = () => (
+  <div className="min-h-[240px] flex items-center justify-center p-6">
+    <div className="text-center space-y-2">
+      <NoorLogoLockup compact />
+      <p className="text-xs text-[#5A6165]">Loading workspace…</p>
+    </div>
+  </div>
+);
 
 type AdminNav =
   | 'dashboard'
@@ -157,8 +190,10 @@ export default function App() {
 
   // Clear any legacy Firebase Google session so only the designated single Admin token is used
   useEffect(() => {
-    logOutFirebase().catch(() => {});
     setAuthReady(true);
+    import('./lib/firebase.ts')
+      .then((m) => m.logOutFirebase())
+      .catch(() => {});
   }, []);
 
   const [dashboardError, setDashboardError] = useState<string | null>(null);
@@ -198,7 +233,9 @@ export default function App() {
 
   const handleLogout = async () => {
     setStaffToken(null);
-    await logOutFirebase().catch(() => {});
+    await import('./lib/firebase.ts')
+      .then((m) => m.logOutFirebase())
+      .catch(() => {});
     setStaffUser(null);
     setOpenWorkspace(null);
     setActiveNav('dashboard');
@@ -246,17 +283,23 @@ export default function App() {
 
   // 0. Public Read-Only TV / Projector Route (/tv/:tvToken) - Never requires Quizmaster login
   if (tvRouteToken) {
-    return <TvDisplayPage tvToken={tvRouteToken} />;
+    return (
+      <Suspense fallback={<LazyFallback />}>
+        <TvDisplayPage tvToken={tvRouteToken} />
+      </Suspense>
+    );
   }
 
   // 1. Candidate Route (/join/:qrToken)
   if (candidateRoute) {
     return (
-      <CandidateQuizApp
-        qrToken={candidateRoute.qrToken}
-        initialPasscode={candidateRoute.initialPasscode}
-        onExitToPortal={exitCandidateJoin}
-      />
+      <Suspense fallback={<LazyFallback />}>
+        <CandidateQuizApp
+          qrToken={candidateRoute.qrToken}
+          initialPasscode={candidateRoute.initialPasscode}
+          onExitToPortal={exitCandidateJoin}
+        />
+      </Suspense>
     );
   }
 
@@ -876,17 +919,19 @@ export default function App() {
           )}
           {/* Active Single Competition Workspace */}
           {activeComp ? (
-            <CompetitionWorkspace
-              competition={activeComp}
-              initialTab={openWorkspace?.tab || 'live'}
-              onBack={() => setOpenWorkspace(null)}
-              onOpenQr={(id) => setQrModalCompId(id)}
-              onOpenGlobalHistory={() => {
-                setOpenWorkspace(null);
-                setActiveNav('history');
-              }}
-              onRefreshCompetitions={() => loadPlatformData(staffUser)}
-            />
+            <Suspense fallback={<LazyFallback />}>
+              <CompetitionWorkspace
+                competition={activeComp}
+                initialTab={openWorkspace?.tab || 'live'}
+                onBack={() => setOpenWorkspace(null)}
+                onOpenQr={(id) => setQrModalCompId(id)}
+                onOpenGlobalHistory={() => {
+                  setOpenWorkspace(null);
+                  setActiveNav('history');
+                }}
+                onRefreshCompetitions={() => loadPlatformData(staffUser)}
+              />
+            </Suspense>
           ) : (
             <>
               {/* 1. DASHBOARD */}
@@ -955,10 +1000,12 @@ export default function App() {
 
               {/* 3. QUIZMASTERS */}
               {activeNav === 'quizmasters' && isAdmin && (
-                <QuizmastersManager
-                  competitions={competitions}
-                  onChanged={() => loadPlatformData(staffUser)}
-                />
+                <Suspense fallback={<LazyFallback />}>
+                  <QuizmastersManager
+                    competitions={competitions}
+                    onChanged={() => loadPlatformData(staffUser)}
+                  />
+                </Suspense>
               )}
 
               {/* 4. CANDIDATE MANAGEMENT */}
@@ -987,13 +1034,15 @@ export default function App() {
                   </div>
 
                   {selectedCompId ? (
-                    <CandidateDatabasePanel
-                      competitionId={Number(selectedCompId)}
-                      competitionName={
-                        competitions.find((c) => c.id === Number(selectedCompId))?.name || ''
-                      }
-                      onUpdated={() => loadPlatformData(staffUser)}
-                    />
+                    <Suspense fallback={<LazyFallback />}>
+                      <CandidateDatabasePanel
+                        competitionId={Number(selectedCompId)}
+                        competitionName={
+                          competitions.find((c) => c.id === Number(selectedCompId))?.name || ''
+                        }
+                        onUpdated={() => loadPlatformData(staffUser)}
+                      />
+                    </Suspense>
                   ) : (
                     <div className="bg-white border border-[#E2E8E4] rounded-2xl p-10 text-center text-xs text-[#5A6165]">
                       Create a competition first to manage its candidate database.
@@ -1097,10 +1146,12 @@ export default function App() {
                   </div>
 
                   {selectedCompId ? (
-                    <ReportsAndResultsPanel
-                      competitionId={Number(selectedCompId)}
-                      onResumed={() => loadPlatformData(staffUser)}
-                    />
+                    <Suspense fallback={<LazyFallback />}>
+                      <ReportsAndResultsPanel
+                        competitionId={Number(selectedCompId)}
+                        onResumed={() => loadPlatformData(staffUser)}
+                      />
+                    </Suspense>
                   ) : (
                     <div className="bg-white border border-[#E2E8E4] rounded-2xl p-10 text-center text-xs text-[#5A6165]">
                       No competition selected.
@@ -1166,18 +1217,20 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() =>
-                                exportReportToExcel({
-                                  competitionName: s.competitionName || 'Competition',
-                                  competitionMode: 'individual',
-                                  scoringPolicyLabel: s.isLegacySpeedBonus
-                                    ? 'Legacy Speed-Bonus Method Snapshot'
-                                    : 'Scoring: Original Marks Only (Time for Tie-Break)',
-                                  snapshotVersion: s.version,
-                                  finalisedAt: s.createdAt,
-                                  finalisedBy: s.finalisedBy,
-                                  rankings: s.rankingsJson,
-                                  teamStandings: s.teamStandingsJson,
-                                })
+                                import('./lib/exports.ts').then((m) =>
+                                  m.exportReportToExcel({
+                                    competitionName: s.competitionName || 'Competition',
+                                    competitionMode: 'individual',
+                                    scoringPolicyLabel: s.isLegacySpeedBonus
+                                      ? 'Legacy Speed-Bonus Method Snapshot'
+                                      : 'Scoring: Original Marks Only (Time for Tie-Break)',
+                                    snapshotVersion: s.version,
+                                    finalisedAt: s.createdAt,
+                                    finalisedBy: s.finalisedBy,
+                                    rankings: s.rankingsJson,
+                                    teamStandings: s.teamStandingsJson,
+                                  }),
+                                )
                               }
                               className="min-h-[40px] px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs font-medium text-[#1F9D42] inline-flex items-center gap-1"
                             >
@@ -1187,13 +1240,15 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() =>
-                                exportReportToCsv({
-                                  competitionName: s.competitionName || 'Competition',
-                                  competitionMode: 'individual',
-                                  snapshotVersion: s.version,
-                                  rankings: s.rankingsJson,
-                                  teamStandings: s.teamStandingsJson,
-                                })
+                                import('./lib/exports.ts').then((m) =>
+                                  m.exportReportToCsv({
+                                    competitionName: s.competitionName || 'Competition',
+                                    competitionMode: 'individual',
+                                    snapshotVersion: s.version,
+                                    rankings: s.rankingsJson,
+                                    teamStandings: s.teamStandingsJson,
+                                  }),
+                                )
                               }
                               className="min-h-[40px] px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs font-medium text-[#5A6165] inline-flex items-center gap-1"
                             >
@@ -1203,18 +1258,20 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() =>
-                                exportReportToPdf({
-                                  competitionName: s.competitionName || 'Competition',
-                                  competitionMode: 'individual',
-                                  scoringPolicyLabel: s.isLegacySpeedBonus
-                                    ? 'Legacy Speed-Bonus Method Snapshot'
-                                    : 'Scoring: Original Marks Only (Time for Tie-Break)',
-                                  snapshotVersion: s.version,
-                                  finalisedAt: s.createdAt,
-                                  finalisedBy: s.finalisedBy,
-                                  rankings: s.rankingsJson,
-                                  teamStandings: s.teamStandingsJson,
-                                })
+                                import('./lib/exports.ts').then((m) =>
+                                  m.exportReportToPdf({
+                                    competitionName: s.competitionName || 'Competition',
+                                    competitionMode: 'individual',
+                                    scoringPolicyLabel: s.isLegacySpeedBonus
+                                      ? 'Legacy Speed-Bonus Method Snapshot'
+                                      : 'Scoring: Original Marks Only (Time for Tie-Break)',
+                                    snapshotVersion: s.version,
+                                    finalisedAt: s.createdAt,
+                                    finalisedBy: s.finalisedBy,
+                                    rankings: s.rankingsJson,
+                                    teamStandings: s.teamStandingsJson,
+                                  }),
+                                )
                               }
                               className="min-h-[40px] px-3 py-2 rounded-xl border border-[#E2E8E4] text-xs font-medium text-[#662D91] inline-flex items-center gap-1"
                             >
@@ -1280,18 +1337,20 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      exportReportToExcel({
-                                        competitionName: s.competitionName || 'Competition',
-                                        competitionMode: 'individual',
-                                        scoringPolicyLabel: s.isLegacySpeedBonus
-                                          ? 'Legacy Speed-Bonus Method Snapshot'
-                                          : 'Scoring: Original Marks Only (Time for Tie-Break)',
-                                        snapshotVersion: s.version,
-                                        finalisedAt: s.createdAt,
-                                        finalisedBy: s.finalisedBy,
-                                        rankings: s.rankingsJson,
-                                        teamStandings: s.teamStandingsJson,
-                                      })
+                                      import('./lib/exports.ts').then((m) =>
+                                        m.exportReportToExcel({
+                                          competitionName: s.competitionName || 'Competition',
+                                          competitionMode: 'individual',
+                                          scoringPolicyLabel: s.isLegacySpeedBonus
+                                            ? 'Legacy Speed-Bonus Method Snapshot'
+                                            : 'Scoring: Original Marks Only (Time for Tie-Break)',
+                                          snapshotVersion: s.version,
+                                          finalisedAt: s.createdAt,
+                                          finalisedBy: s.finalisedBy,
+                                          rankings: s.rankingsJson,
+                                          teamStandings: s.teamStandingsJson,
+                                        }),
+                                      )
                                     }
                                     className="p-2 rounded-lg text-[#1F9D42] hover:bg-emerald-50"
                                     title="Download Excel"
@@ -1301,13 +1360,15 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      exportReportToCsv({
-                                        competitionName: s.competitionName || 'Competition',
-                                        competitionMode: 'individual',
-                                        snapshotVersion: s.version,
-                                        rankings: s.rankingsJson,
-                                        teamStandings: s.teamStandingsJson,
-                                      })
+                                      import('./lib/exports.ts').then((m) =>
+                                        m.exportReportToCsv({
+                                          competitionName: s.competitionName || 'Competition',
+                                          competitionMode: 'individual',
+                                          snapshotVersion: s.version,
+                                          rankings: s.rankingsJson,
+                                          teamStandings: s.teamStandingsJson,
+                                        }),
+                                      )
                                     }
                                     className="p-2 rounded-lg text-[#5A6165] hover:bg-[#F2F5F3]"
                                     title="Download CSV"
@@ -1317,18 +1378,20 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      exportReportToPdf({
-                                        competitionName: s.competitionName || 'Competition',
-                                        competitionMode: 'individual',
-                                        scoringPolicyLabel: s.isLegacySpeedBonus
-                                          ? 'Legacy Speed-Bonus Method Snapshot'
-                                          : 'Scoring: Original Marks Only (Time for Tie-Break)',
-                                        snapshotVersion: s.version,
-                                        finalisedAt: s.createdAt,
-                                        finalisedBy: s.finalisedBy,
-                                        rankings: s.rankingsJson,
-                                        teamStandings: s.teamStandingsJson,
-                                      })
+                                      import('./lib/exports.ts').then((m) =>
+                                        m.exportReportToPdf({
+                                          competitionName: s.competitionName || 'Competition',
+                                          competitionMode: 'individual',
+                                          scoringPolicyLabel: s.isLegacySpeedBonus
+                                            ? 'Legacy Speed-Bonus Method Snapshot'
+                                            : 'Scoring: Original Marks Only (Time for Tie-Break)',
+                                          snapshotVersion: s.version,
+                                          finalisedAt: s.createdAt,
+                                          finalisedBy: s.finalisedBy,
+                                          rankings: s.rankingsJson,
+                                          teamStandings: s.teamStandingsJson,
+                                        }),
+                                      )
                                     }
                                     className="p-2 rounded-lg text-[#662D91] hover:bg-[#662D91]/5"
                                     title="Download PDF"
@@ -1354,7 +1417,11 @@ export default function App() {
               )}
 
               {/* 8. SETTINGS */}
-              {activeNav === 'settings' && isAdmin && <PlatformSettingsPanel />}
+              {activeNav === 'settings' && isAdmin && (
+                <Suspense fallback={<LazyFallback />}>
+                  <PlatformSettingsPanel />
+                </Suspense>
+              )}
             </>
           )}
         </main>
@@ -1408,23 +1475,27 @@ export default function App() {
 
       {/* Modals */}
       {qrModalCompId !== null && (
-        <QrPasscodeModal
-          competitionId={qrModalCompId}
-          onClose={() => setQrModalCompId(null)}
-          onPreviewCandidateJoin={(qrToken) => {
-            setQrModalCompId(null);
-            navigateToCandidateJoin(qrToken);
-          }}
-        />
+        <Suspense fallback={null}>
+          <QrPasscodeModal
+            competitionId={qrModalCompId}
+            onClose={() => setQrModalCompId(null)}
+            onPreviewCandidateJoin={(qrToken) => {
+              setQrModalCompId(null);
+              navigateToCandidateJoin(qrToken);
+            }}
+          />
+        </Suspense>
       )}
 
       {compFormModal.open && isAdmin && (
-        <CompetitionFormModal
-          competition={compFormModal.editing}
-          quizmasters={quizmasters}
-          onClose={() => setCompFormModal({ open: false, editing: null })}
-          onSaved={() => loadPlatformData(staffUser)}
-        />
+        <Suspense fallback={null}>
+          <CompetitionFormModal
+            competition={compFormModal.editing}
+            quizmasters={quizmasters}
+            onClose={() => setCompFormModal({ open: false, editing: null })}
+            onSaved={() => loadPlatformData(staffUser)}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -33,46 +33,54 @@ async function purgeLegacyStaticAssetCaches(): Promise<boolean> {
 }
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  const hadExistingController = Boolean(navigator.serviceWorker.controller);
-  let lastUpdateCheckAt = 0;
+  if (import.meta.env.PROD) {
+    const hadExistingController = Boolean(navigator.serviceWorker.controller);
+    let lastUpdateCheckAt = 0;
 
-  const updateSW = registerSW({
-    immediate: true,
-    onNeedRefresh() {
-      updateSW(true).catch(() => {});
-    },
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return;
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        updateSW(true).catch(() => {});
+      },
+      onRegisteredSW(_swUrl, registration) {
+        if (!registration) return;
 
-      const checkForUpdate = () => {
-        const now = Date.now();
-        if (now - lastUpdateCheckAt < 15_000) return;
-        lastUpdateCheckAt = now;
-        registration.update().catch(() => {});
-      };
+        const checkForUpdate = () => {
+          const now = Date.now();
+          if (now - lastUpdateCheckAt < 15_000) return;
+          lastUpdateCheckAt = now;
+          registration.update().catch(() => {});
+        };
 
-      purgeLegacyStaticAssetCaches().finally(() => {
-        registration.update().catch(() => {});
-      });
+        purgeLegacyStaticAssetCaches().finally(() => {
+          registration.update().catch(() => {});
+        });
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkForUpdate();
-      });
-      window.addEventListener('focus', checkForUpdate);
-      window.addEventListener('online', checkForUpdate);
-    },
-  });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkForUpdate();
+        });
+        window.addEventListener('focus', checkForUpdate);
+        window.addEventListener('online', checkForUpdate);
+      },
+    });
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadExistingController) return;
-    try {
-      if (window.sessionStorage.getItem(SW_RELOAD_GUARD_KEY) === '1') return;
-      window.sessionStorage.setItem(SW_RELOAD_GUARD_KEY, '1');
-    } catch {
-      // Ignore restricted storage
-    }
-    window.location.reload();
-  });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadExistingController) return;
+      try {
+        if (window.sessionStorage.getItem(SW_RELOAD_GUARD_KEY) === '1') return;
+        window.sessionStorage.setItem(SW_RELOAD_GUARD_KEY, '1');
+      } catch {
+        // Ignore restricted storage
+      }
+      window.location.reload();
+    });
+  } else {
+    // Cleanly remove any previously registered dev service worker without reloading
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => {});
+  }
 }
 
 createRoot(document.getElementById('root')!).render(
