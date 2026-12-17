@@ -1,0 +1,32 @@
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ws"
+  to = "wss://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/ws"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ws/*"
+  to = "wss://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/ws/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

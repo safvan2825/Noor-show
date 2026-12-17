@@ -20,10 +20,35 @@ export async function getActiveStaffToken(): Promise<string | null> {
   return inMemoryStaffToken;
 }
 
+export const LIVE_BACKEND_ORIGIN =
+  'https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app';
+
+export function resolveApiUrl(url: string): string {
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const normalized = url.startsWith('/') ? url : `/${url}`;
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    const isDirectServer =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com');
+
+    // On Netlify or third-party static deployments, direct API calls to the live Cloud Run backend
+    if (!isDirectServer || host.includes('netlify.app')) {
+      return `${LIVE_BACKEND_ORIGIN}${normalized}`;
+    }
+  }
+
+  return normalized;
+}
+
 async function fetchWithTransientRetry(
   url: string,
   init: RequestInit,
 ): Promise<Response> {
+  const targetUrl = resolveApiUrl(url);
   const method = (init.method || 'GET').toUpperCase();
   const isRead = method === 'GET' || method === 'HEAD';
   const maxAttempts = isRead ? 3 : 2;
@@ -31,7 +56,22 @@ async function fetchWithTransientRetry(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const res = await fetch(url, init);
+      const res = await fetch(targetUrl, init);
+
+      // If a relative path failed with 404 (e.g. static host without proxy), fallback to live backend
+      if (
+        res.status === 404 &&
+        !targetUrl.startsWith('http://') &&
+        !targetUrl.startsWith('https://') &&
+        targetUrl.startsWith('/api/')
+      ) {
+        const fallbackUrl = `${LIVE_BACKEND_ORIGIN}${targetUrl}`;
+        const fallbackRes = await fetch(fallbackUrl, init);
+        if (fallbackRes.ok || fallbackRes.status !== 404) {
+          return fallbackRes;
+        }
+      }
+
       if (isRead && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
         await new Promise((r) => setTimeout(r, attempt === 1 ? 400 : 900));
         continue;
@@ -122,11 +162,27 @@ export function buildWsUrl(params: {
   competitionId: number;
   token: string;
 }): string {
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  let wsHost = typeof window !== 'undefined' ? window.location.host : 'localhost:3000';
+  let wsProto = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    const isDirectServer =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com');
+
+    if (!isDirectServer || host.includes('netlify.app')) {
+      wsHost = 'ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app';
+      wsProto = 'wss:';
+    }
+  }
+
   const qs = new URLSearchParams({
     role: params.role,
     competitionId: String(params.competitionId),
     token: params.token,
   });
-  return `${proto}//${window.location.host}/ws?${qs.toString()}`;
+  return `${wsProto}//${wsHost}/ws?${qs.toString()}`;
 }

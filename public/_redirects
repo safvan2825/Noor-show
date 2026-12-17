@@ -1,0 +1,5 @@
+/api/* https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/api/:splat 200!
+/uploads/* https://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/uploads/:splat 200!
+/ws/* wss://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/ws/:splat 200!
+/ws wss://ais-pre-jwxmm3mhvyeyauhiws3tvx-1040791160658.asia-east1.run.app/ws 200!
+/* /index.html 200

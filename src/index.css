@@ -226,6 +226,12 @@
 .ns-beam-sweep { animation: nsBeamSweep 4s ease-in-out infinite; transform-origin: right center; }
 .ns-leaf-sway { animation: nsLeafSway 6s ease-in-out infinite; transform-origin: bottom center; }
 .ns-scroll-bounce { animation: nsScrollBounce 2.5s infinite; }
+.ns-bubble-1 { animation: nsBubbleFloat 6s ease-in infinite; }
+.ns-bubble-2 { animation: nsBubbleFloat 8s ease-in infinite 2s; }
+.ns-bubble-3 { animation: nsBubbleFloat 7s ease-in infinite 4s; }
+.ns-dust-1 { animation: nsDustDrift 5s ease-out infinite; }
+.ns-dust-2 { animation: nsDustDrift 6.5s ease-out infinite 1.8s; }
+.ns-dust-3 { animation: nsDustDrift 7.2s ease-out infinite 3.2s; }
 
 
 
