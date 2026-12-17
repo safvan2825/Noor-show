@@ -24,46 +24,10 @@ function resolveDeviceType(width: number): DeviceType {
   return 'large';
 }
 
-function syncForcedMobileMode(): { forced: boolean; zoom: number } {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return { forced: false, zoom: 1 };
-  }
-
-  const root = document.documentElement;
-  const iw = window.innerWidth || root.clientWidth || 0;
-  const ih = window.innerHeight || root.clientHeight || 0;
-  const sw = window.screen?.width || 0;
-  const aw = window.screen?.availWidth || 0;
-  const minSw = sw > 0 && aw > 0 ? Math.min(sw, aw) : sw || aw;
-  const ow = window.outerWidth || 0;
-
-  const isTouch =
-    window.matchMedia?.('(pointer: coarse)').matches ||
-    window.matchMedia?.('(any-pointer: coarse)').matches ||
-    (navigator.maxTouchPoints ?? 0) > 0;
-  const noHover = window.matchMedia?.('(hover: none)').matches ?? false;
-  const narrowScreen = (minSw > 0 && minSw < 768) || (ow > 0 && ow < 768);
-  const portraitForced = isTouch && noHover && iw >= 900 && ih > iw * 1.55;
-
-  if (iw >= 768 && (narrowScreen || portraitForced)) {
-    const targetW = minSw > 0 && minSw < 768 ? minSw : ow > 0 && ow < 768 ? ow : 412;
-    const zoom = Math.min(2.8, Math.max(1.4, iw / targetW));
-    root.classList.add('ns-forced-desktop-mobile');
-    root.style.setProperty('--ns-mobile-zoom', zoom.toFixed(4));
-    return { forced: true, zoom };
-  }
-
-  root.classList.remove('ns-forced-desktop-mobile');
-  root.style.removeProperty('--ns-mobile-zoom');
-  return { forced: false, zoom: 1 };
-}
-
 function measureViewportDimensions(): { width: number; height: number } {
   if (typeof window === 'undefined') {
     return { width: 1280, height: 800 };
   }
-
-  const { forced, zoom } = syncForcedMobileMode();
 
   let width =
     window.innerWidth ||
@@ -96,11 +60,6 @@ function measureViewportDimensions(): { width: number; height: number } {
 
   if (height <= 0) {
     height = window.screen?.availHeight || window.screen?.height || 800;
-  }
-
-  if (forced && zoom > 1) {
-    width = width / zoom;
-    height = height / zoom;
   }
 
   return { width: Math.round(width), height: Math.round(height) };
