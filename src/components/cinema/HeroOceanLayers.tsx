@@ -30,7 +30,7 @@ export const HeroOceanLayers: React.FC<HeroOceanLayersProps> = ({
 
       {/* Layer 1: Background calm rolling ocean swell (behind lighthouse z-15) */}
       <div
-        className="absolute inset-x-[-6%] bottom-[8%] sm:bottom-[8%] h-[31%] sm:h-[27%] lg:h-[26%] min-h-[160px] z-[14] transition-transform duration-300 ease-out"
+        className="absolute inset-x-[-6%] bottom-[7%] sm:bottom-[7%] h-[28%] sm:h-[26%] lg:h-[25%] min-h-[140px] z-[14] transition-transform duration-300 ease-out"
         style={{
           transform: isMobile
             ? 'none'
@@ -46,7 +46,7 @@ export const HeroOceanLayers: React.FC<HeroOceanLayersProps> = ({
       </div>
 
       {/* Golden water spray mist & sparkles lapping around lighthouse base */}
-      <div className="absolute right-[2%] bottom-[10%] w-[44%] sm:w-[34%] max-w-[400px] z-[16] mix-blend-screen opacity-60">
+      <div className="absolute right-[2%] bottom-[9%] w-[44%] sm:w-[34%] max-w-[400px] z-[16] mix-blend-screen opacity-60">
         <img
           src="/assets/cinema/gold-spray.webp"
           alt=""
@@ -57,7 +57,7 @@ export const HeroOceanLayers: React.FC<HeroOceanLayersProps> = ({
 
       {/* Layer 2: Foreground curling surf waves (overlaps lower lighthouse & rocks naturally at z-18) */}
       <div
-        className="absolute inset-x-[-6%] -bottom-[1.5%] h-[36%] sm:h-[31%] lg:h-[29%] min-h-[185px] z-[18] transition-transform duration-300 ease-out"
+        className="absolute inset-x-[-6%] -bottom-[1%] h-[33%] sm:h-[30%] lg:h-[29%] min-h-[165px] z-[18] transition-transform duration-300 ease-out"
         style={{
           transform: isMobile
             ? 'none'
@@ -88,7 +88,7 @@ export const HeroOceanLayers: React.FC<HeroOceanLayersProps> = ({
 
       {/* Seamless atmospheric fade melting ocean surf directly into deep maroon logo backdrop (#160407) */}
       <div
-        className="absolute inset-x-0 bottom-0 h-[16%] sm:h-[14%] z-[20]"
+        className="absolute inset-x-0 bottom-0 h-[14%] sm:h-[12%] z-[20]"
         style={{
           background:
             'linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(11, 10, 18, 0.52) 48%, rgba(22, 4, 7, 0.92) 84%, #160407 100%)',

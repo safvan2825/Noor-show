@@ -203,7 +203,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         <section
           id="official-logo"
           aria-label="NOOR SHOW 26 Official Logo"
-          className="relative pt-3 sm:pt-6 lg:pt-8 pb-5 sm:pb-7 px-6 sm:px-8"
+          className="relative pt-8 sm:pt-12 lg:pt-14 pb-6 sm:pb-8 px-6 sm:px-8"
         >
           <div
             data-cinema-reveal

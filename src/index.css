@@ -18,9 +18,11 @@
   html,
   body {
     font-family: "Nippo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #F8FAF9;
+    background-color: #140306;
     color: #231F20;
     color-scheme: light;
+    margin: 0;
+    padding: 0;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
@@ -429,6 +431,40 @@
 
 .font-cinema-body {
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Full-screen hero viewport: uses 100svh with 100dvh fallback so hero fills mobile screen edge-to-edge without forcing initial scroll */
+.ns-hero-viewport {
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  min-height: 0;
+}
+
+/* Safe-area aware inner HUD padding for notched mobile Chrome & standalone PWA mode */
+.ns-hero-safe-pad {
+  padding-top: calc(1.15rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .ns-hero-safe-pad {
+    padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(2rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(2rem + env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ns-hero-safe-pad {
+    padding-top: calc(2.5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(3rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(3rem + env(safe-area-inset-right, 0px));
+  }
 }
 
 /* Dimensional metallic-gold 3D serif typography for Hero */

@@ -103,7 +103,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
   const isVisibleOpen = menuOpen && !menuClosing;
 
   return (
-    <div className="relative z-[25] w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-9 lg:pt-11 pb-4 sm:pb-8 flex-1 h-full flex flex-col justify-between">
+    <div className="relative z-[25] w-full max-w-7xl mx-auto ns-hero-safe-pad flex-1 h-full flex flex-col justify-between">
       {/* Backdrop scrim rendered only while menu is open so clicks anywhere outside close it cleanly */}
       {menuOpen && (
         <div
@@ -226,7 +226,7 @@ export const HeroTitleLockup: React.FC<HeroTitleLockupProps> = ({
 
       {/* Dimensional 3D Metallic-Gold Serif Hero Centerpiece: REKINDLE THE LEGACY
           Centered stacked italic lockup nestled right beneath the sweeping golden beam left of the lighthouse */}
-      <div className="relative z-10 w-full max-w-[66vw] min-[400px]:max-w-[268px] sm:max-w-[470px] lg:max-w-[580px] mt-auto mb-[19svh] sm:my-auto sm:pt-[6vh] pl-1 sm:pl-2">
+      <div className="relative z-10 w-full max-w-[66vw] min-[400px]:max-w-[268px] sm:max-w-[470px] lg:max-w-[580px] mt-auto mb-[34svh] sm:my-auto sm:pt-[6vh] pl-1 sm:pl-2">
         <div className="ns-hero-title-in relative flex flex-col items-center text-center">
           {/* Warm atmospheric golden bloom behind lettering */}
           <div
