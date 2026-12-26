@@ -4,18 +4,33 @@ import "./heritage.css";
 
 const cities = Object.keys(towns) as (keyof typeof towns)[];
 const languages = ["English", "ಕನ್ನಡ", "മലയാളം"];
+export function HeritageIntro() {
+  useEffect(() => {
+    if (["#heritage", "#quest"].includes(location.hash))
+      document.getElementById("heritage")?.scrollIntoView();
+  }, []);
+  return (
+    <section id="heritage" aria-labelledby="heritage-title">
+      <header>
+        <span lang="ar">نور على نور</span>
+        <h2 id="heritage-title">Muslim Karnataka</h2>
+        <p>✦　A journey through heritage　✦</p>
+      </header>
+      <a className="hm-toggle" href="/heritage">
+        Explore the Legacy <span aria-hidden="true">→</span>
+      </a>
+    </section>
+  );
+}
+
 export function HeritageMap() {
   const [filter, setFilter] = useState("");
   const [index, choose] = useState(0);
   const [lang, translate] = useState(0);
-  const [expanded, setExpanded] = useState(false);
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (expanded)
-      document
-        .getElementById("heritage-map")
-        ?.scrollIntoView({ block: "nearest" });
-  }, [expanded]);
+    document.title = "Muslim Karnataka · Heritage Map | NOOR SHOW 26";
+  }, []);
   const stops = sites.filter(
     (s) => !filter || themes[s[2]] === filter || eras[s[3]] === filter,
   );
@@ -27,51 +42,76 @@ export function HeritageMap() {
       ? "https://maps.app.goo.gl/cJPZCEWQm8Dvfs5QA"
       : "https://www.google.com/maps/search/?api=1&query=" +
         encodeURIComponent(name + " " + city + " Karnataka India");
-  useEffect(() => {
-    if (["#heritage", "#quest"].includes(location.hash))
-      document.getElementById("heritage")?.scrollIntoView();
-  }, []);
   function visit(i: number) {
     choose(i);
     panel.current?.showModal();
     panel.current?.scrollTo(0, 0);
   }
   return (
-    <section id="heritage" aria-labelledby="heritage-title">
-      <header>
+    <main id="heritage" className="hm-page">
+      <nav>
+        <a href="/#heritage">← Back to NOOR SHOW 26</a>
         <span lang="ar">نور على نور</span>
-        <h2 id="heritage-title">Muslim Karnataka</h2>
-        <p>✦　A journey through heritage　✦</p>
-      </header>
-      <button
-        className="hm-toggle"
-        aria-expanded={expanded}
-        aria-controls="heritage-map"
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? "Hide map" : "Explore the Legacy"}{" "}
-        <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
-      </button>
-      <div id="heritage-map" hidden={!expanded}>
-        <p>Tap a town to discover its landmarks.</p>
-        <select
-          aria-label="Filter by theme or period"
-          value={filter}
-          onChange={(e) => {
-            setFilter(e.target.value);
-            choose(0);
-          }}
-        >
-          <option value="">All landmarks · {sites.length}</option>
-          {[themes, eras].map((list, i) => (
-            <optgroup key={i} label={i ? "Period" : "Theme"}>
-              {list.map((v) => (
-                <option key={v}>{v}</option>
+      </nav>
+      <div className="hm-layout">
+        <div className="hm-heading">
+          <p>✦　Heritage explorer</p>
+          <h1>
+            Muslim <em>Karnataka</em>
+          </h1>
+          <div>
+            Choose a town on the map or a landmark from the list to read its
+            story.
+          </div>
+        </div>
+        <div className="hm-directory">
+          <div className="hm-controls">
+            <strong>
+              {stops.length} {stops.length === 1 ? "landmark" : "landmarks"}
+            </strong>
+            <select
+              aria-label="Filter by theme or period"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                choose(0);
+              }}
+            >
+              <option value="">All landmarks · {sites.length}</option>
+              {[themes, eras].map((list, i) => (
+                <optgroup key={i} label={i ? "Period" : "Theme"}>
+                  {list.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </optgroup>
               ))}
-            </optgroup>
-          ))}
-        </select>
-        <div className="hm-atlas">
+            </select>
+          </div>
+          <div key={filter} className="hm-list">
+            {stops.map(([town, title, , , photo], i) => (
+              <button
+                key={town + title}
+                aria-haspopup="dialog"
+                onClick={() => visit(i)}
+              >
+                <img
+                  alt=""
+                  src={
+                    photo
+                      ? "/heritage/" + photo + ".jpg"
+                      : "/assets/cinema/deccan.svg"
+                  }
+                />
+                <span>
+                  {title}
+                  <small>{town}</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div id="heritage-map" className="hm-atlas">
           <svg viewBox="0 0 560 700" aria-hidden="true">
             <defs>
               <linearGradient id="hm-land" x2=".8" y2="1">
@@ -291,6 +331,6 @@ export function HeritageMap() {
           </div>
         </div>
       </dialog>
-    </section>
+    </main>
   );
 }

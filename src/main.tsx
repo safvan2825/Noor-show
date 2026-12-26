@@ -1,3 +1,4 @@
+import {HeritageMap} from './components/cinema/HeritageMap';
 import {createRoot} from 'react-dom/client';
 import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
@@ -85,7 +86,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <>
-    <App />
+    {['/heritage', '/heritage/'].includes(location.pathname) ? <HeritageMap /> : <App />}
     <OfflineIndicator />
   </>,
 );
