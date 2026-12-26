@@ -66,6 +66,7 @@ export function CinematicHero({
           poster="/assets/cinema/ocean-still.webp"
           src="/assets/cinema/ocean-loop.mp4"
         />
+        <div className="water-light" />
       </div>
       <header>
         <a className="wordmark" href="#hero">

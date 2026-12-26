@@ -30,21 +30,38 @@
   pointer-events: none;
 }
 .scenery {
+  --water-height: 30%;
+  --tower-x: 74%;
+  --shore-width: 12%;
+  --horizon: calc(100% - var(--water-height) * .8);
   z-index: -1;
   background:
+    radial-gradient(ellipse 68% 12% at var(--tower-x) var(--horizon), #ffbb67ab, transparent),
+    linear-gradient(transparent calc(var(--horizon) - 13%), #842f30 var(--horizon), #142033 calc(var(--horizon) + 7%)),
     linear-gradient(#220308bf, transparent 30%),
     linear-gradient(90deg, #38030bc9, #53040966 47%, transparent 78%),
     url("/assets/cinema/clouds-crimson.webp") center/cover;
 }
 .scenery:after {
   content: "";
-  background: linear-gradient(transparent 82%, #160407 100%);
+  background:
+    linear-gradient(transparent calc(var(--horizon) + 6%), #160407 100%),
+    radial-gradient(ellipse 16% 10% at var(--tower-x) calc(var(--horizon) + 7%), #ffac493b, transparent),
+    linear-gradient(transparent calc(var(--horizon) - 5%), #ff97522e var(--horizon), transparent calc(var(--horizon) + 10%));
+}
+.scenery .water-light {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--water-height);
+  background: linear-gradient(transparent 12%, #ff925599 30%, #f7945780 48%, transparent 88%);
+  mix-blend-mode: overlay;
 }
 .beacon {
   position: absolute;
   height: 79%;
   aspect-ratio: 2/3;
-  left: 74%;
+  left: var(--tower-x);
   top: 13%;
   transform: translateX(-65%);
   background: url("/assets/cinema/lighthouse-vines.webp") center/contain
@@ -78,10 +95,19 @@
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 30%;
-  object-fit: cover;
+  height: var(--water-height);
+  object-fit: fill;
   object-position: 72% center;
-  mask-image: linear-gradient(transparent 14%, black 23%);
+  /* Let the tower extend beyond the horizon, with waves crossing its foot. */
+  mask-image:
+    linear-gradient(transparent 14%, #0008 21%, black 35%),
+    radial-gradient(ellipse var(--shore-width) 21% at var(--tower-x) 21%, transparent 42%, black 95%);
+  mask-composite: intersect;
+}
+@media (max-aspect-ratio: 6/5) {
+  .festival-ocean {
+    object-fit: cover;
+  }
 }
 @keyframes sweep {
   from {
@@ -284,14 +310,17 @@
   .beacon {
     top: 55%;
     height: 41%;
-    left: 68%;
+  }
+  .scenery {
+    --tower-x: 68%;
+    --water-height: 21%;
+    --shore-width: 22%;
   }
   .ray {
     width: 94vw;
   }
   .festival-ocean {
-    height: 21%;
-    object-position: 75% center;
+    object-position: 79% center;
   }
   .festival .discover,
   .festival .motion {
