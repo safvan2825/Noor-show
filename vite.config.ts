@@ -15,7 +15,7 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg'],
         manifest: {
           id: '/',
-          name: 'NOOR SHOW 26 — Live Quiz Platform',
+          name: 'NOOR SHOW 26',
           short_name: 'NOOR SHOW 26',
           description:
             'Official multi-competition live quiz and competition management platform for NOOR SHOW 26.',

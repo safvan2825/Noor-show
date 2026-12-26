@@ -72,7 +72,7 @@ export function CinematicHero({
       <header>
         <a className="wordmark" href="#hero">
           <img src="/assets/cinema/emblem-gold.webp" alt="" />
-          Noor Show <span>’26</span>
+          NOOR SHOW <span>26</span>
         </a>
         <nav aria-label="Festival">
           <a href="#hero" aria-current="page">
