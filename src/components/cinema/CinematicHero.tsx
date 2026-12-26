@@ -22,6 +22,7 @@ export function CinematicHero({
   onLoginClick,
 }: CinematicHeroProps) {
   const scene = useRef<HTMLElement>(null);
+  const ocean = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(true);
   const [paused, setPaused] = useState(reducedMotion);
   useEffect(() => setPaused(reducedMotion), [reducedMotion]);
@@ -33,6 +34,15 @@ export function CinematicHero({
     observer.observe(scene.current);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const video = ocean.current;
+    if (!video) return;
+    if (paused || !visible) video.pause();
+    else video.play().catch((error) => {
+      if (error.name !== "AbortError") setPaused(true);
+    });
+  }, [paused, visible]);
 
   return (
     <section
@@ -46,8 +56,16 @@ export function CinematicHero({
           <div className="ray" />
           <div className="lamp" />
         </div>
-        <div className="swell" />
-        <div className="surf" />
+        <video
+          ref={ocean}
+          className="festival-ocean"
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/assets/cinema/ocean-still.webp"
+          src="/assets/cinema/ocean-loop.mp4"
+        />
       </div>
       <header>
         <a className="wordmark" href="#hero">
