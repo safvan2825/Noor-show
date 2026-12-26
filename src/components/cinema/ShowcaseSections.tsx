@@ -12,7 +12,7 @@ const TARGET_IST_MS = Date.parse('2026-12-30T07:00:00+05:30');
 // Supplied official public resource URLs (preserved verbatim with fragments)
 export const PUBLIC_RESOURCE_LINKS = {
   results: 'https://noorshow.festora.pro/?public#results',
-  schedule: 'https://noorshow.festora.pro/?public#scoreboard',
+  schedule: 'https://noorshow.festora.pro/#schedule',
   instagram: 'https://www.instagram.com/noorshow_nhce?knvt=MTFnbzM1cm9hZzZicQ==',
   whatsapp: 'https://wa.me/917994634340',
 } as const;
