@@ -193,7 +193,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
           onLoginClick={() => openLoginModal('admin')}
         />
 
-        <ShowcaseSections reducedMotion={reducedMotion} />
+        <ShowcaseSections reducedMotion={reducedMotion} onLoginClick={() => openLoginModal('admin')} />
       </main>
 
       {/* Preserved Sign-In Panel (Admin · Quizmaster · Candidate) */}

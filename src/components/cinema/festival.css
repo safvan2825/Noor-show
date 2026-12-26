@@ -453,3 +453,65 @@
   outline: 1px solid #edbf72;
   transform: translateX(-50%) rotate(45deg);
 }
+
+.closing-content {
+  position:relative;
+  z-index:1;
+  max-width:1160px;
+  margin:auto;
+  padding-bottom:144px;
+  font: 14px/1.5 Arial,sans-serif;
+  color:#ffeadd;
+}
+.closing-crest,.closing-credits,.closing-credits a,.closing-qr span {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.closing-crest:before,.closing-crest:after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:linear-gradient(90deg,transparent,#f7bb6299);
+}
+.closing-crest:after {transform:rotate(180deg)}
+.closing-grid {
+  display:grid;
+  grid-template-columns:1.8fr 1fr 1.2fr 1fr auto;
+  gap:28px;
+  padding:54px 0 38px;
+}
+.closing-brand strong,.closing-brand em {display:block;font:700 24px Festival,serif;letter-spacing:.04em;margin-top:10px}
+.closing-brand em {font:italic 18px Festival,serif;color:#ffd183;margin:3px 0 16px}
+.closing-grid h3 {font-size:12px;color:#ffcf80;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 14px}
+.closing-grid nav a,.closing-grid button {display:block;padding:9px 0;cursor:pointer}
+.closing-content a:hover,.closing-content button:hover {color:#ffca65;text-decoration:underline}
+.closing-qr {align-self:center;justify-self:center}
+.closing-qr img {border-radius:10px}
+.closing-qr span {margin-top:12px;justify-content:center;font-size:13px}
+.closing-credits {border-top:1px solid #ffce7940;padding-top:20px;font-size:13px;justify-content:space-between;color:#e6cbb6}
+.closing-credits a {color:#ffd183}
+.closing-coast {position:absolute;inset:auto 0 0;height:140px;pointer-events:none}
+.closing-coast svg {position:absolute;bottom:0;left:0;color:#160509;fill:currentColor;width:min(80%,690px);mask-image:linear-gradient(90deg,black 60%,transparent 89%)}
+.closing-beacon {position:absolute;right:8%;bottom:-6px;height:100%;aspect-ratio:2/3;background:url('/assets/cinema/lighthouse-vines.webp') center/contain no-repeat}
+.closing-beacon:after {content:"";position:absolute;inset:-8% -34% 42% -4%;background:radial-gradient(circle,#fffad4 2%,#ffa62277 14%,transparent 62%);animation:lantern-bloom 8s infinite}
+.closing-surf,.closing-surf:before {position:absolute;content:"";inset:auto -5% -5px;height:62px;background:url('/assets/cinema/ocean-still.webp') center 65%/cover;mask-image:linear-gradient(transparent,black 70%);animation:coastal-drift 9s ease-in-out alternate infinite}
+.closing-surf:before {animation-direction:alternate-reverse;animation-duration:6s;opacity:.6}
+@keyframes coastal-drift {to{transform:translate(4%,4px)}}
+.festival-page:has(.festival[data-paused="true"]) footer :is(.closing-surf,.ns-footer-mote),
+.festival-page:has(.festival[data-paused="true"]) .closing-beacon::after,
+.festival-page:has(.festival[data-paused="true"]) .closing-surf::before {animation-play-state:paused}
+@media(max-width:950px){
+  .closing-grid {grid-template-columns:repeat(3,1fr);gap:22px}
+  .closing-brand {grid-column:1/-1;text-align:center}
+  .closing-brand img {margin:auto}
+  .closing-qr {grid-column:1/-1}
+  .closing-credits {flex-direction:column;text-align:center}
+}
+@media(max-width:610px){
+  .closing-grid {grid-template-columns:repeat(2,1fr);padding:32px 0;gap:20px 12px}
+  .closing-grid h3 {letter-spacing:.06em;font-size:11px}
+  .closing-qr {grid-column:auto}
+  .closing-grid nav a,.closing-grid button {padding:12px 0}
+  .closing-coast svg {width:112%;left:-24%;bottom:14px}
+}

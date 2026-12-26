@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, MapPin, MicVocal, UsersRound } from 'lucide-react';
+import { ArrowUp, Download, MapPin, MicVocal, UsersRound } from 'lucide-react';
 import { FourPointStar } from '../NoorBrand.tsx';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -11,6 +11,9 @@ const TARGET_IST_MS = Date.parse('2026-12-30T07:00:00+05:30');
 
 // Supplied official public resource URLs (preserved verbatim with fragments)
 export const PUBLIC_RESOURCE_LINKS = {
+  maps: 'https://www.google.com/maps/search/?api=1&query=Noorul+Huda+Centre+for+Excellence+Madannoor+Karnataka',
+  scoreboard: 'https://noorshow.festora.pro/#scoreboard',
+  posters: 'https://noorshow.festora.pro/#posters',
   results: 'https://noorshow.festora.pro/?public#results',
   schedule: 'https://noorshow.festora.pro/#schedule',
   instagram: 'https://www.instagram.com/noorshow_nhce?knvt=MTFnbzM1cm9hZzZicQ==',
@@ -55,10 +58,11 @@ const FOOTER_MOTES = [
 ];
 
 interface ShowcaseSectionsProps {
+  onLoginClick: () => void;
   reducedMotion: boolean;
 }
 
-export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotion }) => {
+export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotion, onLoginClick }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const aboutTextRef = useRef<HTMLDivElement | null>(null);
   const aboutAuraRef = useRef<HTMLDivElement | null>(null);
@@ -416,10 +420,10 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
       </section>
 
       {/* ================================================================
-          SECTION 4 — CINEMATIC CLOSING FOOTER (Social Icons Only)
+          SECTION 4 — CINEMATIC CLOSING FOOTER
           ================================================================ */}
       <footer
-        className="relative pt-20 sm:pt-24 pb-20 sm:pb-24 px-5 sm:px-8 overflow-hidden"
+        className="relative px-5 sm:px-8 overflow-hidden"
         style={{
           background:
             'linear-gradient(180deg, transparent, #14030699 84%, #0B0204)',
@@ -456,157 +460,70 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
           ))}
         </div>
 
-        {/* Fine antique-gold top crest line */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 flex items-center justify-center"
-        >
-          <span className="h-px w-full bg-gradient-to-r from-transparent via-[#FDB913]/45 to-transparent" />
-        </div>
-
-        <div className="relative z-10 max-w-5xl mx-auto">
-          <div className="flex flex-col items-center text-center space-y-6 sm:space-y-7">
-            {/* Official NOOR SHOW 26 Logo + Tagline + Institution Name */}
-            <div className="flex flex-col items-center space-y-3">
-              <img
-                src="/assets/cinema/emblem-gold.webp"
-                alt="NOOR SHOW 26 Official Logo"
-                loading="lazy"
-                className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_10px_24px_rgba(253,185,19,0.28)] select-none"
-                draggable={false}
-              />
-              <div className="space-y-1.5">
-                <p className="font-cinema-display text-lg sm:text-xl font-bold tracking-[0.2em] text-[#FFF7E2]">
-                  NOOR SHOW 26
-                </p>
-                <p className="text-xs sm:text-sm font-medium tracking-[0.24em] uppercase text-[#FDB913]">
-                  REKINDLE THE LEGACY
-                </p>
-                <p className="text-xs sm:text-sm text-[#E6D6BC]/90 pt-0.5">
-                  Noorul Huda Centre for Excellence, Madannoor.
-                </p>
-              </div>
+        <div className="closing-content">
+          <div className="closing-crest">
+            <FourPointStar color="#f4c981" className="size-4" />
+          </div>
+          <div className="closing-grid">
+            <div className="closing-brand">
+              <img src="/assets/cinema/emblem-gold.webp" alt="" width="40" height="54" loading="lazy" />
+              <strong>NOOR SHOW 26</strong>
+              <em>Rekindle the Legacy</em>
+              <p>Noorul Huda Centre for Excellence<br />Madannoor, Karnataka</p>
             </div>
-
-            {/* Golden Diamond Divider */}
-            <div
-              aria-hidden="true"
-              className="flex items-center justify-center gap-3 w-full max-w-xs"
-            >
-              <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#F5B041]/45" />
-              <FourPointStar className="w-3 h-3 shrink-0" color="#FDB913" />
-              <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#F5B041]/45" />
-            </div>
-
-            {/* RESULTS & SCHEDULE Links (Exact supplied URLs, open in new tab) */}
-            <nav
-              aria-label="Official Festival Links"
-              className="flex flex-wrap items-center justify-center gap-4 sm:gap-8"
-            >
-              <a
-                href={PUBLIC_RESOURCE_LINKS.results}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] px-6 py-2.5 rounded-full border border-[#F5B041]/45 bg-[#2A090D]/70 hover:bg-[#3F0E13] hover:border-[#FDB913] text-[#FFF7E2] hover:text-[#FDB913] text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase inline-flex items-center gap-2 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB913]"
-              >
-                <span>RESULTS</span>
-                <ArrowUpRight className="w-4 h-4 text-[#FDB913] shrink-0" />
-              </a>
-
-              <a
-                href={PUBLIC_RESOURCE_LINKS.schedule}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] px-6 py-2.5 rounded-full border border-[#F5B041]/45 bg-[#2A090D]/70 hover:bg-[#3F0E13] hover:border-[#FDB913] text-[#FFF7E2] hover:text-[#FDB913] text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase inline-flex items-center gap-2 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB913]"
-              >
-                <span>SCHEDULE</span>
-                <ArrowUpRight className="w-4 h-4 text-[#FDB913] shrink-0" />
-              </a>
+            <nav aria-label="Quick Links">
+              <h3>Quick Links</h3>
+              <a href="#hero">Home</a>
+              <a href="#about">About</a>
+              <a href="#countdown">Countdown</a>
+              <a href={PUBLIC_RESOURCE_LINKS.posters}>Poster Gallery</a>
             </nav>
-
-            {/* Social Media Icons ONLY (No usernames, phone numbers, or labels) */}
-            <div className="flex items-center justify-center gap-4 pt-1">
-              <a
-                href={PUBLIC_RESOURCE_LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                title="Instagram"
-                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full border border-[#F5B041]/35 bg-[#24070B]/75 hover:bg-[#3B0C13] hover:border-[#FDB913] hover:scale-105 active:scale-95 text-[#FBF1DD] hover:text-[#FDB913] shadow-[0_6px_18px_rgba(0,0,0,0.45)] inline-flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB913]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-[18px] h-[18px]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-                  <circle cx="12" cy="12" r="4.2" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
-
-              <a
-                href={PUBLIC_RESOURCE_LINKS.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp"
-                title="WhatsApp"
-                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full border border-[#F5B041]/35 bg-[#24070B]/75 hover:bg-[#3B0C13] hover:border-[#FDB913] hover:scale-105 active:scale-95 text-[#FBF1DD] hover:text-[#FDB913] shadow-[0_6px_18px_rgba(0,0,0,0.45)] inline-flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDB913]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-[19px] h-[19px]"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12.03 2C6.51 2 2.02 6.48 2.02 12c0 1.85.5 3.65 1.46 5.23L2 22l4.9-1.43A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.48 10-10S17.55 2 12.03 2Zm5.82 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.19.11-1.92-.12-.45-.14-1.02-.34-1.76-.66-3.09-1.34-5.1-4.46-5.26-4.67-.15-.21-1.26-1.67-1.26-3.19 0-1.52.8-2.27 1.08-2.58.29-.31.63-.39.84-.39.21 0 .42 0 .6.01.19.01.45-.07.7.54.26.63.89 2.18.97 2.34.08.16.13.34.02.55-.1.21-.15.34-.31.53-.15.18-.32.41-.46.55-.15.15-.31.32-.13.63.18.31.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.49 1.53.31.16.49.13.67-.08.18-.21.78-.91.99-1.22.21-.31.42-.26.7-.15.29.1 1.82.86 2.13 1.01.31.16.52.23.59.36.08.13.08.76-.16 1.44Z" />
-                </svg>
-              </a>
-            </div>
-
-            {/* Copyright Line */}
-            <p className="text-[11px] sm:text-xs text-[#CBB89D]/80 tracking-wide pt-2">
-              © 2026 NOOR SHOW 26. All rights reserved.
-            </p>
+            <nav aria-label="Connect With Us">
+              <h3>Connect With Us</h3>
+              <a href={PUBLIC_RESOURCE_LINKS.instagram}>Instagram</a>
+              <a href={PUBLIC_RESOURCE_LINKS.whatsapp}>WhatsApp</a>
+              <a href={PUBLIC_RESOURCE_LINKS.whatsapp + '?text=Hello%2C%20I%20have%20a%20question%20about%20Noor%20Show%2026.'}>Contact Us</a>
+              <a href={PUBLIC_RESOURCE_LINKS.maps}>Google Maps</a>
+            </nav>
+            <nav aria-label="Explore">
+              <h3>Explore</h3>
+              <a href={PUBLIC_RESOURCE_LINKS.schedule} target="_blank" rel="noopener noreferrer">Schedule</a>
+              <a href={PUBLIC_RESOURCE_LINKS.results} target="_blank" rel="noopener noreferrer">Results</a>
+              <a href={PUBLIC_RESOURCE_LINKS.scoreboard}>Live Scoreboard</a>
+              <button type="button" onClick={onLoginClick}>Sign In</button>
+            </nav>
+            <a className="closing-qr" href="/noor-show-qr.svg" download="Noor-Show-26.svg">
+              <img src="/noor-show-qr.svg" width="128" height="128" alt="Scan to open Noor Show 26" loading="lazy" />
+              <span>Download QR <Download size={14} /></span>
+            </a>
+          </div>
+          <div className="closing-credits">
+            <span>© 2026 NOOR SHOW 26. All rights reserved.</span>
+            <span>Organized by Noorul Huda Centre for Excellence</span>
+            <a href="#hero">Back to top <ArrowUp size={16} /></a>
           </div>
         </div>
-
-        {/* Refined curved architectural / wave visual at bottom edge */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 pointer-events-none leading-none"
-        >
-          <svg
-            viewBox="0 0 1440 96"
-            preserveAspectRatio="none"
-            className="w-full h-10 sm:h-14 block"
-          >
-            <path
-              d="M0,62 C260,18 480,12 720,44 C960,76 1190,68 1440,26 L1440,96 L0,96 Z"
-              fill="#060102"
-              fillOpacity="0.9"
-            />
-            <path
-              d="M0,62 C260,18 480,12 720,44 C960,76 1190,68 1440,26"
-              fill="none"
-              stroke="url(#nsFooterWaveGold)"
-              strokeWidth="1.5"
-            />
+        <div className="closing-coast" aria-hidden="true">
+          <svg viewBox="0 0 640 115" preserveAspectRatio="xMinYMax meet">
             <defs>
-              <linearGradient id="nsFooterWaveGold" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(253,185,19,0)" />
-                <stop offset="30%" stopColor="rgba(253,185,19,0.55)" />
-                <stop offset="50%" stopColor="rgba(255,243,196,0.85)" />
-                <stop offset="70%" stopColor="rgba(253,185,19,0.55)" />
-                <stop offset="100%" stopColor="rgba(253,185,19,0)" />
-              </linearGradient>
+              <g id="coastal-tower">
+                <path d="M0 105V36H-3V32H1V17Q-2 12 6 5Q14 12 11 17V32H15V36H12V105Z" />
+                <path d="M6 6V0" stroke="currentColor" />
+              </g>
             </defs>
+            {[0, 190, 380].map(x => (
+              <g key={x} transform={`translate(${x} 0)`}>
+                <use href="#coastal-tower" x="12" y="10" />
+                <path d="M0 115V83H48V70H59C49 43 86 44 107 18C128 44 165 43 155 70H166V83H190V115Z" />
+                <path d="M107 10V22" stroke="currentColor" />
+                {[50, 77, 104, 131, 158].map(left => (
+                  <path key={left} transform={`translate(${left} 0)`} d="M-8 115V96Q-8 88 0 84Q8 88 8 96V115Z" fill="#401014" />
+                ))}
+              </g>
+            ))}
           </svg>
+          <div className="closing-beacon" />
+          <div className="closing-surf" />
         </div>
       </footer>
     </div>
