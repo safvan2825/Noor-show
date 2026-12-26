@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, MapPin, MicVocal, UsersRound } from 'lucide-react';
 import { FourPointStar } from '../NoorBrand.tsx';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -304,6 +304,31 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
           </div>
         </section>
       </div>
+
+      <section aria-label="Festival at a glance" className="relative mx-auto max-w-5xl px-2 pt-12 sm:pt-16">
+        <dl className="grid grid-cols-3 text-center" data-cinema-reveal>
+          {[
+            { label: 'Programs', total: '200+', Icon: MicVocal },
+            { label: 'Candidates', total: '300+', Icon: UsersRound },
+            { label: 'Venues', total: '10+', Icon: MapPin },
+          ].map(({ label, total, Icon }, index) => (
+            <div key={label} className="relative flex flex-col items-center">
+              <dt className="order-last mt-3 text-[clamp(0.625rem,2.7vw,0.875rem)] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.2em] text-[#ffebcc]">
+                {label}
+              </dt>
+              <dd className="flex flex-col items-center gap-3">
+                <Icon aria-hidden="true" strokeWidth={1.4} className="size-6 sm:size-8 text-[#ffcf76]" />
+                <span className="font-cinema-display text-[clamp(2rem,9vw,4.75rem)] font-bold leading-tight bg-gradient-to-b from-[#fff6d7] via-[#ffda88] to-[#efaa39] bg-clip-text text-transparent">
+                  {total}
+                </span>
+              </dd>
+              {index > 0 && (
+                <span aria-hidden="true" className="absolute left-0 inset-y-0 w-px bg-gradient-to-b from-transparent via-[#ffcd76]/60 to-transparent" />
+              )}
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* ================================================================
           SECTION 3 — LIVE COUNTDOWN (30 Dec 2026 · 7:00 AM IST)
