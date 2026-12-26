@@ -1,0 +1,322 @@
+@font-face {
+  font-family: Festival;
+  src: url("/fonts/playfair/files/playfair-display-latin-wght-normal.woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Festival;
+  src: url("/fonts/playfair/files/playfair-display-latin-wght-italic.woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+.festival {
+  --gold: #ffda8a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: max(660px, 100svh);
+  background: #42060b;
+  color: #fff6e3;
+  font:
+    500 15px Arial,
+    sans-serif;
+}
+.scenery,
+.scenery:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scenery {
+  z-index: -1;
+  background:
+    linear-gradient(#220308bf, transparent 30%),
+    linear-gradient(90deg, #38030bc9, #53040966 47%, transparent 78%),
+    url("/assets/cinema/clouds-crimson.webp") center/cover;
+}
+.scenery:after {
+  content: "";
+  background: linear-gradient(transparent 82%, #160407 100%);
+}
+.beacon {
+  position: absolute;
+  height: 79%;
+  aspect-ratio: 2/3;
+  left: 74%;
+  top: 13%;
+  transform: translateX(-65%);
+  background: url("/assets/cinema/lighthouse-vines.webp") center/contain
+    no-repeat;
+}
+.lamp,
+.ray {
+  position: absolute;
+  top: 25%;
+  left: 65%;
+  pointer-events: none;
+}
+.lamp {
+  width: 52%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, white 0 4%, #fff7bd 7%, #ffbe39a8 23%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: glimmer 4s ease-in-out infinite alternate;
+}
+.ray {
+  width: min(55vw, 83svh);
+  aspect-ratio: 3;
+  background: url("/assets/cinema/beam-clean.webp") center/contain no-repeat;
+  translate: -86% -54%;
+  transform-origin: 86% 54%;
+  mix-blend-mode: screen;
+  animation: sweep 9s ease-in-out infinite alternate;
+}
+.surf,
+.swell {
+  position: absolute;
+  inset: auto -4% -3%;
+  height: 45%;
+  mask-image: linear-gradient(transparent, black 9%);
+  background: url("/assets/cinema/ocean-fg.webp") center bottom/100% 100% no-repeat;
+  animation: tide 8s ease-in-out infinite alternate;
+}
+.swell {
+  background-image: url("/assets/cinema/ocean-bg.webp");
+  height: 54%;
+  animation-duration: 6s;
+  animation-direction: alternate-reverse;
+}
+@keyframes tide {
+  to {
+    transform: translate(2%, 2%);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: rotate(6deg);
+    opacity: 0.6;
+  }
+  to {
+    transform: rotate(14deg);
+    opacity: 0.95;
+  }
+}
+@keyframes glimmer {
+  to {
+    opacity: 0.55;
+  }
+}
+.festival[data-still="true"] .scenery * {
+  animation-play-state: paused;
+}
+.festival header,
+.festival nav,
+.festival a,
+.festival button,
+.festival .details,
+.festival .actions,
+.invitation p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.festival header {
+  margin: 0 6%;
+  height: 96px;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffda8a38;
+}
+.festival .wordmark {
+  font:
+    700 25px Festival,
+    serif;
+  gap: 6px;
+}
+.wordmark img {
+  width: 32px;
+  margin-right: 6px;
+}
+.wordmark span,
+.festival nav a:hover,
+.festival nav a[aria-current],
+.details svg {
+  color: var(--gold);
+}
+.festival nav {
+  gap: 40px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.festival button,
+.actions a {
+  border-radius: 40px;
+  border: 1px solid #ffe5b590;
+  padding: 0 23px;
+  height: 44px;
+  cursor: pointer;
+  background: #30050a55;
+  font-weight: 600;
+  transition: background 0.25s;
+}
+.festival button:hover,
+.actions a:hover {
+  background: #7e201e;
+}
+.invitation {
+  position: absolute;
+  left: 9%;
+  top: 49%;
+  transform: translateY(-50%);
+}
+.invitation p,
+.festival .discover {
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.26em;
+}
+.invitation p:after {
+  content: "";
+  width: 95px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.invitation h1 {
+  font:
+    600 min(8.5vw, 13svh)/1.04 Festival,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 22px 0 36px;
+  text-shadow: 0 5px 24px #30010766;
+}
+.invitation em {
+  color: var(--gold);
+  font-weight: 500;
+}
+.details i {
+  height: 16px;
+  width: 1px;
+  background: #ffda8a77;
+  margin: 0 10px;
+}
+.invitation svg {
+  width: 18px;
+}
+.festival .actions {
+  margin-top: 32px;
+  gap: 15px;
+}
+.actions a {
+  height: 54px;
+  padding: 0 28px;
+}
+.actions a:first-child {
+  color: #420a0c;
+  background: linear-gradient(115deg, #ffe9b0, #ffbd52);
+}
+.actions a:first-child:hover {
+  background: #ffebbd;
+}
+.festival .discover,
+.festival .motion {
+  position: absolute;
+  bottom: 30px;
+  height: 42px;
+}
+.festival .discover {
+  left: 6%;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #fff2db;
+}
+.festival .motion {
+  right: 6%;
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+@media (max-width: 850px) {
+  .festival nav {
+    display: none;
+  }
+  .festival header {
+    height: 75px;
+  }
+  .festival .wordmark {
+    font-size: 20px;
+  }
+  .wordmark img {
+    width: 25px;
+  }
+  .festival header button {
+    padding: 0 15px;
+    height: 39px;
+    font-size: 13px;
+  }
+  .invitation {
+    left: 0;
+    width: 100%;
+    text-align: center;
+    top: 14%;
+    transform: none;
+  }
+  .invitation h1 {
+    font-size: clamp(44px, min(15vw, 8svh), 88px);
+    margin: 12px 0 20px;
+  }
+  .invitation p,
+  .festival .details,
+  .festival .actions {
+    justify-content: center;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .invitation p:after {
+    display: none;
+  }
+  .details i {
+    margin: 0 5px;
+  }
+  .festival .actions {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .actions a {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  .beacon {
+    top: 55%;
+    height: 41%;
+    left: 68%;
+  }
+  .ray {
+    width: 94vw;
+  }
+  .surf,
+  .swell {
+    height: 29%;
+    background-size: cover;
+  }
+  .festival .discover,
+  .festival .motion {
+    bottom: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .festival .wordmark {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .festival header button {
+    padding: 0 10px;
+    gap: 6px;
+  }
+}

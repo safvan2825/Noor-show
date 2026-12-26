@@ -1,121 +1,109 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { CrimsonAtmosphere } from './CrimsonAtmosphere.tsx';
-import { OceanShaderCanvas, type LanternAnchorRef } from './OceanShaderCanvas.tsx';
-import { LighthouseRig } from './LighthouseRig.tsx';
-import { HeroOceanLayers } from './HeroOceanLayers.tsx';
-import { HeroTitleLockup } from './HeroTitleLockup.tsx';
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  CalendarDays,
+  MapPin,
+  Pause,
+  Play,
+  Trophy,
+  UserRound,
+} from "lucide-react";
+import { PUBLIC_RESOURCE_LINKS } from "./ShowcaseSections";
+import "./festival.css";
 
 interface CinematicHeroProps {
-  isMobile: boolean;
   reducedMotion: boolean;
   onLoginClick: () => void;
 }
 
-export const CinematicHero: React.FC<CinematicHeroProps> = ({
-  isMobile,
+export function CinematicHero({
   reducedMotion,
   onLoginClick,
-}) => {
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [heroVisible, setHeroVisible] = useState(true);
-  const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const lanternAnchorRef = useRef<LanternAnchorRef>({
-    x: isMobile ? 0.78 : 0.78,
-    y: isMobile ? 0.66 : 0.68,
-  });
-
-  // Pause expensive WebGL & CSS animations when hero is scrolled out of view
+}: CinematicHeroProps) {
+  const scene = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
+  const [paused, setPaused] = useState(reducedMotion);
+  useEffect(() => setPaused(reducedMotion), [reducedMotion]);
   useEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setHeroVisible(entry.isIntersecting);
-        }
-      },
-      { threshold: 0.05 },
+    if (!scene.current || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
     );
-    observer.observe(el);
+    observer.observe(scene.current);
     return () => observer.disconnect();
   }, []);
-
-  // Scroll depth parallax within hero viewport
-  useEffect(() => {
-    if (reducedMotion) return;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const h = window.innerHeight || 800;
-        const p = Math.max(0, Math.min(1, window.scrollY / h));
-        setScrollProgress(p);
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [reducedMotion]);
-
-  // Pointer 2.5D parallax on desktop devices
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (isMobile || reducedMotion || e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    setPointerOffset({ x: nx, y: ny });
-  };
-
-  const handlePointerLeave = () => {
-    if (!isMobile) {
-      setPointerOffset({ x: 0, y: 0 });
-    }
-  };
 
   return (
     <section
       id="hero"
-      ref={heroRef}
-      data-cinema-hero
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className={`relative w-full ns-hero-viewport overflow-hidden bg-[#1D0406] flex flex-col justify-between ${
-        !heroVisible ? 'ns-hero-paused' : ''
-      }`}
+      ref={scene}
+      className="festival"
+      data-still={paused || !visible}
     >
-      {/* Layer 1: Deep Crimson Cloudscape & Atmospheric Fog */}
-      <CrimsonAtmosphere isMobile={isMobile} pointerOffset={pointerOffset} />
-
-      {/* Layer 2: WebGL Water Reflections, Volumetric Beam & Golden Particles */}
-      <OceanShaderCanvas
-        isVisible={heroVisible}
-        isMobile={isMobile}
-        reducedMotion={reducedMotion}
-        lanternAnchorRef={lanternAnchorRef}
-      />
-
-      {/* Layer 3: Isolated 2.5D Lighthouse + Pulsing Lantern + Sweeping Beam */}
-      <LighthouseRig
-        isMobile={isMobile}
-        pointerOffset={pointerOffset}
-        scrollProgress={scrollProgress}
-        lanternAnchorRef={lanternAnchorRef}
-      />
-
-      {/* Layer 4: Multi-speed Foreground & Background Ocean Waves + Botanical Foreground Depth */}
-      <HeroOceanLayers isMobile={isMobile} pointerOffset={pointerOffset} />
-
-      {/* Layer 5: Official Logo, Dimensional 3D Title & Compact Top-Right Menu */}
-      <HeroTitleLockup
-        reducedMotion={reducedMotion}
-        onLoginClick={onLoginClick}
-      />
+      <div className="scenery" aria-hidden="true">
+        <div className="beacon">
+          <div className="ray" />
+          <div className="lamp" />
+        </div>
+        <div className="swell" />
+        <div className="surf" />
+      </div>
+      <header>
+        <a className="wordmark" href="#hero">
+          <img src="/assets/cinema/emblem-gold.webp" alt="" />
+          Noor Show <span>’26</span>
+        </a>
+        <nav aria-label="Festival">
+          <a href="#hero" aria-current="page">
+            Home
+          </a>
+          <a href="#about">About</a>
+          <a href="#countdown">Countdown</a>
+        </nav>
+        <button onClick={onLoginClick}>
+          <UserRound size={17} /> Sign In
+        </button>
+      </header>
+      <div className="invitation">
+        <p>✦　Noor Show 2026</p>
+        <h1>
+          Rekindle
+          <br />
+          <em>the Legacy</em>
+        </h1>
+        <div className="details">
+          <CalendarDays />
+          30 December 2026 <i /> <MapPin />
+          Madannoor
+        </div>
+        <div className="actions">
+          <a
+            href={PUBLIC_RESOURCE_LINKS.schedule}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Schedule <ArrowUpRight />
+          </a>
+          <a
+            href={PUBLIC_RESOURCE_LINKS.results}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Trophy /> Results
+          </a>
+        </div>
+      </div>
+      <a className="discover" href="#about">
+        <ArrowDown size={17} /> About the festival
+      </a>
+      <button
+        className="motion"
+        onClick={() => setPaused(!paused)}
+        aria-label={paused ? "Play animation" : "Pause animation"}
+      >
+        {paused ? <Play size={16} /> : <Pause size={16} />}
+      </button>
     </section>
   );
-};
+}

@@ -46,10 +46,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Responsive & accessibility flags for 3D/WebGL hero optimization
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
-  );
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -57,8 +53,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   );
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', onResize, { passive: true });
     let mq: MediaQueryList | null = null;
     const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     if (typeof window.matchMedia === 'function') {
@@ -66,7 +60,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       mq.addEventListener('change', onMotionChange);
     }
     return () => {
-      window.removeEventListener('resize', onResize);
       mq?.removeEventListener('change', onMotionChange);
     };
   }, []);
@@ -195,7 +188,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       {/* Focused 4-Section Public Homepage: 1. Hero + Compact Menu · 2. About · 3. Countdown · 4. Footer */}
       <main>
         <CinematicHero
-          isMobile={isMobile}
           reducedMotion={reducedMotion}
           onLoginClick={() => openLoginModal('admin')}
         />
