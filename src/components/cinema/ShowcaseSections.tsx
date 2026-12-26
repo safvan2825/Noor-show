@@ -176,27 +176,12 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
   return (
     <div
       ref={containerRef}
-      className="relative z-20 bg-[#140306] text-[#FBF1DD] font-cinema-body overflow-x-clip"
+      className="relative z-20 text-[#FBF1DD] font-cinema-body overflow-x-clip"
     >
       {/* ================================================================
           CONTINUOUS BURGUNDY CANVAS — OFFICIAL LOGO + ABOUT SECTION
           ================================================================ */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(92% 68% at 50% 42%, rgba(126, 16, 20, 0.42) 0%, rgba(44, 6, 10, 0.96) 56%, #140306 100%)',
-        }}
-      >
-        {/* Top atmospheric bridge matching hero ocean bottom (#160407) with zero horizontal seam */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-10 sm:h-14 pointer-events-none"
-          style={{
-            background: 'linear-gradient(180deg, #160407 0%, rgba(22, 4, 7, 0) 100%)',
-          }}
-        />
-
+      <div className="relative">
         {/* ================================================================
             SECTION 1.5 — OFFICIAL NOOR SHOW 26 LOGO (Before About)
             ================================================================ */}
@@ -216,7 +201,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[142%] h-[195%] rounded-full pointer-events-none blur-2xl"
                 style={{
                   background:
-                    'radial-gradient(ellipse at center, rgba(255, 224, 140, 0.44) 0%, rgba(245, 176, 65, 0.22) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(22, 4, 7, 0) 88%)',
+                    'radial-gradient(ellipse at center, rgba(255, 224, 140, 0.72) 0%, rgba(245, 176, 65, 0.44) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(22, 4, 7, 0) 88%)',
                 }}
               />
               <img
@@ -329,7 +314,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         className="relative py-20 sm:py-28 px-5 sm:px-8 overflow-hidden"
         style={{
           background:
-            'radial-gradient(75% 65% at 50% 50%, rgba(116, 15, 19, 0.34) 0%, rgba(22, 4, 8, 0.96) 58%, #090204 100%)',
+            'radial-gradient(75% 65% at 50% 50%, rgba(116, 15, 19, 0.34) 0%, transparent 76%)',
         }}
       >
         <div
@@ -404,10 +389,10 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
           SECTION 4 — CINEMATIC CLOSING FOOTER (Social Icons Only)
           ================================================================ */}
       <footer
-        className="relative pt-20 sm:pt-24 pb-20 sm:pb-24 px-5 sm:px-8 border-t border-[#F5B041]/22 overflow-hidden"
+        className="relative pt-20 sm:pt-24 pb-20 sm:pb-24 px-5 sm:px-8 overflow-hidden"
         style={{
           background:
-            'linear-gradient(180deg, #160407 0%, #2C070C 48%, #140306 84%, #0B0204 100%)',
+            'linear-gradient(180deg, transparent, #14030699 84%, #0B0204)',
         }}
       >
         {/* Atmospheric radial horizon glow */}

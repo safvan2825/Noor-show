@@ -49,6 +49,7 @@ export function CinematicHero({
       id="hero"
       ref={scene}
       className="festival"
+      data-paused={paused}
       data-still={paused || !visible}
     >
       <div className="scenery" aria-hidden="true">

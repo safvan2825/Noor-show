@@ -11,13 +11,56 @@
   font-style: italic;
   font-display: swap;
 }
+.festival-page {
+  --hero-height: max(660px, 100svh);
+  position: relative;
+  isolation: isolate;
+  background: #26050a;
+}
+.festival-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -2;
+}
+.festival-sky::before,
+.festival-sky::after {
+  content: "";
+  position: absolute;
+  inset: -5% -9%;
+  background: url("/assets/cinema/clouds-crimson.webp") center / cover;
+  animation: sky-drift 32s ease-in-out -14s infinite alternate;
+}
+.festival-sky::after {
+  background-position: 20% center;
+  opacity: .32;
+  mix-blend-mode: screen;
+  animation: sky-drift 21s ease-in-out -8s infinite alternate-reverse;
+}
+@keyframes sky-drift {
+  from { transform: translate3d(-7%, 3%, 0); }
+  to { transform: translate3d(7%, -3%, 0) scale(1.06); }
+}
+.festival-page:has(.festival[data-paused="true"]) .festival-sky::before,
+.festival-page:has(.festival[data-paused="true"]) .festival-sky::after {
+  animation-play-state: paused;
+}
+/* One continuous shade behind the surf, festival copy and footer. */
+.festival-page::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--hero-height) - 22svh) 0 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(transparent, #180309bc 22svh, #140208dc 75svh, #140208bd);
+}
 .festival {
   --gold: #ffda8a;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: max(660px, 100svh);
-  background: #42060b;
+  height: var(--hero-height);
   color: #fff6e3;
   font:
     500 15px Arial,
@@ -40,8 +83,8 @@
     radial-gradient(ellipse 68% 12% at var(--tower-x) var(--horizon), #ffbb67ab, transparent),
     linear-gradient(transparent calc(var(--horizon) - 13%), #842f30 var(--horizon), #142033 calc(var(--horizon) + 7%)),
     linear-gradient(#220308bf, transparent 30%),
-    linear-gradient(90deg, #38030bc9, #53040966 47%, transparent 78%),
-    url("/assets/cinema/clouds-crimson.webp") center/cover;
+    linear-gradient(90deg, #38030bc9, #53040966 47%, transparent 78%);
+  mask-image: linear-gradient(black 86%, #000b 93%, transparent);
 }
 .scenery:after {
   content: "";

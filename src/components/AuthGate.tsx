@@ -186,7 +186,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   return (
     <div className="relative min-h-dvh bg-[#0C0507] text-[#FBF1DD] overflow-x-clip selection:bg-[#FDB913]/30 selection:text-white">
       {/* Focused 4-Section Public Homepage: 1. Hero + Compact Menu · 2. About · 3. Countdown · 4. Footer */}
-      <main>
+      <main className="festival-page">
+        <div className="festival-sky" aria-hidden="true" />
         <CinematicHero
           reducedMotion={reducedMotion}
           onLoginClick={() => openLoginModal('admin')}
