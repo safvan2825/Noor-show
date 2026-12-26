@@ -62,6 +62,34 @@ interface ShowcaseSectionsProps {
 }
 
 export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotion, onLoginClick }) => {
+  const statsRef = useRef<HTMLDListElement>(null);
+  const [progress, setProgress] = useState(reducedMotion ? 1 : 0);
+  const complete = progress === 1;
+  useEffect(() => {
+    if (complete || !statsRef.current) return;
+    if (reducedMotion || !window.IntersectionObserver) {
+      setProgress(1);
+      return;
+    }
+    let frame = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const count = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 1650));
+        setProgress(1 - (1 - t) ** 3);
+        if (t < 1) frame = requestAnimationFrame(count);
+      };
+      frame = requestAnimationFrame(count);
+    }, { threshold: 0.35 });
+    observer.observe(statsRef.current);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [complete, reducedMotion]);
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const aboutTextRef = useRef<HTMLDivElement | null>(null);
   const aboutAuraRef = useRef<HTMLDivElement | null>(null);
@@ -314,11 +342,11 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
       </div>
 
       <section aria-label="Festival at a glance" className="relative mx-auto max-w-5xl px-2 pt-12 sm:pt-16">
-        <dl className="grid grid-cols-3 text-center" data-cinema-reveal>
+        <dl ref={statsRef} className="grid grid-cols-3 text-center" data-cinema-reveal>
           {[
-            { label: 'Programs', total: '200+', Icon: MicVocal },
-            { label: 'Candidates', total: '300+', Icon: UsersRound },
-            { label: 'Venues', total: '10+', Icon: MapPin },
+            { label: 'Programs', total: 200, Icon: MicVocal },
+            { label: 'Candidates', total: 300, Icon: UsersRound },
+            { label: 'Venues', total: 10, Icon: MapPin },
           ].map(({ label, total, Icon }, index) => (
             <div key={label} className="relative flex flex-col items-center">
               <dt className="order-last mt-3 text-[clamp(0.625rem,2.7vw,0.875rem)] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.2em] text-[#ffebcc]">
@@ -327,7 +355,8 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <dd className="flex flex-col items-center gap-3">
                 <Icon aria-hidden="true" strokeWidth={1.4} className="size-6 sm:size-8 text-[#ffcf76]" />
                 <span className="font-cinema-display text-[clamp(2rem,9vw,4.75rem)] font-bold leading-tight bg-gradient-to-b from-[#fff6d7] via-[#ffda88] to-[#efaa39] bg-clip-text text-transparent">
-                  {total}
+                  <span className="sr-only">{total}+</span>
+                  <span aria-hidden="true">{Math.floor(total * progress)}+</span>
                 </span>
               </dd>
               {index > 0 && (
@@ -336,6 +365,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             </div>
           ))}
         </dl>
+        <div className="stats-shore" aria-hidden="true" />
       </section>
 
       {/* ================================================================

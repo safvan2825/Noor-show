@@ -189,7 +189,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       <main className="festival-page">
         <div className="festival-sky" aria-hidden="true" />
         <CinematicHero
-          reducedMotion={reducedMotion}
+          paused={reducedMotion}
+          setPaused={setReducedMotion}
           onLoginClick={() => openLoginModal('admin')}
         />
 

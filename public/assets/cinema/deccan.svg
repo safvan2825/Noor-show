@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 180" fill="#341019">
+ <defs>
+  <g id="spire">
+   <path d="M-7 0h14L5-78h3v-4H5v-12H3q7-6-3-14-10 8-3 14h-2v12h-3v4h3Z"/>
+   <path d="M0-106v-9" stroke="#341019" stroke-width="1.6"/>
+   <path d="M-3-84v-7l1-1 1 1v7m2 0v-7l1-1 1 1v7" fill="#ffbb78"/>
+  </g>
+  <path id="arch" d="M0 0v-21q0-6 6-9 6 3 6 9V0Z" fill="#ffa663"/>
+  <g id="arcade">
+   <path d="M-4 0v-37h105V0M-6-38v-3h109v3Z"/>
+   <use xlink:href="#arch"/><use xlink:href="#arch" x="17"/><use xlink:href="#arch" x="34"/><use xlink:href="#arch" x="51"/><use xlink:href="#arch" x="68"/><use xlink:href="#arch" x="85"/>
+  </g>
+  <g id="dome">
+   <path d="M-49 0v-79H49V0M-54-80v-5H54v5M-47-87v-8H47v8M-46-97Q-48-128 0-144Q48-128 46-97Z"/>
+   <path d="M0-141v-17m-4 10h8" stroke="#341019" stroke-width="2"/>
+   <circle cy="-153" r="3"/>
+   <use xlink:href="#arcade" transform="translate(-36 -41) scale(.74)"/>
+   <use xlink:href="#arcade" transform="translate(-44 0) scale(.9)"/>
+   <use xlink:href="#spire" transform="translate(-48 0) scale(.82 1.1)"/>
+   <use xlink:href="#spire" transform="translate(48 0) scale(.82 1.1)"/>
+  </g>
+  <g id="wing">
+   <use xlink:href="#arcade" x="170"/><use xlink:href="#arcade" x="265"/>
+   <use xlink:href="#spire" x="310"/><use xlink:href="#spire" x="181" transform="translate(35 0) scale(.8)"/>
+   <use xlink:href="#dome" transform="translate(237 0) scale(.49)"/>
+   <use xlink:href="#dome" transform="translate(127 0) scale(.3)"/>
+   <use xlink:href="#arcade" transform="translate(40 0) scale(.8 .5)"/>
+  </g>
+ </defs>
+ <g transform="translate(0 161)">
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(840 0) scale(-1 1)"/>
+  <use xlink:href="#dome" x="420"/>
+  <path d="M0 20V-8q28-20 51-7 12-24 30-12 8-23 22-6 30-4 40 16 29-16 40 2l98 7q32-32 65-3 27-12 50 1l75 2q39-24 67-4l66-10q16-19 31-6 28-34 63 0 20-19 39 4 18-30 43-13 11-16 27-4 19-6 33 20v41Z"/>
+ </g>
+</svg>

@@ -1,3 +1,4 @@
+import { SkyDetails } from "./SkyDetails";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -13,19 +14,18 @@ import { PUBLIC_RESOURCE_LINKS } from "./ShowcaseSections";
 import "./festival.css";
 
 interface CinematicHeroProps {
-  reducedMotion: boolean;
+  paused: boolean;
+  setPaused: (value: boolean) => void;
   onLoginClick: () => void;
 }
 
 export function CinematicHero({
-  reducedMotion,
+  paused, setPaused,
   onLoginClick,
 }: CinematicHeroProps) {
   const scene = useRef<HTMLElement>(null);
   const ocean = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(true);
-  const [paused, setPaused] = useState(reducedMotion);
-  useEffect(() => setPaused(reducedMotion), [reducedMotion]);
   useEffect(() => {
     if (!scene.current || !window.IntersectionObserver) return;
     const observer = new IntersectionObserver(([entry]) =>
@@ -42,7 +42,7 @@ export function CinematicHero({
     else video.play().catch((error) => {
       if (error.name !== "AbortError") setPaused(true);
     });
-  }, [paused, visible]);
+  }, [paused, visible, setPaused]);
 
   return (
     <section
@@ -53,6 +53,7 @@ export function CinematicHero({
       data-still={paused || !visible}
     >
       <div className="scenery" aria-hidden="true">
+        <SkyDetails />
         <div className="beacon">
           <div className="ray" />
           <div className="lamp" />
