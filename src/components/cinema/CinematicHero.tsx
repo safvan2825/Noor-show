@@ -115,8 +115,8 @@ export function CinematicHero({
           </a>
         </div>
       </div>
-      <a className="discover" href="#about">
-        <ArrowDown size={17} /> About the festival
+      <a className="discover" href="#about" aria-label="Scroll to About">
+        <ArrowDown size={23} aria-hidden="true" />
       </a>
       <button
         className="motion"

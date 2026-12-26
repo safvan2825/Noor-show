@@ -19,7 +19,7 @@ export default defineConfig(() => {
           short_name: 'NOOR SHOW 26',
           description:
             'Official multi-competition live quiz and competition management platform for NOOR SHOW 26.',
-          theme_color: '#1D0406',
+          theme_color: '#241037',
           background_color: '#140306',
           display: 'standalone',
           orientation: 'any',

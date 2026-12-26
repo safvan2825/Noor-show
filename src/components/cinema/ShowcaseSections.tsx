@@ -232,7 +232,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[142%] h-[195%] rounded-full pointer-events-none blur-2xl"
                 style={{
                   background:
-                    'radial-gradient(ellipse at center, rgba(255, 224, 140, 0.72) 0%, rgba(245, 176, 65, 0.44) 38%, rgba(145, 24, 24, 0.14) 66%, rgba(22, 4, 7, 0) 88%)',
+                    'radial-gradient(#662d91, transparent 69%)',
                 }}
               />
               <img
@@ -241,7 +241,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
                 loading="eager"
                 decoding="async"
                 draggable={false}
-                className="relative z-10 w-[min(74vw,295px)] sm:w-[365px] lg:w-[420px] h-auto object-contain select-none"
+                className="relative z-10 rounded-[18px] bg-[#F8FAF9] px-[22px] py-4 w-[min(74vw,295px)] sm:w-[365px] lg:w-[420px] h-auto object-contain select-none"
               />
             </div>
 
@@ -293,7 +293,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
           >
             <svg aria-hidden="true" viewBox="0 0 800 130" preserveAspectRatio="none" className="arch-crown">
               <path d="M1 130 Q1 85 106 80 C135 45 291 68 400 3 C509 68 665 45 694 80 Q799 85 799 130"
-                fill="#24040bd9" stroke="#edbf72" vectorEffect="non-scaling-stroke" />
+                fill="#240e39ed" stroke="#edbf72" vectorEffect="non-scaling-stroke" />
               <path d="M12 130 Q12 95 114 89 C145 54 296 78 400 14 C504 78 655 54 686 89 Q788 95 788 130"
                 fill="none" stroke="#d89950" strokeOpacity=".65" vectorEffect="non-scaling-stroke" />
             </svg>
@@ -303,7 +303,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               ))}
               <path fill="#ffdc91" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" />
             </svg>
-            <p>
+            <p className="text-[#faf7ff] [text-shadow:none]">
               Under the theme “Rekindle the Legacy,” Noor Show 2026 draws inspiration from
               Karnataka’s rich educational heritage. It invites students to carry that tradition of
               learning forward through the stories they tell, the questions they ask and the work
@@ -377,7 +377,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         className="relative py-20 sm:py-28 px-5 sm:px-8 overflow-hidden"
         style={{
           background:
-            'radial-gradient(75% 65% at 50% 50%, rgba(116, 15, 19, 0.34) 0%, transparent 76%)',
+            'radial-gradient(75% 65% at 50% 50%, rgba(102, 45, 145, 0.2) 0%, transparent 76%)',
         }}
       >
         <div
@@ -413,7 +413,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             {countdownUnits.map((unit) => (
               <div
                 key={unit.label}
-                className="relative rounded-2xl border border-[#F5B041]/30 bg-gradient-to-b from-[#23070C]/90 to-[#110306]/95 px-4 py-6 sm:py-8 shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(253,185,19,0.16)] overflow-hidden"
+                className="relative rounded-2xl border border-[#ad7dcc] bg-gradient-to-b from-[#662D91] to-[#341451] px-4 py-6 sm:py-8 shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(253,185,19,0.16)] overflow-hidden"
               >
                 <span
                   aria-hidden="true"
@@ -455,7 +455,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         className="relative px-5 sm:px-8 overflow-hidden"
         style={{
           background:
-            'linear-gradient(180deg, transparent, #14030699 84%, #0B0204)',
+            'linear-gradient(180deg, transparent, #24103799 84%, #100520)',
         }}
       >
         {/* Atmospheric radial horizon glow */}

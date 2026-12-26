@@ -15,9 +15,10 @@
   --hero-height: max(660px, 100svh);
   position: relative;
   isolation: isolate;
-  background: #26050a;
+  background: #241037;
 }
 .festival-sky {
+  filter: hue-rotate(-79deg) saturate(.73) brightness(1.38);
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -53,15 +54,15 @@
   inset: calc(var(--hero-height) - 22svh) 0 0;
   pointer-events: none;
   z-index: -1;
-  background: linear-gradient(transparent, #180309bc 22svh, #140208dc 75svh, #140208bd);
+  background: linear-gradient(transparent, #200b3aad 22svh, #32134fee 75svh, #170925db);
 }
 .festival {
-  --gold: #ffda8a;
+  --accent: #c2ed54;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   height: var(--hero-height);
-  color: #fff6e3;
+  color: #fff;
   font:
     500 15px Arial,
     sans-serif;
@@ -80,20 +81,21 @@
   --horizon: calc(100% - var(--water-height) * .8);
   z-index: -1;
   background:
-    radial-gradient(ellipse 68% 12% at var(--tower-x) var(--horizon), #ffbb67ab, transparent),
-    linear-gradient(transparent calc(var(--horizon) - 13%), #842f30 var(--horizon), #142033 calc(var(--horizon) + 7%)),
-    linear-gradient(#220308bf, transparent 30%),
-    linear-gradient(90deg, #38030bc9, #53040966 47%, transparent 78%);
+    radial-gradient(ellipse 68% 12% at var(--tower-x) var(--horizon), #fdb913dc, transparent),
+    linear-gradient(transparent calc(var(--horizon) - 23%), #f04e2399 calc(var(--horizon) - 7%), #f58220 var(--horizon), #142033 calc(var(--horizon) + 7%)),
+    linear-gradient(#17052bcc, transparent 32%),
+    linear-gradient(90deg, #210935b5, #662d9166 47%, transparent 78%);
   mask-image: linear-gradient(black 86%, #000b 93%, transparent);
 }
 .scenery:after {
   content: "";
   background:
-    linear-gradient(transparent calc(var(--horizon) + 6%), #160407 100%),
+    linear-gradient(transparent calc(var(--horizon) + 6%), #210c37 100%),
     radial-gradient(ellipse 16% 10% at var(--tower-x) calc(var(--horizon) + 7%), #ffac493b, transparent),
     linear-gradient(transparent calc(var(--horizon) - 5%), #ff97522e var(--horizon), transparent calc(var(--horizon) + 10%));
 }
 .scenery .water-light {
+  opacity: .6;
   position: absolute;
   bottom: 0;
   width: 100%;
@@ -154,6 +156,7 @@
   animation: reflected-light var(--rotation) linear infinite;
 }
 .festival-ocean {
+  filter: hue-rotate(-24deg) saturate(1.4);
   position: absolute;
   bottom: 0;
   width: 100%;
@@ -228,7 +231,7 @@
 .festival nav a:hover,
 .festival nav a[aria-current],
 .details svg {
-  color: var(--gold);
+  color: var(--accent);
 }
 .festival nav {
   gap: 40px;
@@ -239,17 +242,17 @@
 .festival button,
 .actions a {
   border-radius: 40px;
-  border: 1px solid #ffe5b590;
+  border: 1px solid #ffffff99;
   padding: 0 23px;
   height: 44px;
   cursor: pointer;
-  background: #30050a55;
+  background: #24073588;
   font-weight: 600;
   transition: background 0.25s;
 }
 .festival button:hover,
 .actions a:hover {
-  background: #7e201e;
+  background: #662d91;
 }
 .invitation {
   position: absolute;
@@ -257,19 +260,18 @@
   top: 49%;
   transform: translateY(-50%);
 }
-.invitation p,
-.festival .discover {
+.invitation p {
   text-transform: uppercase;
   font-size: 13px;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--accent);
   letter-spacing: 0.26em;
 }
 .invitation p:after {
   content: "";
   width: 95px;
   height: 1px;
-  background: linear-gradient(90deg, var(--gold), transparent);
+  background: linear-gradient(90deg, var(--accent), transparent);
 }
 .invitation h1 {
   font:
@@ -278,10 +280,12 @@
     serif;
   letter-spacing: -0.045em;
   margin: 22px 0 36px;
-  text-shadow: 0 5px 24px #30010766;
+
 }
 .invitation em {
-  color: var(--gold);
+  background: linear-gradient(150deg, #e3ff93, var(--color-noor-lime) 72%, #69c948);
+  background-clip: text;
+  color: transparent;
   font-weight: 500;
 }
 .details i {
@@ -302,8 +306,9 @@
   padding: 0 28px;
 }
 .actions a:first-child {
-  color: #420a0c;
-  background: linear-gradient(115deg, #ffe9b0, #ffbd52);
+  color: #231f20;
+  border: none;
+  background: linear-gradient(105deg, #fdb913, #f58220);
 }
 .actions a:first-child:hover {
   background: #ffebbd;
@@ -315,10 +320,39 @@
   height: 42px;
 }
 .festival .discover {
-  left: 6%;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: #fff2db;
+  left: 50%;
+  transform: translateX(-50%);
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #ffffff85;
+  border-radius: 50%;
+  background: #24103788;
+  color: white;
+}
+.festival .discover:is(:hover, :focus-visible) {
+  background: var(--color-noor-purple);
+  border-color: var(--accent);
+}
+.festival[data-still="false"] .discover svg {
+  animation: scroll-cue 2s ease-in-out infinite;
+}
+@keyframes scroll-cue {
+  50% { transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.festival[data-paused="false"]) { scroll-behavior: smooth; }
+}
+.festival .wordmark img, .closing-brand img {
+  filter: hue-rotate(38deg);
+}
+.festival-page dl > div:first-child dd :is(svg,span) {
+  color: #b8e747;
+  background: none;
+}
+.festival-page dl > div:last-child dd :is(svg,span) {
+  color: #ff983e;
+  background: none;
 }
 .festival .motion {
   right: 6%;
@@ -414,7 +448,7 @@
   max-width: 820px;
   margin-top: var(--crown);
   padding: 1rem clamp(22px, 6vw, 74px) clamp(32px, 5vw, 52px);
-  background: #24040bd9;
+  background: #240e39ed;
   box-shadow: inset 1px 0 #edbf72, inset -1px 0 #edbf72, inset 0 -1px #edbf72;
   text-wrap: pretty;
 }
@@ -482,14 +516,14 @@
   padding:54px 0 38px;
 }
 .closing-brand strong,.closing-brand em {display:block;font:700 24px Festival,serif;letter-spacing:.04em;margin-top:10px}
-.closing-brand em {font:italic 18px Festival,serif;color:#ffd183;margin:3px 0 16px}
-.closing-grid h3 {font-size:12px;color:#ffcf80;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 14px}
+.closing-brand em {font:italic 18px Festival,serif;color:#fdb913;margin:3px 0 16px}
+.closing-grid h3 {font-size:12px;color:#b8e747;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 14px}
 .closing-grid nav a,.closing-grid button {display:block;padding:9px 0;cursor:pointer}
 .closing-content a:hover,.closing-content button:hover {color:#ffca65;text-decoration:underline}
 .closing-credits {border-top:1px solid #ffce7940;padding-top:20px;font-size:13px;justify-content:space-between;color:#e6cbb6}
-.closing-credits a {color:#ffd183}
+.closing-credits a {color:#fdb913}
 .closing-coast {position:absolute;inset:auto 0 0;height:140px;pointer-events:none}
-.closing-coast svg {position:absolute;bottom:0;left:0;color:#160509;fill:currentColor;width:min(80%,690px);mask-image:linear-gradient(90deg,black 60%,transparent 89%)}
+.closing-coast svg {position:absolute;bottom:0;left:0;color:#100520;fill:currentColor;width:min(80%,690px);mask-image:linear-gradient(90deg,black 60%,transparent 89%)}
 .closing-beacon {position:absolute;right:8%;bottom:-6px;height:100%;aspect-ratio:2/3;background:url('/assets/cinema/lighthouse-vines.webp') center/contain no-repeat}
 .closing-beacon:after {content:"";position:absolute;inset:-8% -34% 42% -4%;background:radial-gradient(circle,#fffad4 2%,#ffa62277 14%,transparent 62%);animation:lantern-bloom 8s infinite}
 .closing-surf,.closing-surf:before {position:absolute;content:"";inset:auto -5% -5px;height:62px;background:url('/assets/cinema/ocean-still.webp') center 65%/cover;mask-image:linear-gradient(transparent,black 70%);animation:coastal-drift 9s ease-in-out alternate infinite}
