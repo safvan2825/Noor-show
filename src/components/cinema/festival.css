@@ -201,7 +201,6 @@
   animation-play-state: paused;
 }
 .festival header,
-.festival nav,
 .festival a,
 .festival button,
 .festival .details,
@@ -228,16 +227,8 @@
   margin-right: 6px;
 }
 .wordmark span,
-.festival nav a:hover,
-.festival nav a[aria-current],
 .details svg {
   color: var(--accent);
-}
-.festival nav {
-  gap: 40px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
 }
 .festival button,
 .actions a {
@@ -361,9 +352,6 @@
   justify-content: center;
 }
 @media (max-width: 850px) {
-  .festival nav {
-    display: none;
-  }
   .festival header {
     height: 75px;
   }

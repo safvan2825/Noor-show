@@ -75,13 +75,6 @@ export function CinematicHero({
           <img src="/assets/cinema/emblem-gold.webp" alt="" />
           NOOR SHOW <span>26</span>
         </a>
-        <nav aria-label="Festival">
-          <a href="#hero" aria-current="page">
-            Home
-          </a>
-          <a href="#about">About</a>
-          <a href="#countdown">Countdown</a>
-        </nav>
         <button onClick={onLoginClick}>
           <UserRound size={17} /> Sign In
         </button>
