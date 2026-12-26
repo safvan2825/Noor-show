@@ -478,7 +478,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
                   REKINDLE THE LEGACY
                 </p>
                 <p className="text-xs sm:text-sm text-[#E6D6BC]/90 pt-0.5">
-                  Noorul Huda Islamic Academy, Madannoor.
+                  Noorul Huda Centre for Excellence, Madannoor.
                 </p>
               </div>
             </div>
