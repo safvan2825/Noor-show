@@ -1,3 +1,4 @@
+import { LegacyQuest } from "./LegacyQuest";
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -367,6 +368,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
         </dl>
         <div className="stats-shore" aria-hidden="true" />
       </section>
+      <LegacyQuest />
 
       {/* ================================================================
           SECTION 3 — LIVE COUNTDOWN (30 Dec 2026 · 7:00 AM IST)
@@ -504,6 +506,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <h3>Quick Links</h3>
               <a href="#hero">Home</a>
               <a href="#about">About</a>
+              <a href="#quest">Legacy Quest</a>
               <a href="#countdown">Countdown</a>
             </nav>
             <nav aria-label="Connect With Us">

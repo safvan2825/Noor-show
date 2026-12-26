@@ -1,0 +1,261 @@
+#quest {
+  max-width: 960px;
+  margin: 110px auto 0;
+  text-align: center;
+  padding: 28px 16px;
+  color: #fff9ec;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+}
+#quest h2 {
+  font:
+    600 clamp(42px, 7vw, 76px) Festival,
+    serif;
+  margin: 8px 0 18px;
+}
+#quest em,
+#quest b,
+#quest small {
+  color: #c4ee65;
+}
+#quest .q-label {
+  color: #ffc35b;
+  font-size: 12px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+.quest-meter {
+  max-width: 420px;
+  margin: 24px auto;
+  font-size: 14px;
+}
+.quest-meter div,
+.q-rank {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.quest-meter progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #4d326a;
+}
+.quest-meter progress::-webkit-progress-bar {
+  background: #4d326a;
+}
+.quest-meter progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #21ab56, #b7e837);
+}
+.quest-meter progress::-moz-progress-bar {
+  background: #b7e837;
+}
+.q-grid,
+.q-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+#quest button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid #ffd79255;
+  border-radius: 14px;
+  min-height: 48px;
+  background: #ffffff09;
+  padding: 10px;
+  width: 100%;
+  font-weight: 600;
+}
+#quest .q-grid button {
+  flex-direction: column;
+  min-height: 172px;
+  background: radial-gradient(ellipse at top, #622d8f, #251039 90%);
+}
+#quest .q-grid svg,
+#quest .q-fact svg {
+  color: #ffc066;
+}
+#quest .q-grid strong {
+  font:
+    600 clamp(17px, 2vw, 22px) Festival,
+    serif;
+}
+#quest small {
+  font-size: 13px;
+  font-weight: 400;
+}
+#quest button:enabled:hover {
+  background-color: #713797;
+  border-color: #ffd277;
+}
+#quest button:focus-visible {
+  outline: 3px solid #d7ff74;
+}
+#quest dialog {
+  margin: auto;
+  width: min(94vw, 510px);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  color: white;
+  background: linear-gradient(155deg, #48206b, #190b2b);
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #f5c57a88;
+  border-radius: 24px;
+}
+#quest dialog::backdrop {
+  background: #0e031ddd;
+}
+body:has(#quest dialog[open]) {
+  overflow: hidden;
+}
+#quest .q-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  border: none;
+  background: none;
+}
+#quest h3 {
+  font:
+    600 25px Festival,
+    serif;
+  margin: 0 30px 18px;
+}
+#quest h4 {
+  font:
+    500 24px/1.4 Festival,
+    serif;
+}
+#quest dialog p,
+#quest dialog button:not(.q-close, .q-row button) {
+  margin-top: 14px;
+}
+#quest .q-row {
+  gap: 8px;
+}
+#quest .q-main {
+  background: #ffbd46;
+  color: #21082e;
+}
+#quest .q-main:hover {
+  background: #ffd987;
+}
+#quest button:disabled {
+  cursor: default;
+}
+#quest button[data-right="true"] {
+  background: #22653c;
+  border-color: #b7ed72;
+}
+#quest button[data-wrong="true"] {
+  background: #892e49;
+  border-color: #ffada5;
+}
+#quest .q-photo {
+  height: clamp(118px, 24dvh, 210px);
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 12px 0 4px;
+}
+.q-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#quest a {
+  text-decoration: underline;
+}
+#quest .q-fact {
+  min-height: 260px;
+  flex-direction: column;
+  justify-content: space-around;
+  font:
+    500 20px/1.45 Festival,
+    serif;
+  padding: 18px;
+}
+.q-score {
+  font:
+    600 52px Festival,
+    serif;
+  color: #ffc66c;
+}
+.q-rank {
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ffffff22;
+}
+.q-rank span:last-child {
+  color: #ffce75;
+}
+.q-tower {
+  height: 174px;
+  position: relative;
+  background: url("/assets/cinema/ocean-still.webp") bottom center/100% 23%
+    no-repeat;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.q-tower img {
+  height: 100%;
+  margin: auto;
+  transform: translateX(-15%);
+  filter: brightness(calc(0.55 + var(--quest-light, 0) * 0.65));
+}
+.q-tower:after,
+.festival .beacon:after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 65%;
+  width: 145%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    #fffbd6 3%,
+    #ffbe35aa 16%,
+    transparent 60%
+  );
+  mix-blend-mode: screen;
+  opacity: var(--quest-light, 0);
+}
+.q-tower:after {
+  left: 50%;
+  width: 270px;
+}
+@media (min-width: 740px) {
+  .q-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 380px) {
+  #quest .q-grid button {
+    padding: 6px;
+  }
+  #quest .q-row button {
+    font-size: 14px;
+  }
+}
+.spark-status .quest-meter {
+  margin: 14px auto 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .festival-page:has(.festival[data-paused="false"]) .spark-status[data-milestone="true"] progress {
+    animation: quest-glow 1.5s ease-out;
+  }
+}
+@keyframes quest-glow {
+  30% { box-shadow: 0 0 26px 5px #ffbe39aa; }
+}
