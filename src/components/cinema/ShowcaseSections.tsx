@@ -257,16 +257,21 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
 
           <div
             ref={aboutTextRef}
-            className="relative z-10 max-w-[58ch] mx-auto text-center space-y-6 sm:space-y-7 text-[16px] sm:text-[18.5px] lg:text-[20px] leading-[1.86] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
+            className="relative z-10 about-arch mx-auto text-center text-[16px] sm:text-[18.5px] lg:text-[20px] leading-[1.86] font-normal tracking-[0.005em] transition-[color,text-shadow] duration-150"
             style={{ color: 'rgb(184, 165, 134)' }}
           >
-            <p>
-              Noor Show is the annual student arts festival of Noorul Huda Islamic Academy,
-              Madannoor. Through speech, debate, creative writing, performing arts, quizzes and
-              digital media, students share what they’ve learned, explore new interests and put their
-              skills to the test. The festival gives them room to express themselves in several
-              languages and learn from one another.
-            </p>
+            <svg aria-hidden="true" viewBox="0 0 800 130" preserveAspectRatio="none" className="arch-crown">
+              <path d="M1 130 Q1 85 106 80 C135 45 291 68 400 3 C509 68 665 45 694 80 Q799 85 799 130"
+                fill="#24040bd9" stroke="#edbf72" vectorEffect="non-scaling-stroke" />
+              <path d="M12 130 Q12 95 114 89 C145 54 296 78 400 14 C504 78 655 54 686 89 Q788 95 788 130"
+                fill="none" stroke="#d89950" strokeOpacity=".65" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <svg aria-hidden="true" className="arch-star" viewBox="-25 -25 50 50" stroke="#efbd70" fill="none">
+              {[0, 45].map(angle => (
+                <rect key={angle} x="-16" y="-16" width="32" height="32" transform={`rotate(${angle})`} />
+              ))}
+              <path fill="#ffdc91" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" />
+            </svg>
             <p>
               Under the theme “Rekindle the Legacy,” Noor Show 2026 draws inspiration from
               Karnataka’s rich educational heritage. It invites students to carry that tradition of
