@@ -11,9 +11,8 @@ const TARGET_IST_MS = Date.parse('2026-12-30T07:00:00+05:30');
 
 // Supplied official public resource URLs (preserved verbatim with fragments)
 export const PUBLIC_RESOURCE_LINKS = {
-  maps: 'https://www.google.com/maps/search/?api=1&query=Noorul+Huda+Centre+for+Excellence+Madannoor+Karnataka',
+  maps: 'https://maps.app.goo.gl/cJPZCEWQm8Dvfs5QA',
   scoreboard: 'https://noorshow.festora.pro/#scoreboard',
-  posters: 'https://noorshow.festora.pro/#posters',
   results: 'https://noorshow.festora.pro/?public#results',
   schedule: 'https://noorshow.festora.pro/#schedule',
   instagram: 'https://www.instagram.com/noorshow_nhce?knvt=MTFnbzM1cm9hZzZicQ==',
@@ -476,7 +475,6 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <a href="#hero">Home</a>
               <a href="#about">About</a>
               <a href="#countdown">Countdown</a>
-              <a href={PUBLIC_RESOURCE_LINKS.posters}>Poster Gallery</a>
             </nav>
             <nav aria-label="Connect With Us">
               <h3>Connect With Us</h3>
