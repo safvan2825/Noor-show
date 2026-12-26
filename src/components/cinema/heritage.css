@@ -32,13 +32,28 @@
   text-transform: uppercase;
   color: #ffcf80;
 }
-.hm-grid {
-  max-width: 1120px;
-  margin: 38px auto 0;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: 5%;
+#heritage .hm-toggle {
+  margin-top: 26px;
+  padding: 15px 28px;
+  background: linear-gradient(110deg, #ffe7a4, #ffbb50);
+  color: #311033;
+  font-size: 16px;
+  box-shadow: 0 6px 28px #ffbb5029;
+}
+#heritage .hm-toggle:hover {
+  background: #ffedbe;
+}
+.hm-toggle span {
+  margin-left: 12px;
+}
+#heritage-map {
+  margin: 20px auto 0;
+  max-width: min(535px, 60svh);
+}
+#heritage-map p {
+  margin-bottom: 12px;
+  color: #efdbfa;
+  font-size: 14px;
 }
 #heritage select,
 #heritage button {
@@ -75,12 +90,25 @@
   font-size: clamp(11px, 1.2vw, 15px);
   padding: 8px;
 }
-#heritage .hm-atlas button[aria-pressed="true"] {
+#heritage .hm-atlas button[data-active="true"] {
   background: #bef25d;
   box-shadow: 0 0 20px #b8e74770;
 }
-.hm-card {
+html:has(.hm-card[open]) {
   overflow: hidden;
+}
+.hm-card::backdrop {
+  background: #0e051ed9;
+  backdrop-filter: blur(5px);
+}
+.hm-card {
+  margin: auto;
+  padding: 0;
+  color: #fff4dc;
+  width: min(94vw, 490px);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   text-align: left;
   background: linear-gradient(135deg, #37154c, #180f2b);
   border: 1px solid #ffcf8466;
@@ -89,9 +117,14 @@
   min-width: 0;
 }
 .hm-card > .hm-row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #321441;
   padding: 14px;
 }
 .hm-card select {
+  min-width: 0;
   width: 100%;
 }
 .hm-card figure {
@@ -162,22 +195,7 @@
   padding-top: 16px;
   font-size: 13px;
 }
-.hm-back {
-  display: none;
-}
 @media (max-width: 800px) {
-  .hm-grid {
-    display: block;
-    max-width: 530px;
-  }
-  .hm-back {
-    display: block;
-    text-align: center;
-    margin-top: 16px;
-  }
-  .hm-card {
-    margin-top: 12px;
-  }
   #heritage .hm-atlas button {
     padding: 8px 5px;
     font-size: clamp(10px, 3vw, 14px);
