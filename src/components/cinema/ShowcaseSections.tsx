@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUp, Download, MapPin, MicVocal, UsersRound } from 'lucide-react';
+import { ArrowUp, MapPin, MicVocal, UsersRound } from 'lucide-react';
 import { FourPointStar } from '../NoorBrand.tsx';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -490,10 +490,6 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <a href={PUBLIC_RESOURCE_LINKS.scoreboard}>Live Scoreboard</a>
               <button type="button" onClick={onLoginClick}>Sign In</button>
             </nav>
-            <a className="closing-qr" href="/noor-show-qr.svg" download="Noor-Show-26.svg">
-              <img src="/noor-show-qr.svg" width="128" height="128" alt="Scan to open Noor Show 26" loading="lazy" />
-              <span>Download QR <Download size={14} /></span>
-            </a>
           </div>
           <div className="closing-credits">
             <span>© 2026 NOOR SHOW 26. All rights reserved.</span>
