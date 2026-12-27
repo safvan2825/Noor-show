@@ -143,3 +143,257 @@
   padding: 14px;
   margin: 0;
 }
+.ns-stage {
+  --line: #ffffff21;
+  --accent: #c4ed74;
+  background:
+    radial-gradient(ellipse at top left, #39164a, transparent 540px), #141022;
+  border-radius: 20px;
+}
+.ns-stage > header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.ns-stage > header small,
+.stage-entry small {
+  letter-spacing: 0.19em;
+  font-size: 11px;
+}
+.ns-stage button {
+  transition:
+    filter 0.15s,
+    background 0.15s;
+  cursor: pointer;
+}
+.ns-stage button:hover {
+  filter: brightness(1.09);
+}
+.ns-stage :focus-visible {
+  outline: 2px solid #ffd489;
+  outline-offset: 3px;
+}
+.ns-stage details {
+  background: #ffffff06;
+  border: 1px solid var(--line);
+  padding: 2px 14px;
+  border-radius: 14px;
+  margin: 10px 0;
+}
+.ns-stage details[open] {
+  padding-bottom: 14px;
+}
+.ns-stage summary {
+  font-size: 14px;
+}
+.stage-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.stage-settings details {
+  flex: 1 1 145px;
+  margin: 5px 0;
+}
+.stage-settings details[open] {
+  flex-basis: 100%;
+}
+.stage-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 20px 0;
+}
+.stage-metrics div {
+  padding: 16px 6px;
+  border-radius: 16px;
+  background: linear-gradient(130deg, #49315b, #28203a);
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: clamp(11px, 2vw, 14px);
+  color: #dfd5eb;
+}
+.stage-metrics strong {
+  display: block;
+  color: white;
+  font-size: 28px;
+}
+.stage-metrics div:nth-child(2) strong {
+  color: var(--accent);
+}
+.schedule-heading,
+.stage-tabs,
+.stage-entry a,
+.stage-entry label div,
+.stage-entry button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.schedule-heading small {
+  margin-left: auto;
+  font-size: 12px;
+}
+.stage-tabs {
+  background: #0e0b18;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 2px;
+}
+.ns-stage .stage-tabs button {
+  background: none;
+  color: #ded3e7;
+  margin: 0;
+  flex: 1;
+  padding: 12px 3px;
+  font-size: 13px;
+}
+.ns-stage .stage-tabs [aria-pressed="true"] {
+  background: #543670;
+  color: white;
+}
+.ns-stage .stage-blank {
+  text-align: center;
+  padding: 36px 16px;
+  background: transparent;
+  border: 1px dashed #ffffff40;
+}
+.stage-blank svg {
+  margin: 0 auto 14px;
+  color: #ffdb95;
+}
+.ns-stage .stage-badge {
+  display: inline-block;
+  background: #453659;
+  color: #f7ecff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin: 0 8px 6px 0;
+}
+.ns-stage .stage-running {
+  border-color: var(--accent);
+}
+.stage-running .stage-badge {
+  background: var(--accent);
+  color: #1e1831;
+}
+.ns-stage.stage-entry {
+  border-radius: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: 30px 5%;
+  background:
+    radial-gradient(ellipse at 20% 25%, #4a1a61, transparent 65%), #110d21;
+}
+.stage-entry > a {
+  width: min(920px, 100%);
+  font-size: 14px;
+}
+.stage-entry section {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  width: min(920px, 100%);
+  border: 1px solid #ffffff2b;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #21182f;
+  box-shadow: 0 32px 90px #06021266;
+}
+.stage-entry aside {
+  background:
+    url(/assets/cinema/lighthouse-vines.webp) 96% bottom/auto 78% no-repeat,
+    linear-gradient(#290f49cc, #74257170, #27124dbb),
+    url(/assets/cinema/clouds-crimson.webp) center/cover;
+  padding: 10%;
+}
+.stage-entry h1 {
+  font: clamp(40px, 5vw, 62px)/1 Georgia;
+  letter-spacing: -0.04em;
+  margin-top: 18px;
+  text-shadow: 0 4px 18px #240924;
+}
+.stage-entry h1 em {
+  color: #ffda98;
+}
+.stage-entry form {
+  padding: clamp(24px, 5vw, 52px);
+  min-width: 0;
+}
+.stage-entry h2 {
+  font-size: clamp(24px, 4vw, 32px);
+  margin-top: 12px;
+  letter-spacing: -0.035em;
+}
+.stage-entry label {
+  display: block;
+  margin-top: 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.stage-entry label div {
+  border-radius: 12px;
+  border: 1px solid #66547a;
+  background: #150f24;
+  margin-top: 6px;
+  padding: 0 14px;
+  color: #c4b4d6;
+}
+.stage-entry label div:focus-within {
+  border-color: var(--accent);
+}
+.stage-entry label input {
+  padding: 14px 0;
+  margin: 0;
+  border: none;
+  outline: none !important;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  color: white;
+}
+.stage-entry label button {
+  background: none;
+  color: #eeddf9;
+  padding: 12px 0;
+  margin: 0;
+}
+.stage-entry button[type="submit"] {
+  margin: 24px 0 0;
+  width: 100%;
+  justify-content: center;
+  padding: 15px;
+}
+@media (max-width: 720px) {
+  .stage-entry section {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+  .stage-entry aside {
+    padding: 24px;
+    background-size:
+      auto 98%,
+      cover,
+      cover;
+  }
+  .stage-entry h1 {
+    font-size: 34px;
+    margin-top: 8px;
+  }
+  .stage-entry form > small {
+    display: none;
+  }
+  .stage-entry h2 {
+    margin-top: 0;
+  }
+  .stage-entry > a {
+    max-width: 440px;
+  }
+  .ns-stage:not(.stage-entry) {
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .ns-stage article {
+    padding: 14px;
+  }
+}

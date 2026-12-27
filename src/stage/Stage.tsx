@@ -1,3 +1,12 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import {
   Program,
@@ -216,6 +225,119 @@ function Importer({ send }: { send: Send }) {
     </details>
   );
 }
+function FestivalImport({ venues, send }: { venues: Venue[]; send: Send }) {
+  const [groups, setGroups] = useState<
+    { venue: string; rev: number; programs: Program[] }[]
+  >([]);
+  const [message, setMessage] = useState("");
+  return (
+    <details>
+      <summary>Import across venues</summary>
+      <p>
+        Arrange the Festora export using the template. Use one row per programme
+        on the first sheet, with times in IST. Map each venue to its username.
+        This only adds new programmes.
+      </p>
+      <a href="/stage-all.csv" download>
+        Download multi-venue template
+      </a>
+      <input
+        type="file"
+        accept=".csv,.xlsx"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          setGroups([]);
+          setMessage("");
+          if (!file) return;
+          try {
+            const x = await import("xlsx"),
+              book = x.read(await file.arrayBuffer(), {
+                type: "array",
+                raw: true,
+              });
+            const rows = x.utils.sheet_to_json<Record<string, string>>(
+              book.Sheets[book.SheetNames[0]],
+              { raw: false, defval: "" },
+            );
+            if (!rows.length) throw Error("No programmes found");
+            const grouped = new Map<string, Program[]>();
+            for (const [index, row] of rows.entries()) {
+              const id = row.venue
+                ?.trim()
+                .toLowerCase()
+                .replace(/^venue\s*0*(\d+)$/, "venue$1");
+              const venue = venues.find((v) => v.id === id);
+              if (!venue)
+                throw Error("Check the venue username on row " + (index + 2));
+              const programs = grouped.get(id) || [];
+              const item = program(
+                row,
+                (row.names || "")
+                  .split("|")
+                  .map((n) => n.trim())
+                  .filter(Boolean),
+              );
+              if (
+                [...venue.programs, ...programs].some((p) => p.id === item.id)
+              )
+                throw Error("Duplicate programme ID on row " + (index + 2));
+              programs.push(item);
+              grouped.set(id, programs);
+            }
+            setGroups(
+              venues
+                .filter((v) => grouped.has(v.id))
+                .map((v) => ({
+                  venue: v.id,
+                  rev: v.rev,
+                  programs: grouped.get(v.id)!,
+                })),
+            );
+          } catch (e) {
+            setMessage(
+              e instanceof TypeError
+                ? "Check headers and dates against the template."
+                : String(e),
+            );
+          }
+        }}
+      />
+      {message && <p role="status">{message}</p>}
+      {groups.map((g) => (
+        <p key={g.venue}>
+          {g.venue} · {g.programs.length} programmes ·{" "}
+          {g.programs.reduce((n, p) => n + p.entries.length, 0)} entries
+        </p>
+      ))}
+      {groups.length > 0 && (
+        <button
+          onClick={async () => {
+            if (
+              !confirm(
+                "Import the listed programmes? Each venue will be saved separately.",
+              )
+            )
+              return;
+            for (const g of groups) {
+              if (!(await send({ op: "import", ...g }))) {
+                setMessage(
+                  "Stopped at " +
+                    g.venue +
+                    ". Previously saved venues are excluded below.",
+                );
+                return;
+              }
+              setGroups((prev) => prev.filter((x) => x.venue !== g.venue));
+            }
+            setMessage("All listed venues imported.");
+          }}
+        >
+          Import listed venues
+        </button>
+      )}
+    </details>
+  );
+}
 function Board({ v, t }: { v: Venue; t: number }) {
   const current = v.programs.find(live),
     next = sorted(v).find((p) => !p.opened);
@@ -284,7 +406,16 @@ function Panel({
   let i = 0;
   while (p.entries.some((e) => e.code === letters(i))) i++;
   return (
-    <article>
+    <article className={live(p) ? "stage-running" : ""}>
+      <small className="stage-badge">
+        {p.closed
+          ? "Completed"
+          : live(p)
+            ? "Live"
+            : open(p, t)
+              ? "Reporting"
+              : "Scheduled"}
+      </small>
       <small>
         {date(p.start)} IST · {p.mode}{" "}
         {p.mode !== "untimed" && p.minutes + " min"}
@@ -463,6 +594,9 @@ function Panel({
   );
 }
 export function Stage({ admin = false }: { admin?: boolean }) {
+  const [visible, reveal] = useState(false);
+  const [filter, filterBy] = useState("All");
+  const [notice, notify] = useState("");
   const key = admin ? "stageAdmin" : "venueSession";
   const [token, auth] = useState(sessionStorage.getItem(key) || "");
   const [venues, set] = useState<Venue[]>([]),
@@ -534,6 +668,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
     if (busy) return false;
     lock(true);
     fail("");
+    notify("");
     try {
       const data = await request({ venue: v?.id, rev: v?.rev, ...a }, token);
       if (data.token) {
@@ -550,6 +685,79 @@ export function Stage({ admin = false }: { admin?: boolean }) {
     }
   };
   const now = v?.programs.find(live);
+  const programs = v?.programs || [];
+  const matches = (p: Program) =>
+    filter === "All" || (filter === "Reporting" ? open(p, t) : !!p.closed);
+  if (!admin && !token)
+    return (
+      <main className="ns-stage stage-entry">
+        <a href="/">
+          <ArrowLeft size={17} /> Back to Noor Show
+        </a>
+        <section>
+          <aside>
+            <small>NOOR SHOW 26</small>
+            <h1>
+              Stage
+              <br />
+              <em>Volunteer</em>
+            </h1>
+          </aside>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send({ op: "login", ...readForm(e.currentTarget) });
+            }}
+          >
+            <small>VENUE ACCESS</small>
+            <h2>Volunteer sign in</h2>
+            <p>Manage reporting, timers and your stage schedule.</p>
+            <label>
+              Username
+              <div>
+                <UserRound size={18} />
+                <input
+                  name="username"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="venue1"
+                  required
+                />
+              </div>
+            </label>
+            <label>
+              Password
+              <div>
+                <LockKeyhole size={18} />
+                <input
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  required
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  onClick={() => reveal(!visible)}
+                >
+                  {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </label>
+            {error && (
+              <p role="alert" className="warn">
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={busy}>
+              {busy ? "Signing in…" : "Sign in"} <ArrowRight size={18} />
+            </button>
+          </form>
+        </section>
+      </main>
+    );
   return (
     <div className={"ns-stage " + (tv ? "stage-tv" : "")}>
       <header>
@@ -583,40 +791,9 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           {error} ×
         </button>
       )}
+      {notice && <p role="status">{notice}</p>}
       {!token ? (
-        admin ? (
-          <p>
-            Stage Control needs a server-verified admin session. Connect the
-            existing PostgreSQL database in Vercel, then sign in through Admin
-            again.
-          </p>
-        ) : (
-          <article>
-            <h3>Volunteer sign in</h3>
-            <p>Use the same venue account on both phones.</p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send({ op: "login", ...readForm(e.currentTarget) });
-              }}
-            >
-              <input
-                name="username"
-                placeholder="Venue username"
-                autoComplete="username"
-                required
-              />
-              <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                autoComplete="current-password"
-                required
-              />
-              <button disabled={busy}>Sign in</button>
-            </form>
-          </article>
-        )
+        <p>Your admin session has expired. Sign out and sign in again.</p>
       ) : tv ? (
         <div className="boards">
           {venues.map((x) => (
@@ -627,41 +804,103 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         <fieldset disabled={offline || busy}>
           {admin && (
             <>
-              <details>
-                <summary>Venue accounts</summary>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const f = e.currentTarget,
-                      r = readForm(f);
-                    if (
-                      venues.some((x) => x.id === r.venue) &&
-                      !confirm("Reset password and sign out both phones?")
-                    )
-                      return;
-                    if (await send({ op: "account", ...r })) {
-                      pick(r.venue);
-                      f.reset();
-                    }
-                  }}
-                >
-                  <input
-                    name="venue"
-                    required
-                    placeholder="Venue name / username"
-                  />
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    minLength={12}
-                    placeholder="New password · 12+ characters"
-                  />
-                  <button>Create or reset venue</button>
-                </form>
-              </details>
+              <div className="stage-settings">
+                <details>
+                  <summary>Admin password</summary>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = e.currentTarget,
+                        r = readForm(f);
+                      if (r.password !== r.repeat) {
+                        fail("Passwords do not match.");
+                        return;
+                      }
+                      if (
+                        await send({
+                          op: "password",
+                          current: r.current,
+                          password: r.password,
+                        })
+                      ) {
+                        f.reset();
+                        notify(
+                          "Admin password updated. Other Stage Control sessions signed out.",
+                        );
+                      }
+                    }}
+                  >
+                    <input
+                      required
+                      type="password"
+                      name="current"
+                      autoComplete="current-password"
+                      placeholder="Current password"
+                    />
+                    <input
+                      required
+                      type="password"
+                      name="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      placeholder="New password · 8+ characters"
+                    />
+                    <input
+                      required
+                      type="password"
+                      name="repeat"
+                      autoComplete="new-password"
+                      minLength={8}
+                      placeholder="Confirm new password"
+                    />
+                    <button>Change password</button>
+                  </form>
+                </details>
+                <details>
+                  <summary>Venue accounts</summary>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = e.currentTarget,
+                        r = readForm(f);
+                      if (
+                        venues.some((x) => x.id === r.venue) &&
+                        !confirm("Reset password and sign out both phones?")
+                      )
+                        return;
+                      if (await send({ op: "account", ...r })) {
+                        pick(r.venue);
+                        notify("Saved " + r.venue);
+                        f.reset();
+                      }
+                    }}
+                  >
+                    <input
+                      name="venue"
+                      required
+                      placeholder="Username · venue1"
+                      autoCapitalize="none"
+                      pattern="venue[1-9][0-9]*"
+                      title="Use venue followed by its number"
+                    />
+                    <input
+                      type="password"
+                      name="password"
+                      required
+                      minLength={8}
+                      placeholder="Password · 8+ characters"
+                    />
+                    <button>Save account</button>
+                  </form>
+                </details>
+              </div>
+              <FestivalImport venues={venues} send={send} />
               {v && (
-                <select value={v.id} onChange={(e) => pick(e.target.value)}>
+                <select
+                  aria-label="Choose username"
+                  value={v.id}
+                  onChange={(e) => pick(e.target.value)}
+                >
                   {venues.map((x) => (
                     <option key={x.id}>{x.id}</option>
                   ))}
@@ -673,8 +912,10 @@ export function Stage({ admin = false }: { admin?: boolean }) {
             <div key={v.id}>
               {admin && (
                 <>
-                  <Editor send={send} />
-                  <Importer send={send} />
+                  <div className="stage-settings">
+                    <Editor send={send} />
+                    <Importer send={send} />
+                  </div>
                 </>
               )}
               {now && (
@@ -683,8 +924,57 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                   {(now.current || now.mode === "whole") && clock(now, t)}
                 </div>
               )}
-              {!v.programs.length && <p>No programmes scheduled yet.</p>}
+              <section className="stage-metrics">
+                {[
+                  ["Programmes", programs.length],
+                  [
+                    "Reported",
+                    programs.reduce(
+                      (n, p) => n + p.entries.filter((e) => e.reported).length,
+                      0,
+                    ),
+                  ],
+                  ["Completed", programs.filter((p) => p.closed).length],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <strong>{value}</strong>
+                    {label}
+                  </div>
+                ))}
+              </section>
+              <h3 className="schedule-heading">
+                <CalendarDays size={21} /> Schedule <small>IST</small>
+              </h3>
+              <div className="stage-tabs">
+                {["All", "Reporting", "Completed"].map((f) => (
+                  <button
+                    key={f}
+                    aria-pressed={filter === f}
+                    onClick={() => filterBy(f)}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              {!programs.some(matches) && (
+                <article className="stage-blank">
+                  <CalendarDays />
+                  <h3>
+                    {programs.length
+                      ? "No matching programmes"
+                      : "No programmes scheduled"}
+                  </h3>
+                  <p>
+                    {programs.length
+                      ? "Choose All to view the full schedule."
+                      : admin
+                        ? "Add a programme or import a schedule for this username."
+                        : "Scheduled programmes will appear here automatically."}
+                  </p>
+                </article>
+              )}
               {sorted(v)
+                .filter(matches)
                 .sort(
                   (a, b) =>
                     Number(!!a.closed) - Number(!!b.closed) ||
