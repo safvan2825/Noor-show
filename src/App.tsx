@@ -912,7 +912,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-5 lg:p-8 pb-20 md:pb-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-5 lg:p-8 pb-20 md:pb-8 max-w-[1600px] w-full mx-auto" style={activeNav==="stage"?{maxWidth:"none"}:undefined}>
           {dashboardError && (
             <div className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-3">
               <span>{dashboardError}</span>
