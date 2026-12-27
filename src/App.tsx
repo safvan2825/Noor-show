@@ -64,6 +64,7 @@ const ReportsAndResultsPanel = lazy(() =>
     default: m.ReportsAndResultsPanel,
   })),
 );
+import {AdminLoginSettings} from "./components/AdminLoginSettings";
 const PlatformSettingsPanel = lazy(() =>
   import('./components/PlatformSettingsPanel.tsx').then((m) => ({
     default: m.PlatformSettingsPanel,
@@ -1426,6 +1427,7 @@ export default function App() {
               {/* 8. SETTINGS */}
               {activeNav === 'settings' && isAdmin && (
                 <Suspense fallback={<LazyFallback />}>
+                  <AdminLoginSettings username={staffUser.emailOrUsername} onSaved={name=>setStaffUser(u=>u?{...u,emailOrUsername:name}:u)}/>
                   <PlatformSettingsPanel />
                 </Suspense>
               )}

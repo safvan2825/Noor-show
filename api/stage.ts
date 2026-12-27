@@ -172,23 +172,35 @@ export default async function stage(req: Request, res: Response) {
         .status(401)
         .json({ error: "Sign in again to access Stage Control" });
     const admin = !!session.admin;
-    if (a.op === "password" && admin) {
+    if ((a.op === "password" || a.op === "credentials") && admin) {
+      const rename = a.op === "credentials";
+      if (
+        rename &&
+        (typeof a.username !== "string" ||
+          !/^[a-zA-Z0-9_.@-]{1,160}$/.test(a.username))
+      )
+        return res.status(400).json({
+          error:
+            "Use letters, numbers, dots, @, underscores or hyphens for your username.",
+        });
       if (
         typeof a.current !== "string" ||
         typeof a.password !== "string" ||
-        a.password.trim().length < 8 ||
+        ((!rename || a.password !== "") && a.password.trim().length < 8) ||
         a.password.length > 512 ||
         a.current.length > 512
       )
         return res
           .status(400)
           .json({ error: "Choose a password with at least 8 characters." });
-      const old = (
+      const account = (
         await pool.query(
-          "select password_hash from admin_accounts where id=$1",
+          "select username,password_hash from admin_accounts where id=$1",
           [session.admin],
         )
-      ).rows[0].password_hash;
+      ).rows[0];
+      const old = account.password_hash;
+      const username = rename ? a.username : account.username;
       const [salt, digest] = old.split(":");
       if (
         !timingSafeEqual(
@@ -197,21 +209,29 @@ export default async function stage(req: Request, res: Response) {
         )
       )
         return res.status(403).json({ error: "Check your current password." });
+      if (
+        username === account.username &&
+        (!a.password || a.password === a.current)
+      )
+        return res
+          .status(400)
+          .json({ error: "Enter a different username or password." });
       const next = secret();
-      const encoded =
-        next + ":" + scryptSync(a.password, next, 64).toString("hex");
+      const encoded = a.password
+        ? next + ":" + scryptSync(a.password, next, 64).toString("hex")
+        : old;
       const changed = await pool.query(
         `with changed as (
-        update admin_accounts set password_hash=$1,updated_at=now() where id=$2 and password_hash=$3 returning id
+        update admin_accounts set username=$5,password_hash=$1,updated_at=now() where id=$2 and password_hash=$3 and username=$6 and is_active=true returning id
       ), revoked as (delete from ns_session where admin in(select id from changed) and key<>$4)
       select id from changed`,
-        [encoded, session.admin, old, key],
+        [encoded, session.admin, old, key, username, account.username],
       );
       if (!changed.rowCount)
         return res
           .status(409)
-          .json({ error: "Password changed on another device." });
-      return res.json({});
+          .json({ error: "Login changed on another device. Sign in again." });
+      return res.json({ username });
     }
     if (a.op === "logout") {
       await pool.query("delete from ns_session where key=$1", [key]);
@@ -399,6 +419,8 @@ export default async function stage(req: Request, res: Response) {
       client.release();
     }
   } catch (err) {
+    if (a.op === "credentials" && (err as { code?: string }).code === "23505")
+      return res.status(409).json({ error: "Username already in use." });
     console.error("Stage DB", (err as { code?: string }).code);
     return res.status(503).json({
       error:
