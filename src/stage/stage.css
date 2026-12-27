@@ -533,7 +533,7 @@
   padding: 1em 1.1em;
 }
 .boards .bill {
-  min-height: 7.7em;
+  min-height: 6.7em;
   padding-bottom: 0;
 }
 .boards .bill span,
@@ -672,4 +672,38 @@
   .ns-stage header h2 {
     font-size: 21px;
   }
+}
+.ns-stage .timing-editor[open] ~ .begin-show {
+  display: none;
+}
+.boards .performance-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45em;
+  text-align: center;
+}
+.performance-counts span {
+  border-radius: 0.65em;
+  background: #e9f8e6;
+  color: #155c30;
+  padding: 0.42em 0;
+  font-weight: 750;
+}
+.performance-counts span + span {
+  background: #f1eafb;
+  color: #622d8d;
+}
+.boards .performance-counts strong {
+  color: inherit;
+  font-size: 2.25em;
+  margin: 0;
+  line-height: 1;
+}
+.boards .attendance-total {
+  font-weight: 600;
+  font-size: 0.91em;
+  margin-top: 0.7em;
+}
+.boards .tally {
+  padding-block: 0.55em;
 }

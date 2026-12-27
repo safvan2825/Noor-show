@@ -498,13 +498,32 @@ function Board({ v, t }: { v: Venue; t: number }) {
         )}
       </div>
       <div className="tally">
-        <strong>{counts(p)}</strong>
-        <progress max={p.entries.length || 1} value={reported} />
-        {active && (p.mode === "individual" || p.track)
-          ? finished + " finished · " + queue(p).length + " waiting"
-          : reported === p.entries.length
-            ? "All reported"
-            : p.entries.length - reported + " pending"}
+        {active && (p.mode === "individual" || p.track) ? (
+          <>
+            <div className="performance-counts">
+              <span>
+                <strong>{finished + Number(!!p.current && left === 0)}</strong>{" "}
+                Finished
+              </span>
+              <span>
+                <strong>{queue(p).length}</strong> Waiting
+              </span>
+            </div>
+            <div className="attendance-total">{counts(p)}</div>
+          </>
+        ) : (
+          <>
+            <strong>{counts(p)}</strong>
+            {reported === p.entries.length
+              ? "All reported"
+              : p.entries.length - reported + " pending"}
+          </>
+        )}
+        <progress
+          aria-label="Reported"
+          max={p.entries.length || 1}
+          value={reported}
+        />
       </div>
       <div className="coming">
         <small>
@@ -585,8 +604,15 @@ function Panel({
         {p.entries.filter((e) => !e.reported).length}{" "}
         {p.closed ? "absent" : "pending"}
       </p>
-      {!admin && !p.closed && (
-        <details key={[p.start, p.end, p.minutes].join("-")}>
+      {!admin && !p.opened && !p.closed && (
+        <details
+          className="timing-editor"
+          onToggle={(e) => {
+            if (!e.currentTarget.open)
+              e.currentTarget.querySelector("form")?.reset();
+          }}
+          key={[p.start, p.end, p.minutes].join("-")}
+        >
           <summary>Edit timings</summary>
           <form
             onSubmit={async (ev) => {
@@ -637,9 +663,10 @@ function Panel({
                 />
               </label>
             )}
-            {live(p) && timed && (
-              <p>Changing the duration also updates the current timer.</p>
-            )}
+            <p>
+              Save before starting. Closing this editor discards unsaved
+              changes.
+            </p>
             <button>Save timings</button>
           </form>
         </details>
@@ -673,6 +700,7 @@ function Panel({
           </p>
           {(admin || t >= p.start) && (
             <button
+              className="begin-show"
               onClick={() =>
                 confirm("Start " + p.title + " now?") && go("begin")
               }

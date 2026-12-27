@@ -141,7 +141,12 @@ test("volunteers can adjust only timing fields, with bounds and closure checks",
   assert.throws(() => update([p], { ...a, minutes: -1 }, false, t));
   update([p], { id: p.id, op: "begin" }, false, t);
   assert.equal(remaining(p, t + 300000), 0);
-  update([p], { ...a, minutes: 5 }, false, t + 300000);
+  assert.throws(
+    () => update([p], { ...a, minutes: 5 }, false, t + 300000),
+    /timing edits close/,
+  );
+  assert.equal(p.minutes, 4);
+  update([p], { op: "extend", id: p.id, extra: 1 }, true, t + 300000);
   assert.equal(remaining(p, t + 300000), 60000);
   update([p], { id: p.id, op: "close" }, false, t + 360000);
   assert.throws(() => update([p], a, false, t + 360001));

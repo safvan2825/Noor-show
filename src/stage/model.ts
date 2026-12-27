@@ -196,6 +196,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
   }
   check(p && !p.closed, "Programme is unavailable");
   if (a.op === "timing") {
+    check(!p.opened, "Volunteer timing edits close when the programme starts.");
     const next = {
       ...p,
       start: a.start,
