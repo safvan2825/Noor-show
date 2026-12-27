@@ -34,7 +34,20 @@ export type Venue = {
 export const open = (p: Program, t: number) =>
   !p.closed && (p.opened ? p.late : t >= p.start - 1800000);
 export const elapsed = (p: Program, t: number) =>
-  (p.used || 0) + (p.since ? t - p.since : 0);
+  Math.min(
+    p.minutes * 60000,
+    (p.used || 0) + (p.since ? Math.max(0, t - p.since) : 0),
+  );
+export const remaining = (p: Program, t: number) =>
+  Math.max(0, p.minutes * 60000 - elapsed(p, t));
+function changeDuration(p: Program, minutes: number, t: number) {
+  if (minutes === p.minutes) return;
+  if (p.current || (p.opened && !p.closed && p.mode === "whole")) {
+    p.used = Math.min(elapsed(p, t), minutes * 60000);
+    if (p.since) p.since = t;
+  }
+  p.minutes = minutes;
+}
 export function letters(i: number): string {
   return (
     (i >= 26 ? letters(Math.floor(i / 26) - 1) : "") +
@@ -161,6 +174,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
         (e) => p.entries.find((n) => n.name === e.name) || e,
       );
     }
+    changeDuration(p, next.minutes, t);
     Object.assign(p, next);
     return;
   }
@@ -181,6 +195,28 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     return;
   }
   check(p && !p.closed, "Programme is unavailable");
+  if (a.op === "timing") {
+    const next = {
+      ...p,
+      start: a.start,
+      end: a.end ?? undefined,
+      minutes: p.mode === "untimed" ? p.minutes : a.minutes,
+    };
+    validate(next);
+    changeDuration(p, next.minutes, t);
+    p.start = next.start;
+    p.end = next.end;
+    return;
+  }
+  // A phone may sleep through expiry. Settle at the deadline on the next action.
+  if (
+    p.current &&
+    remaining(p, t) === 0 &&
+    ["start", "close", "finish"].includes(a.op)
+  ) {
+    finishCurrent(p, t);
+    if (a.op === "finish") return;
+  }
   const e = p.entries.find((x) => x.name === a.name);
   const current = p.entries.find((x) => x.code && x.code === p.current);
   if (a.op === "unreport") {
@@ -240,24 +276,20 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
       p.used = 0;
       break;
     case "pause":
-      check(p.since, "Timer already stopped");
+      check(p.since && remaining(p, t) > 0, "Timer already stopped");
       p.used = elapsed(p, t);
       delete p.since;
       break;
     case "resume":
-      check(!p.since && (current || p.mode === "whole"), "No paused timer");
+      check(
+        remaining(p, t) > 0 && !p.since && (current || p.mode === "whole"),
+        "No paused timer",
+      );
       p.since = t;
       break;
     case "finish":
       check(current, "No active candidate");
-      for (const x of p.entries)
-        if (x.code === p.current) {
-          x.elapsed = elapsed(p, t);
-          x.done = t;
-        }
-      delete p.current;
-      delete p.since;
-      p.used = 0;
+      finishCurrent(p, t);
       break;
     case "submit":
       check(
@@ -275,7 +307,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
           a.extra <= 240,
         "Check extension",
       );
-      p.minutes += a.extra;
+      changeDuration(p, p.minutes + a.extra, t);
       break;
     case "close":
       check(!current, "Finish current performance");
@@ -292,4 +324,17 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     default:
       throw Error("Unknown action");
   }
+}
+
+function finishCurrent(p: Program, t: number) {
+  for (const x of p.entries)
+    if (x.code === p.current) {
+      x.elapsed = elapsed(p, t);
+      x.done = p.since
+        ? Math.min(t, p.since + p.minutes * 60000 - (p.used || 0))
+        : t;
+    }
+  delete p.current;
+  delete p.since;
+  p.used = 0;
 }

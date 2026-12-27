@@ -1,3 +1,4 @@
+@import url("https://api.fontshare.com/v2/css?f[]=nippo@500,700&display=swap");
 .ns-stage {
   --green: #09673d;
   --line: #dce8df;
@@ -329,12 +330,9 @@
   box-shadow: 0 25px 70px #13482f1c;
 }
 .stage-entry aside {
-  background:
-    url(/assets/cinema/lighthouse-vines.webp) 98% bottom/auto 73% no-repeat,
-    url(/assets/cinema/gold-stars.webp) center/cover,
-    linear-gradient(145deg, #064029, #0c7244 60%, #8bc631);
   padding: 10%;
-  color: white;
+  background: linear-gradient(145deg, #f6ffe3, #e8f7d5 50%, #eee3ff);
+  color: #271333;
 }
 .stage-entry aside small,
 .stage-entry em {
@@ -433,5 +431,245 @@
 @media (max-width: 520px) {
   .stage-tv .boards {
     grid-template-columns: 1fr;
+  }
+}
+.ns-stage {
+  --green: #622d8d;
+  --line: #e6e1ed;
+  color: #251632;
+  background: #f7f6fa;
+}
+.ns-stage :is(h1, h2, h3, .stage-stats b, .boards strong, .orbit, time) {
+  font-family: Nippo, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.ns-stage .noor-brand {
+  width: 124px;
+  object-fit: contain;
+}
+.ns-stage header > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ns-stage header h2 {
+  border-left: 1px solid #ded6e6;
+  padding-left: 20px;
+}
+.stage-entry em {
+  color: var(--green);
+  font-style: normal;
+}
+.stage-entry aside .noor-brand {
+  width: 55%;
+}
+.stage-entry aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 7px solid #91c53d;
+}
+.ns-stage .stage-tabs,
+.ns-stage header button {
+  background: #eee7f6;
+  color: #57237d;
+}
+.ns-stage.stage-tv {
+  display: flex;
+  flex-direction: column;
+  padding: 1vw;
+  background: linear-gradient(140deg, #f0fae5, #f5f1fa 65%);
+  gap: 1vw;
+}
+.stage-tv > header {
+  margin: 0;
+  max-width: none;
+  background: white;
+  border-radius: 16px;
+  padding: 0.7vw 1.2vw;
+  box-shadow: 0 4px 16px #32114609;
+}
+.stage-tv header b {
+  color: #218040;
+}
+.stage-tv time {
+  font-size: 1.25vw;
+}
+.stage-tv .boards {
+  flex: 1;
+  gap: 1vw;
+}
+.stage-tv .boards article {
+  --arc: #35a34a;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  border: 1px solid #e6e1ed;
+  border-radius: 1em;
+  background: white;
+  box-shadow: 0 8px 24px #3919540a;
+  font-size: clamp(15px, min(1.27vw, 2.35vh), 34px);
+  line-height: 1.2;
+  color: #60566b;
+}
+.stage-tv .boards h3 {
+  background: linear-gradient(105deg, #442060, #692e94);
+  border-radius: 0;
+  padding: 0.42em 0.68em;
+  font-size: 1.65em;
+  margin: 0;
+  letter-spacing: 0.01em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.boards h3 span {
+  color: #b4d939;
+}
+.boards :is(.bill, .tally) {
+  padding: 1em 1.1em;
+}
+.boards .bill {
+  min-height: 7.7em;
+  padding-bottom: 0;
+}
+.boards .bill span,
+.boards small {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 750;
+  font-size: 0.76em;
+}
+.bill span {
+  display: inline-block;
+  background: #f1eafa;
+  color: #622e88;
+  padding: 0.34em 0.75em;
+  border-radius: 2em;
+}
+.bill .on {
+  background: #dff8dd;
+  color: #126428;
+}
+.bill .on:before {
+  content: "● ";
+  color: #299d42;
+}
+.boards strong {
+  display: block;
+  color: #251632;
+  font-size: 1.28em;
+  line-height: 1.1;
+  margin: 0.27em 0;
+}
+.boards .bill strong {
+  font-size: 1.48em;
+}
+.boards .dial {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.4em;
+}
+.dial .orbit {
+  width: 6.1em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+}
+.orbit span {
+  background: white;
+  display: grid;
+  place-items: center;
+  color: #622d8d;
+  font-size: 2.75em;
+  width: 90%;
+  height: 90%;
+  border-radius: 100%;
+}
+.orbit span.wide {
+  font-size: 1.45em;
+}
+.boards .dial strong.long-time {
+  font-size: 1.85em;
+}
+.boards .dial strong {
+  font-size: 3em;
+  margin: 0.03em 0;
+  font-variant-numeric: tabular-nums;
+}
+.boards .urgent {
+  --arc: #dc2348;
+}
+.boards .urgent :is(strong, small, span) {
+  color: var(--arc);
+}
+.boards progress {
+  display: block;
+  width: 100%;
+  height: 0.52em;
+  border: none;
+  appearance: none;
+  background: #eeeaf2;
+  border-radius: 2em;
+  margin: 0.52em 0;
+  overflow: hidden;
+}
+.boards progress::-webkit-progress-bar {
+  background: #eeeaf2;
+}
+.boards progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #b2d237, #299e46);
+  border-radius: 2em;
+}
+.boards progress::-moz-progress-bar {
+  background: #35a34a;
+}
+.boards .coming {
+  padding: 0.85em;
+  margin: 0 0.8em 0.8em;
+  background: #f4effa;
+  border-radius: 0.75em;
+  min-height: 7em;
+  font-size: 0.92em;
+}
+@media (max-width: 1000px) {
+  .stage-tv .boards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stage-tv time {
+    font-size: 14px;
+  }
+  .ns-stage header > div {
+    gap: 10px;
+  }
+  .ns-stage header h2 {
+    padding-left: 10px;
+  }
+  .ns-stage .noor-brand {
+    width: 98px;
+  }
+}
+@media (max-width: 610px) {
+  .stage-tv .boards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .ns-stage.stage-tv {
+    padding: 10px;
+  }
+  .stage-tv > header {
+    padding: 12px;
+  }
+  .ns-stage header h2 {
+    font-size: 21px;
   }
 }

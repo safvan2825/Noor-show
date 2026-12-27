@@ -1,4 +1,5 @@
 import {
+  Maximize,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -11,7 +12,7 @@ import { useEffect, useState, useRef } from "react";
 import {
   Program,
   Venue,
-  elapsed,
+  remaining,
   open,
   letters,
   queue,
@@ -29,14 +30,15 @@ const date = (n: number) =>
   });
 const fmt = (n: number) => new Date(n + 19800000).toISOString().slice(0, 16);
 const clock = (p: Program, t: number) => {
-  const ms = p.minutes * 60000 - elapsed(p, t);
-  const seconds = Math.ceil(Math.abs(ms) / 1000);
-  return (
-    (ms < 0 ? "+" : "") +
-    [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-      .map((x) => String(x).padStart(2, "0"))
-      .join(":")
-  );
+  const ms = remaining(p, t);
+  const seconds = Math.ceil(ms / 1000);
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ]
+    .map((x) => String(x).padStart(2, "0"))
+    .join(":");
 };
 const live = (p: Program) => p.opened && !p.closed;
 const counts = (p: Program) =>
@@ -404,52 +406,125 @@ function FestivalImport({ venues, send }: { venues: Venue[]; send: Send }) {
   );
 }
 function Board({ v, t }: { v: Venue; t: number }) {
-  const current = v.programs.find(live),
-    next = sorted(v).find((p) => !p.opened);
-  const finish =
-    current?.mode === "whole" && current.since
-      ? t + current.minutes * 60000 - elapsed(current, t)
-      : 0;
+  const active = v.programs.find(live),
+    future = sorted(v).filter((p) => !p.opened),
+    p = active ?? future[0],
+    next = future[active ? 0 : 1];
+  const when = (n: number) => {
+    const m = Math.ceil((n - t) / 60000);
+    return Math.abs(m) >= 60
+      ? date(n)
+      : m > 0
+        ? "In " + m + " min"
+        : m === 0
+          ? "Due now"
+          : -m + " min late";
+  };
+  if (!p)
+    return (
+      <article>
+        <h3>{v.label}</h3>
+        <div className="dial">Schedule complete</div>
+      </article>
+    );
+  const [name, category] = p.title.split(" · "),
+    timed = active && (p.current || p.mode === "whole"),
+    total = p.minutes * 60000,
+    left = remaining(p, t),
+    reported = p.entries.filter((e) => e.reported).length;
+  const finished = new Set(p.entries.filter((e) => e.done).map((e) => e.code))
+    .size;
   return (
     <article>
-      <h3>{v.label}</h3>
-      {current ? (
-        <>
-          <strong>{current.title}</strong>
-          <h2>{current.current || "Live"}</h2>
-          {(current.current || current.mode === "whole") && (
-            <b>
-              {clock(current, t)} {!current.since && "paused"}
-            </b>
-          )}
-          {finish > 0 && <p>Ends {date(finish)}</p>}
-          <p>
-            {counts(current)} ·{" "}
-            {current.entries.filter((e) => !e.reported).length} pending
-          </p>
-          {(current.mode === "individual" || current.track) && (
-            <p>
-              {current.entries.filter((e) => e.done).length} finished ·{" "}
-              {queue(current).length} waiting
-            </p>
-          )}
-        </>
-      ) : (
-        <p>Stage free</p>
-      )}
-      {next && (
-        <footer>
-          Next · {next.title}
-          <br />
-          {date(next.start)} · {Math.ceil(Math.abs(next.start - t) / 60000)} min{" "}
-          {next.start < t ? "late" : "to start"}
-          <br />
-          {counts(next)}
-          <br />
-          {open(next, t) ? "Reporting open" : "Scheduled"}
-          {finish > next.start && <p className="warn">Schedule conflict</p>}
-        </footer>
-      )}
+      <h3>
+        {v.label}
+        <span>✦</span>
+      </h3>
+      <div className="bill">
+        <span className={active ? "on" : ""}>
+          {active
+            ? timed && !p.since
+              ? "Paused"
+              : "Live"
+            : open(p, t)
+              ? "Reporting open"
+              : "Scheduled"}
+        </span>
+        <strong>{name}</strong>
+        {category}
+      </div>
+      <div className={"dial " + (timed && left <= 60000 ? "urgent" : "")}>
+        {timed ? (
+          <>
+            <div
+              className="orbit"
+              style={{
+                background:
+                  "conic-gradient(var(--arc) " +
+                  Math.max(0, (left / total) * 100) +
+                  "%, #e9e6ef 0)",
+              }}
+            >
+              <span className={(p.current?.length ?? 3) > 1 ? "wide" : ""}>
+                {p.current || "ALL"}
+              </span>
+            </div>
+            <strong className={Math.abs(left) >= 3599000 ? "long-time" : ""}>
+              {clock(p, t).replace(/^([+]?)00:/, "$1")}
+            </strong>
+            <small>
+              {left === 0 ? "Time up" : "Time left"}
+              {p.mode === "whole" && p.since && left > 0
+                ? " · Ends " + date(t + left)
+                : ""}
+            </small>
+          </>
+        ) : active ? (
+          <>
+            {p.mode === "untimed" ? "In progress" : "Between turns"}
+            <small>
+              {queue(p)[0]
+                ? "Next code " + queue(p)[0].code
+                : "Awaiting reports"}
+            </small>
+          </>
+        ) : (
+          <>
+            <strong>{fmt(p.start).slice(-5)}</strong>
+            <small>
+              {date(p.start).split(",")[0]} · {when(p.start)}
+            </small>
+          </>
+        )}
+      </div>
+      <div className="tally">
+        <strong>{counts(p)}</strong>
+        <progress max={p.entries.length || 1} value={reported} />
+        {active && (p.mode === "individual" || p.track)
+          ? finished + " finished · " + queue(p).length + " waiting"
+          : reported === p.entries.length
+            ? "All reported"
+            : p.entries.length - reported + " pending"}
+      </div>
+      <div className="coming">
+        <small>
+          Up next{" "}
+          {next &&
+          timed &&
+          p.mode === "whole" &&
+          p.since &&
+          t + left > next.start
+            ? " · Overlap"
+            : ""}
+        </small>
+        <strong>{next?.title || "No further programmes"}</strong>
+        {next && (
+          <>
+            {when(next.start)} · {counts(next)}
+            {open(next, t) ? " · Open" : ""}
+          </>
+        )}
+      </div>
     </article>
   );
 }
@@ -471,7 +546,8 @@ function Panel({
   const [search, find] = useState("");
   const go = (op: string, data = {}) => send({ id: p.id, op, ...data });
   const waiting = queue(p),
-    timed = p.current || p.mode === "whole";
+    timed = p.current || p.mode === "whole",
+    expired = !!timed && remaining(p, t) === 0;
   let i = 0;
   while (p.entries.some((e) => e.code === letters(i))) i++;
   return (
@@ -509,6 +585,65 @@ function Panel({
         {p.entries.filter((e) => !e.reported).length}{" "}
         {p.closed ? "absent" : "pending"}
       </p>
+      {!admin && !p.closed && (
+        <details key={[p.start, p.end, p.minutes].join("-")}>
+          <summary>Edit timings</summary>
+          <form
+            onSubmit={async (ev) => {
+              ev.preventDefault();
+              const f = ev.currentTarget,
+                r = readForm(f);
+              if (
+                await go("timing", {
+                  start: Date.parse(r.start + "+05:30"),
+                  end: r.end ? Date.parse(r.end + "+05:30") : null,
+                  minutes: Number(r.minutes),
+                })
+              )
+                f.closest("details")?.removeAttribute("open");
+            }}
+          >
+            <label>
+              Scheduled start · IST
+              <input
+                name="start"
+                type="datetime-local"
+                required
+                defaultValue={fmt(p.start)}
+              />
+            </label>
+            <label>
+              Scheduled end · IST (optional)
+              <input
+                name="end"
+                type="datetime-local"
+                defaultValue={p.end ? fmt(p.end) : ""}
+              />
+            </label>
+            {p.mode !== "untimed" && (
+              <label>
+                Minutes{" "}
+                {p.mode === "whole"
+                  ? "for whole programme"
+                  : "per " + (p.unit || "candidate")}
+                <input
+                  name="minutes"
+                  type="number"
+                  min="0.1"
+                  max="1440"
+                  step="any"
+                  required
+                  defaultValue={p.minutes}
+                />
+              </label>
+            )}
+            {live(p) && timed && (
+              <p>Changing the duration also updates the current timer.</p>
+            )}
+            <button>Save timings</button>
+          </form>
+        </details>
+      )}
       {admin && (
         <Editor
           key={JSON.stringify(p)}
@@ -550,23 +685,20 @@ function Panel({
         <>
           {timed && (
             <>
-              <h2
-                className={
-                  elapsed(p, t) >= (p.minutes * 60 - 30) * 1000 ? "warn" : ""
-                }
-              >
+              <h2 className={remaining(p, t) <= 60000 ? "warn" : ""}>
                 {p.current} {clock(p, t)}
               </h2>
-              {p.mode === "whole" && p.since && (
-                <p>
-                  Expected finish ·{" "}
-                  {date(t + p.minutes * 60000 - elapsed(p, t))}
-                </p>
+              {p.mode === "whole" && p.since && !expired && (
+                <p>Expected finish · {date(t + remaining(p, t))}</p>
               )}
-              <button onClick={() => go(p.since ? "pause" : "resume")}>
-                {p.since ? "Pause" : "Resume"}
-              </button>
-              {p.current && (
+              {expired ? (
+                <b role="status">Time up</b>
+              ) : (
+                <button onClick={() => go(p.since ? "pause" : "resume")}>
+                  {p.since ? "Pause" : "Resume"}
+                </button>
+              )}
+              {p.current && !expired && (
                 <button onClick={() => go("finish")}>Finish {p.current}</button>
               )}
               {admin && p.mode === "whole" && (
@@ -589,7 +721,7 @@ function Panel({
               </p>
               {waiting.map((e) => (
                 <button
-                  disabled={!!p.current}
+                  disabled={!!p.current && !expired}
                   key={e.name}
                   onClick={() => go("start", { name: e.name })}
                 >
@@ -678,7 +810,7 @@ function Panel({
             </div>
           ))}
       </details>
-      {live(p) && !p.current && (
+      {live(p) && (!p.current || expired) && (
         <button
           className="end"
           onClick={() => {
@@ -746,6 +878,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         return;
       }
       offset.current = data.now - (start + Date.now()) / 2;
+      if (!ref.current.length) tick(data.now);
       ref.current = data.rows.map((v: Venue) =>
         v.programs ? v : ref.current.find((x) => x.id === v.id),
       );
@@ -767,7 +900,10 @@ export function Stage({ admin = false }: { admin?: boolean }) {
       if (active) timeout = window.setTimeout(poll, 1500);
     }
     void poll();
-    const clockId = setInterval(() => tick(Date.now() + offset.current), 500);
+    const clockId = setInterval(
+      () => tick((previous) => Math.max(previous, Date.now() + offset.current)),
+      250,
+    );
     return () => {
       seq.current++;
       active = false;
@@ -787,6 +923,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         sessionStorage.setItem(key, data.token);
         auth(data.token);
       } else await sync();
+      if (a.op === "timing") notify("Timings saved");
       if (a.op === "save" || a.op === "rename" || a.op === "remove")
         notify(
           a.op === "rename"
@@ -818,7 +955,11 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         </a>
         <section>
           <aside>
-            <small>NOOR SHOW 26</small>
+            <img
+              className="noor-brand"
+              src="/assets/cinema/noor-official-logo.webp"
+              alt="Noor Show 26"
+            />
             <h1>
               Stage
               <br />
@@ -884,17 +1025,48 @@ export function Stage({ admin = false }: { admin?: boolean }) {
     <div className={"ns-stage " + (tv ? "stage-tv" : "")}>
       <header>
         <div>
-          <small>NOOR SHOW 26</small>
-          <h2>{admin ? "Stage Control" : v?.label || "Stage Volunteer"}</h2>
+          <img
+            className="noor-brand"
+            src="/assets/cinema/noor-official-logo.webp"
+            alt="Noor Show 26"
+          />
+          <h2>
+            {tv
+              ? "Live Stage Monitor"
+              : admin
+                ? "Stage Control"
+                : v?.label || "Stage Volunteer"}
+          </h2>
         </div>
+        {tv && <time>{date(t)} IST</time>}
         {!admin && <a href="/">Home</a>}
         {token && (
           <>
             <b>{offline ? "Disconnected · controls locked" : "● Online"}</b>
             {admin ? (
-              <button onClick={() => show(!tv)}>
-                {tv ? "Exit TV" : "Live Control TV"}
-              </button>
+              <>
+                {tv && document.fullscreenEnabled && (
+                  <button
+                    aria-label="Toggle fullscreen"
+                    onClick={() =>
+                      document.fullscreenElement
+                        ? document.exitFullscreen()
+                        : document.documentElement.requestFullscreen()
+                    }
+                  >
+                    <Maximize size={18} />
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    if (tv && document.fullscreenElement)
+                      void document.exitFullscreen();
+                    show(!tv);
+                  }}
+                >
+                  {tv ? "Exit TV" : "Live Control TV"}
+                </button>
+              </>
             ) : (
               <button
                 onClick={() => {
@@ -913,7 +1085,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           {error} ×
         </button>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && !tv && <p role="status">{notice}</p>}
       {!token ? (
         <p>Your admin session has expired. Sign out and sign in again.</p>
       ) : tv ? (

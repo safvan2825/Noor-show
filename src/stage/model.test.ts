@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Program, letters, update, open, elapsed, queue } from "./model.ts";
+import {
+  Program,
+  letters,
+  update,
+  open,
+  elapsed,
+  remaining,
+  queue,
+} from "./model.ts";
 const t = 2000000000;
 function fixture(mode: Program["mode"] = "individual"): Program {
   return {
@@ -93,4 +101,48 @@ test("shared performance codes give one queue slot and finish together", () => {
   send("finish");
   assert.ok(p.entries.every((x) => x.done));
   send("close");
+});
+test("expiry survives refresh and advances without a manual finish", () => {
+  const p = fixture();
+  for (const [name, code] of [
+    ["one", "A"],
+    ["two", "B"],
+  ])
+    update([p], { id: p.id, op: "report", name, code }, false, t);
+  update([p], { id: p.id, op: "begin" }, false, t);
+  update([p], { id: p.id, op: "start", name: "one" }, false, t);
+  const restored = JSON.parse(JSON.stringify(p));
+  assert.equal(remaining(restored, t + 180000), 0);
+  assert.equal(remaining(restored, t + 500000), 0);
+  update([restored], { id: p.id, op: "start", name: "two" }, false, t + 500000);
+  assert.equal(restored.entries[0].elapsed, 180000);
+  assert.equal(restored.entries[0].done, t + 180000);
+  assert.equal(remaining(restored, t + 500000), 180000);
+  update([restored], { id: p.id, op: "close" }, false, t + 700000);
+  assert.ok(restored.closed);
+});
+test("volunteers can adjust only timing fields, with bounds and closure checks", () => {
+  const p = fixture("whole");
+  const a = {
+    op: "timing",
+    id: p.id,
+    start: t,
+    end: t + 400000,
+    minutes: 4,
+    title: "changed",
+    entries: [],
+  };
+  update([p], a, false, t);
+  assert.equal(p.title, "whole");
+  assert.equal(p.entries.length, 2);
+  assert.equal(p.minutes, 4);
+  assert.equal(p.end, a.end);
+  assert.throws(() => update([p], { ...a, end: t - 1 }, false, t));
+  assert.throws(() => update([p], { ...a, minutes: -1 }, false, t));
+  update([p], { id: p.id, op: "begin" }, false, t);
+  assert.equal(remaining(p, t + 300000), 0);
+  update([p], { ...a, minutes: 5 }, false, t + 300000);
+  assert.equal(remaining(p, t + 300000), 60000);
+  update([p], { id: p.id, op: "close" }, false, t + 360000);
+  assert.throws(() => update([p], a, false, t + 360001));
 });
