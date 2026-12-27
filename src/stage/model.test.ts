@@ -79,3 +79,18 @@ test("only admins can edit a running programme and reported codes survive", () =
   assert.equal(p.entries[0].code, "A");
   assert.ok(p.opened);
 });
+test("shared performance codes give one queue slot and finish together", () => {
+  const p = fixture();
+  p.unit = "squad";
+  const send = (op: string, name?: string) =>
+    update([p], { op, id: p.id, name, code: "A" }, true, t);
+  send("report", "one");
+  send("report", "two");
+  send("begin");
+  assert.equal(queue(p).length, 1);
+  send("start", "two");
+  assert.throws(() => send("unreport", "two"));
+  send("finish");
+  assert.ok(p.entries.every((x) => x.done));
+  send("close");
+});

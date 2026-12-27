@@ -49,7 +49,11 @@ function readForm(form: HTMLFormElement) {
   return Object.fromEntries(new FormData(form)) as Record<string, string>;
 }
 function program(row: Record<string, string>, names: string[]): Program {
+  const unit =
+    row.mode === "team" || row.mode === "squad" ? row.mode : undefined;
+  if (unit) row.mode = "individual";
   const p: Program = {
+    unit,
     id: row.id.trim(),
     title: row.title.trim(),
     start: Date.parse(row.start + "+05:30"),
@@ -159,14 +163,16 @@ function Editor({
         </label>
         <label>
           Timing mode
-          <select name="mode" defaultValue={p?.mode}>
+          <select name="mode" defaultValue={p?.unit ?? p?.mode}>
             <option value="individual">Individual timer</option>
+            <option value="squad">Per squad</option>
+            <option value="team">Per team</option>
             <option value="whole">Whole programme · fixed duration</option>
             <option value="untimed">No timer</option>
           </select>
         </label>
         <label>
-          Minutes per candidate or whole programme
+          Duration in minutes
           <input
             type="number"
             name="minutes"
@@ -488,9 +494,16 @@ function Panel({
               hour: "numeric",
               minute: "2-digit",
             })}{" "}
-        IST · {p.mode} {p.mode !== "untimed" && p.minutes + " min"}
+        IST · {p.unit ? "per " + p.unit : p.mode}{" "}
+        {p.mode !== "untimed" && p.minutes + " min"}
       </small>
       <h3>{p.title}</h3>
+      {p.unit && (
+        <p className="stage-note">
+          Use the same letter for every member of a {p.unit}. Each letter gets
+          one timer.
+        </p>
+      )}
       <p>
         {counts(p)} · {p.entries.filter((e) => e.done).length} finished ·{" "}
         {p.entries.filter((e) => !e.reported).length}{" "}
@@ -652,7 +665,7 @@ function Panel({
                       aria-label="Code letter"
                       required
                       maxLength={3}
-                      defaultValue={letters(i)}
+                      defaultValue={p.unit ? "" : letters(i)}
                     />
                   )}
                   <button>Report</button>
@@ -1180,6 +1193,12 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                         {p.end && fmt(p.end).slice(-5)} IST
                       </small>
                       <h3>{p.title}</h3>
+                      {p.unit && (
+                        <p className="stage-note">
+                          Use the same letter for every member of a {p.unit}.
+                          Each letter gets one timer.
+                        </p>
+                      )}
                       {admin && (
                         <details>
                           <summary>{p.entries.length} candidates</summary>

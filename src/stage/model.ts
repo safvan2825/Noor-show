@@ -11,6 +11,7 @@ export type Program = {
   title: string;
   start: number;
   end?: number;
+  unit?: "team" | "squad";
   mode: "individual" | "whole" | "untimed";
   minutes: number;
   entries: Entry[];
@@ -43,6 +44,9 @@ export function letters(i: number): string {
 export const queue = (p: Program) =>
   p.entries
     .filter((e) => e.reported && !e.done && e.code !== p.current)
+    .filter(
+      (e, i, all) => !p.unit || all.findIndex((x) => x.code === e.code) === i,
+    )
     .sort(
       (a, b) =>
         Number(!!a.skipped) - Number(!!b.skipped) ||
@@ -53,6 +57,11 @@ export function check(ok: unknown, msg: string): asserts ok {
   if (!ok) throw Error(msg);
 }
 export function validate(p: Program) {
+  check(
+    p.unit === undefined ||
+      (p.mode === "individual" && ["team", "squad"].includes(p.unit)),
+    "Invalid timer unit",
+  );
   check(
     p.end == null ||
       (Number.isFinite(p.end) && p.end > p.start && p.end < 4102444800000),
@@ -106,6 +115,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
       id,
       title,
       start,
+      unit: a.program.unit,
       end: a.program.end ?? undefined,
       mode,
       minutes,
@@ -115,6 +125,12 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
       entries: entries.map((e: Entry) => ({ name: e.name })),
     };
     validate(next);
+    check(
+      !p ||
+        p.unit === next.unit ||
+        (!p.opened && !p.entries.some((x) => x.reported)),
+      "Keep the original timer unit after reporting starts",
+    );
     if (!p) {
       check(a.id == null, "Programme changed. Reopen the editor.");
       check(!list.some((x) => x.id === id), "Duplicate programme ID");
@@ -169,7 +185,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
   const current = p.entries.find((x) => x.code && x.code === p.current);
   if (a.op === "unreport") {
     check(
-      admin && e?.reported && !e.done && e !== current,
+      admin && e?.reported && !e.done && e.code !== p.current,
       "Cannot clear an active or finished candidate.",
     );
     delete e.reported;
@@ -180,10 +196,15 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
   if (a.op === "report") {
     check(e && !e.reported && (admin || open(p, t)), "Reporting unavailable");
     const code = p.codes
-      ? String(a.code).trim().toUpperCase()
+      ? String(a.code ?? "")
+          .trim()
+          .toUpperCase()
       : String(p.entries.indexOf(e) + 1);
     check(!p.codes || /^[A-Z]{1,3}$/.test(code), "Enter a letter code");
-    check(!p.entries.some((x) => x.code === code), "Code already taken");
+    const member = p.entries.find((x) => x.code === code);
+    check(!member || p.unit, "Code already taken");
+    check(!member?.done, "This group already finished");
+    if (member?.skipped) e.skipped = true;
     e.reported = t;
     e.code = code;
     return;
@@ -203,11 +224,14 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     case "start":
     case "skip":
       check(
-        p.mode === "individual" && e?.reported && !e.done && e !== current,
+        p.mode === "individual" &&
+          e?.reported &&
+          !e.done &&
+          e.code !== p.current,
         "Select a waiting candidate",
       );
       if (a.op === "skip") {
-        e.skipped = true;
+        for (const x of p.entries) if (x.code === e.code) x.skipped = true;
         break;
       }
       check(!current, "Finish the current performance first");
@@ -226,8 +250,11 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
       break;
     case "finish":
       check(current, "No active candidate");
-      current.elapsed = elapsed(p, t);
-      current.done = t;
+      for (const x of p.entries)
+        if (x.code === p.current) {
+          x.elapsed = elapsed(p, t);
+          x.done = t;
+        }
       delete p.current;
       delete p.since;
       p.used = 0;
