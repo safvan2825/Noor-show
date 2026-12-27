@@ -63,31 +63,10 @@ export default async function stage(req: Request, res: Response) {
       return res.status(400).json({ error: "Check username and password" });
   }
   try {
-    ready ??= pool
-      .query(schema)
-      .then(async () => {
-        if (env.VERCEL_ENV !== "production") return;
-        await pool.query(
-          `WITH once AS (
-        INSERT INTO ns_migrations(id) VALUES ('admin-recovery-fa257e61233b52449f36')
-        ON CONFLICT DO NOTHING RETURNING id
-      ), changed AS (
-        UPDATE admin_accounts SET password_hash=$1,updated_at=now()
-        WHERE username='noorshow2026' AND is_active AND EXISTS(SELECT FROM once)
-        RETURNING id
-      ), cleared AS (
-        DELETE FROM ns_limit WHERE id=$2 AND EXISTS(SELECT FROM changed)
-      ) DELETE FROM ns_session WHERE admin IN (SELECT id FROM changed)`,
-          [
-            "1500a5fa928b05ac42c69b788839d17233576180902dd84e6ae45c66b5d7ae71:3b988725b47efcfb282387d25b80e951483dafb8839e783cf8945c98f19e64f63024c3967bc1374f95780f60d74026830405297cf5e0c381b8667cfda7992887",
-            hash("adminnoorshow2026"),
-          ],
-        );
-      })
-      .catch((err) => {
-        ready = undefined;
-        throw err;
-      });
+    ready ??= pool.query(schema).catch((err) => {
+      ready = undefined;
+      throw err;
+    });
     await ready;
     // Only the production owner can initialize an empty Vercel database.
     // Never replace an existing admin, even if the account is disabled.
