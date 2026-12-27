@@ -313,7 +313,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     className="mt-6 sm:mt-7 space-y-4 sm:space-y-5"
                   >
                     {activate && <div className="space-y-2">
-                      <p className="text-sm text-stone-800">Activate your existing admin username. Enter your private activation code and choose a new password of at least 12 characters.</p>
+                      <p className="text-sm text-stone-800">Activate your existing admin username. Enter your private activation code and choose a new password of at least 8 characters.</p>
                       <input type="password" autoComplete="off" value={activation} onChange={e=>setActivation(e.target.value)} placeholder="One-time activation code" required className={fieldClass}/>
                     </div>}
                     <div className="relative">
@@ -336,7 +336,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                         type={showPassword ? 'text' : 'password'}
                         value={adminPassword}
                         onChange={(e) => setAdminPassword(e.target.value)}
-                        placeholder={activate ? "New password" : "Password"} minLength={activate?12:undefined}
+                        placeholder={activate ? "New password" : "Password"} minLength={activate?8:undefined}
                         aria-label="Password"
                         autoComplete={activate?"new-password":"current-password"}
                         required

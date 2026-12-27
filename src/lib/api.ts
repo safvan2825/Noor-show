@@ -166,42 +166,8 @@ function handleClientFallback<T>(url: string, init: RequestInit = {}): T {
     return { hasAdminAccount: true } as T;
   }
 
-  // 2. Admin Login
-  if (cleanUrl.endsWith('/api/auth/admin/login')) {
-    const user = String(body.username || '').trim().toLowerCase();
-    const pass = String(body.password || '');
-    if (user === 'noorshow2026' && pass === 'noorshow26') {
-      const token = 'adm.ns26_local_session_admin';
-      setStaffToken(token);
-      return {
-        token,
-        user: {
-          role: 'admin',
-          id: 1,
-          uid: 'admin:1',
-          name: 'NOOR SHOW 26 Administrator',
-          emailOrUsername: 'noorshow2026',
-        },
-      } as T;
-    }
-    throw new Error('Invalid administrator username or password.');
-  }
-
-  // 3. Admin Setup
-  if (cleanUrl.endsWith('/api/auth/admin/setup')) {
-    const user = String(body.username || '').trim().toLowerCase();
-    const token = 'adm.ns26_local_session_admin';
-    setStaffToken(token);
-    return {
-      token,
-      user: {
-        role: 'admin',
-        id: 1,
-        uid: 'admin:1',
-        name: 'NOOR SHOW 26 Administrator',
-        emailOrUsername: user || 'noorshow2026',
-      },
-    } as T;
+  if (cleanUrl.endsWith('/api/auth/admin/login') || cleanUrl.endsWith('/api/auth/admin/setup')) {
+    throw new Error('Admin sign-in requires a verified server connection.');
   }
 
   // 4. Quizmaster Login

@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS admin_accounts (
 CREATE TABLE IF NOT EXISTS ns_venue(id text primary key, pass text not null, rev integer default 1, programs jsonb default '[]');
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
+CREATE TABLE IF NOT EXISTS ns_migrations(id text primary key);
 CREATE TABLE IF NOT EXISTS ns_log(venue text, stamp timestamptz default now(), actor text, action jsonb);`;
 let ready: Promise<unknown> | undefined;
 export default async function stage(req: Request, res: Response) {
@@ -62,12 +63,23 @@ export default async function stage(req: Request, res: Response) {
       return res.status(400).json({ error: "Check username and password" });
   }
   try {
-    ready ??= pool.query(schema).catch((err) => {
-      ready = undefined;
-      throw err;
-    });
-    await ready;
-    // Only the production owner can initialize an empty Vercel database.
+    ready ??= pool.query(schema).catch(err=>{ready=undefined;throw err});
+ await ready;
+ if (env.VERCEL_ENV==="production" && a.op==="initializeNumberedVenues" && typeof a.once==="string" && hash(a.once)==="319028f2627742337f46d2e03047ac6409e8c22b344e0e908bb056e901ffa9d2") {
+ const credentials = Array.from({length:12},(_,i)=>{
+ const salt=secret();
+ return ["venue"+(i+1),salt+":"+scryptSync(a.password,salt,64).toString("hex")];
+ });
+ await pool.query(`with once as (
+ insert into ns_migrations(id) values('numbered-venues-v1') on conflict do nothing returning id
+ ), saved as (
+ insert into ns_venue(id,pass) select x->>0,x->>1 from jsonb_array_elements($1::jsonb) x,once
+ on conflict(id) do update set pass=excluded.pass where ns_venue.programs='[]'::jsonb
+ returning id)
+ delete from ns_session where venue in (select id from saved)`,[JSON.stringify(credentials)])
+ return res.json({ok:true})
+ }
+     // Only the production owner can initialize an empty Vercel database.
     // Never replace an existing admin, even if the account is disabled.
     if (a.op === "status" || a.op === "admin") {
       const empty = !(await pool.query("select 1 from admin_accounts limit 1"))
@@ -85,13 +97,13 @@ export default async function stage(req: Request, res: Response) {
             .json({ error: "Enter your private one-time activation code." });
         if (
           a.username.trim() !== "noorshow2026" ||
-          a.password.trim().length < 12
+          a.password.trim().length < 8
         )
           return res
             .status(400)
             .json({
               error:
-                "Use noorshow2026 and a new password of at least 12 characters.",
+                "Use noorshow2026 and a new password of at least 8 characters.",
             });
         const salt = secret();
         const pass =
@@ -172,6 +184,22 @@ export default async function stage(req: Request, res: Response) {
         .status(401)
         .json({ error: "Sign in again to access Stage Control" });
     const admin = !!session.admin;
+    if (a.op === "password" && admin) {
+      if(typeof a.current!=="string" || typeof a.password!=="string" || a.password.trim().length<8 || a.password.length>512 || a.current.length>512)
+        return res.status(400).json({error:"Choose a password with at least 8 characters."});
+      const old=(await pool.query("select password_hash from admin_accounts where id=$1",[session.admin])).rows[0].password_hash;
+      const [salt,digest]=old.split(":");
+      if(!timingSafeEqual(scryptSync(a.current,salt,64),Buffer.from(digest,"hex")))
+        return res.status(403).json({error:"Check your current password."});
+      const next=secret();
+      const encoded=next+":"+scryptSync(a.password,next,64).toString("hex");
+      const changed=await pool.query(`with changed as (
+        update admin_accounts set password_hash=$1,updated_at=now() where id=$2 and password_hash=$3 returning id
+      ), revoked as (delete from ns_session where admin in(select id from changed) and key<>$4)
+      select id from changed`,[encoded,session.admin,old,key]);
+      if(!changed.rowCount)return res.status(409).json({error:"Password changed on another device."});
+      return res.json({});
+    }
     if (a.op === "logout") {
       await pool.query("delete from ns_session where key=$1", [key]);
       return res.json({});
@@ -189,12 +217,12 @@ export default async function stage(req: Request, res: Response) {
       return res.status(403).json({ error: "Access denied" });
     if (a.op === "account" && admin) {
       if (
-        !/^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,49}$/.test(a.venue) ||
+        !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,49}$/.test(a.venue) ||
         typeof a.password !== "string" ||
-        a.password.length < 12
+        a.password.trim().length < 8 || a.password.length > 512
       )
         return res.status(400).json({
-          error: "Use a venue name and at least 12 password characters",
+          error: "Use a username and at least 8 password characters",
         });
       const salt = secret();
       const pass =
