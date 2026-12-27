@@ -63,40 +63,11 @@ export default async function stage(req: Request, res: Response) {
       return res.status(400).json({ error: "Check username and password" });
   }
   try {
-    ready ??= pool
-      .query(
-        schema +
-          (env.VERCEL_ENV === "production"
-            ? `
-CREATE TABLE IF NOT EXISTS ns_migrations(id text primary key);
-WITH once AS (
- INSERT INTO ns_migrations(id) VALUES ('remove-unused-venue5-12-v1')
- ON CONFLICT DO NOTHING RETURNING id
-), unused AS MATERIALIZED (
- SELECT v.id FROM ns_venue v
- WHERE EXISTS (SELECT 1 FROM once)
- AND v.id IN ('venue5','venue6','venue7','venue8','venue9','venue10','venue11','venue12')
- AND v.programs='[]'::jsonb
- AND NOT EXISTS (SELECT FROM ns_private_roster r WHERE r.venue=v.id)
- FOR UPDATE
-), revoked AS (
- DELETE FROM ns_session WHERE venue IN (SELECT id FROM unused)
-)
-DELETE FROM ns_venue WHERE id IN (SELECT id FROM unused);
-`
-            : ""),
-      )
-      .catch((err) => {
-        ready = undefined;
-        throw err;
-      });
+    ready ??= pool.query(schema).catch((err) => {
+      ready = undefined;
+      throw err;
+    });
     await ready;
-    if (a.op === "checkVenueCleanup") {
-      const result = await pool.query(
-        "select count(*) as remaining, sum(jsonb_array_length(v.programs)) as programmes, count(*) filter(where v.id in ('venue1','venue2','venue3','venue4')) as retained from ns_venue v",
-      );
-      return res.json(result.rows[0]);
-    }
     // Only the production owner can initialize an empty Vercel database.
     // Never replace an existing admin, even if the account is disabled.
     if (a.op === "status" || a.op === "admin") {
