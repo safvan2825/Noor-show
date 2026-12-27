@@ -10,6 +10,7 @@ export type Program = {
   id: string;
   title: string;
   start: number;
+  end?: number;
   mode: "individual" | "whole" | "untimed";
   minutes: number;
   entries: Entry[];
@@ -22,7 +23,12 @@ export type Program = {
   since?: number;
   used?: number;
 };
-export type Venue = { id: string; rev: number; programs: Program[] };
+export type Venue = {
+  restricted?: boolean;
+  id: string;
+  rev: number;
+  programs: Program[];
+};
 export const open = (p: Program, t: number) =>
   !p.closed && (p.opened ? p.late : t >= p.start - 1800000);
 export const elapsed = (p: Program, t: number) =>
@@ -46,6 +52,11 @@ export function check(ok: unknown, msg: string): asserts ok {
   if (!ok) throw Error(msg);
 }
 export function validate(p: Program) {
+  check(
+    p.end == null ||
+      (Number.isFinite(p.end) && p.end > p.start && p.end < 4102444800000),
+    "Scheduled end must follow start",
+  );
   check(
     typeof p.id === "string" &&
       !!p.id.trim() &&
@@ -94,6 +105,7 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
       id,
       title,
       start,
+      end: a.program.end ?? undefined,
       mode,
       minutes,
       codes,

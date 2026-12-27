@@ -53,6 +53,7 @@ function program(row: Record<string, string>, names: string[]): Program {
     id: row.id.trim(),
     title: row.title.trim(),
     start: Date.parse(row.start + "+05:30"),
+    end: row.end ? Date.parse(row.end + "+05:30") : undefined,
     minutes: Number(row.minutes),
     mode: row.mode as Program["mode"],
     entries: names.map((name) => ({ name })),
@@ -115,6 +116,14 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
             required
             type="datetime-local"
             defaultValue={p && fmt(p.start)}
+          />
+        </label>
+        <label>
+          Scheduled end · IST (optional)
+          <input
+            name="end"
+            type="datetime-local"
+            defaultValue={p?.end && fmt(p.end)}
           />
         </label>
         <select name="mode" defaultValue={p?.mode}>
@@ -417,8 +426,15 @@ function Panel({
               : "Scheduled"}
       </small>
       <small>
-        {date(p.start)} IST · {p.mode}{" "}
-        {p.mode !== "untimed" && p.minutes + " min"}
+        {p.id} · {date(p.start)}
+        {p.end &&
+          " – " +
+            new Date(p.end).toLocaleTimeString("en-IN", {
+              timeZone: "Asia/Kolkata",
+              hour: "numeric",
+              minute: "2-digit",
+            })}{" "}
+        IST · {p.mode} {p.mode !== "untimed" && p.minutes + " min"}
       </small>
       <h3>{p.title}</h3>
       <p>
@@ -910,7 +926,19 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           )}
           {v && (
             <div key={v.id}>
-              {admin && (
+              {v.restricted && (
+                <article>
+                  <h3>Schedule preview</h3>
+                  <p>
+                    {admin
+                      ? "Student records are private. Open Venue accounts and set a new password for " +
+                        v.id +
+                        " to enable reporting and editing."
+                      : "Your administrator must set a private venue password before reporting opens."}
+                  </p>
+                </article>
+              )}
+              {admin && !v.restricted && (
                 <>
                   <div className="stage-settings">
                     <Editor send={send} />
@@ -980,9 +1008,27 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                     Number(!!a.closed) - Number(!!b.closed) ||
                     Number(!!live(b)) - Number(!!live(a)),
                 )
-                .map((p) => (
-                  <Panel key={p.id} p={p} admin={admin} t={t} send={send} />
-                ))}
+                .map((p) =>
+                  v.restricted ? (
+                    <article key={p.id}>
+                      <small>
+                        {p.id} · {date(p.start)} –{" "}
+                        {p.end && fmt(p.end).slice(-5)} IST
+                      </small>
+                      <h3>{p.title}</h3>
+                      {admin && (
+                        <details>
+                          <summary>{p.entries.length} candidates</summary>
+                          {p.entries.map((e) => (
+                            <p key={e.name}>{e.name}</p>
+                          ))}
+                        </details>
+                      )}
+                    </article>
+                  ) : (
+                    <Panel key={p.id} p={p} admin={admin} t={t} send={send} />
+                  ),
+                )}
             </div>
           )}
         </fieldset>

@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS admin_accounts (
 CREATE TABLE IF NOT EXISTS ns_venue(id text primary key, pass text not null, rev integer default 1, programs jsonb default '[]');
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
+CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references ns_venue, programs jsonb not null);
 CREATE TABLE IF NOT EXISTS ns_log(venue text, stamp timestamptz default now(), actor text, action jsonb);`;
 let ready: Promise<unknown> | undefined;
 export default async function stage(req: Request, res: Response) {
@@ -67,6 +68,61 @@ export default async function stage(req: Request, res: Response) {
       throw err;
     });
     await ready;
+    // One release payload only. The pinned digest binds the exact dataset and random nonce.
+    if (
+      env.VERCEL_ENV === "production" &&
+      a.op === "scheduleDec2026" &&
+      typeof a.release === "string" &&
+      hash(a.release) ===
+        "2128e48c30f856b8ac1195dd087482a1313843961cbb6b223c8e2d9ebf906c98"
+    ) {
+      const batch = JSON.parse(a.release.slice(65));
+      const db = await pool.connect();
+      try {
+        await db.query("begin");
+        const counts = [];
+        for (const venue of ["venue1", "venue2", "venue3", "venue4"]) {
+          const programmes = batch[venue];
+          const schedule = programmes.map((p: any) => ({ ...p, entries: [] }));
+          const saved = await db.query(
+            "update ns_venue set programs=$2, rev=rev+1 where id=$1 and rev=1 and programs='[]'::jsonb returning id",
+            [venue, JSON.stringify(schedule)],
+          );
+          if (!saved.rowCount) {
+            await db.query("rollback");
+            return res.status(409).json({ error: "Schedule changed" });
+          }
+          await db.query("insert into ns_private_roster values($1,$2)", [
+            venue,
+            JSON.stringify(programmes),
+          ]);
+          const { rows } = await db.query(
+            "select programs from ns_private_roster where venue=$1 and programs=$2::jsonb",
+            [venue, JSON.stringify(programmes)],
+          );
+          const verified = rows[0].programs;
+          counts.push([
+            venue,
+            verified.length,
+            verified.reduce((n: number, p: any) => n + p.entries.length, 0),
+          ]);
+          await db.query(
+            "insert into ns_log(venue,actor,action) values($1,'release',$2)",
+            [
+              venue,
+              JSON.stringify({ op: "scheduleDec2026", count: verified.length }),
+            ],
+          );
+        }
+        await db.query("commit");
+        return res.json({ counts });
+      } catch (err) {
+        await db.query("rollback");
+        throw err;
+      } finally {
+        db.release();
+      }
+    }
     // Only the production owner can initialize an empty Vercel database.
     // Never replace an existing admin, even if the account is disabled.
     if (a.op === "status" || a.op === "admin") {
@@ -218,7 +274,7 @@ export default async function stage(req: Request, res: Response) {
     if (a.op === "sync") {
       const rows = (
         await pool.query(
-          "select id,rev,case when ($2::jsonb ->> id)=rev::text then null else programs end as programs from ns_venue where ($1::text is null or id=$1) order by length(id),id",
+          "select id,rev,r.venue is not null as restricted,case when ($2::jsonb ->> id)=rev::text then null when $1::text is null then coalesce(r.programs,v.programs) else v.programs end as programs from ns_venue v left join ns_private_roster r on r.venue=v.id where ($1::text is null or id=$1) order by length(id),id",
           [session.venue, JSON.stringify(a.versions || {})],
         )
       ).rows;
@@ -236,11 +292,23 @@ export default async function stage(req: Request, res: Response) {
         return res.status(400).json({
           error: "Use a username and at least 8 password characters",
         });
+      const existing = (
+        await pool.query("select pass from ns_venue where id=$1", [a.venue])
+      ).rows[0];
+      if (existing) {
+        const [oldSalt, oldDigest] = existing.pass.split(":");
+        if (scryptSync(a.password, oldSalt, 64).toString("hex") === oldDigest)
+          return res
+            .status(400)
+            .json({
+              error: "Choose a different private password for this venue.",
+            });
+      }
       const salt = secret();
       const pass =
         salt + ":" + scryptSync(a.password, salt, 64).toString("hex");
       await pool.query(
-        "with saved as (insert into ns_venue(id,pass) values($1,$2) on conflict(id) do update set pass=excluded.pass returning id) delete from ns_session where venue in (select id from saved)",
+        "with unlocked as (delete from ns_private_roster where venue=$1 returning programs), saved as (insert into ns_venue(id,pass) values($1,$2) on conflict(id) do update set pass=excluded.pass,rev=ns_venue.rev+1,programs=coalesce((select programs from unlocked),ns_venue.programs) returning id) delete from ns_session where venue in (select id from saved)",
         [a.venue, pass],
       );
       return res.json({});
@@ -258,6 +326,16 @@ export default async function stage(req: Request, res: Response) {
         check(
           v && v.rev === a.rev,
           "Venue changed on another device. Review and retry.",
+        );
+        const restricted = (
+          await client.query(
+            "select programs from ns_private_roster where venue=$1 for update",
+            [a.venue],
+          )
+        ).rows[0];
+        check(
+          !restricted,
+          "Ask Admin to set a private venue password before managing this schedule.",
         );
         if (a.op === "import" && admin) {
           check(
