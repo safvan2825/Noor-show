@@ -68,61 +68,6 @@ export default async function stage(req: Request, res: Response) {
       throw err;
     });
     await ready;
-    // One release payload only. The pinned digest binds the exact dataset and random nonce.
-    if (
-      env.VERCEL_ENV === "production" &&
-      a.op === "scheduleDec2026" &&
-      typeof a.release === "string" &&
-      hash(a.release) ===
-        "2128e48c30f856b8ac1195dd087482a1313843961cbb6b223c8e2d9ebf906c98"
-    ) {
-      const batch = JSON.parse(a.release.slice(65));
-      const db = await pool.connect();
-      try {
-        await db.query("begin");
-        const counts = [];
-        for (const venue of ["venue1", "venue2", "venue3", "venue4"]) {
-          const programmes = batch[venue];
-          const schedule = programmes.map((p: any) => ({ ...p, entries: [] }));
-          const saved = await db.query(
-            "update ns_venue set programs=$2, rev=rev+1 where id=$1 and rev=1 and programs='[]'::jsonb returning id",
-            [venue, JSON.stringify(schedule)],
-          );
-          if (!saved.rowCount) {
-            await db.query("rollback");
-            return res.status(409).json({ error: "Schedule changed" });
-          }
-          await db.query("insert into ns_private_roster values($1,$2)", [
-            venue,
-            JSON.stringify(programmes),
-          ]);
-          const { rows } = await db.query(
-            "select programs from ns_private_roster where venue=$1 and programs=$2::jsonb",
-            [venue, JSON.stringify(programmes)],
-          );
-          const verified = rows[0].programs;
-          counts.push([
-            venue,
-            verified.length,
-            verified.reduce((n: number, p: any) => n + p.entries.length, 0),
-          ]);
-          await db.query(
-            "insert into ns_log(venue,actor,action) values($1,'release',$2)",
-            [
-              venue,
-              JSON.stringify({ op: "scheduleDec2026", count: verified.length }),
-            ],
-          );
-        }
-        await db.query("commit");
-        return res.json({ counts });
-      } catch (err) {
-        await db.query("rollback");
-        throw err;
-      } finally {
-        db.release();
-      }
-    }
     // Only the production owner can initialize an empty Vercel database.
     // Never replace an existing admin, even if the account is disabled.
     if (a.op === "status" || a.op === "admin") {
