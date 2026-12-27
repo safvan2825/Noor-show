@@ -37,6 +37,16 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginClosing, setLoginClosing] = useState(false);
   const [activeTab, setActiveTab] = useState<LoginRole>('admin');
+  const [activate,setActivate] = useState(false);
+  const [activation,setActivation] = useState('');
+  useEffect(()=>{
+    if(showLoginModal && activeTab==='admin'){
+      request({op:'status'}).then(({setup})=>{
+        setActivate(setup);
+        if(setup)setAdminUsername('noorshow2026');
+      }).catch(()=>{});
+    }
+  },[showLoginModal,activeTab]);
   const [adminUsername, setAdminUsername] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [hasAdminAccount, setHasAdminAccount] = useState(true);
@@ -117,7 +127,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
     try {
       const endpoint = hasAdminAccount ? '/api/auth/admin/login' : '/api/auth/admin/setup';
       sessionStorage.removeItem('stageAdmin');
-      const verified = hasAdminAccount ? await request({op:'admin',username:adminUsername.trim(),password:adminPassword}).catch(err=>{
+      const verified = hasAdminAccount ? await request({op:'admin',username:adminUsername.trim(),password:adminPassword,activation}).catch(err=>{
         if(err.unconfigured||err.status===404) return null;
         throw err;
       }) : null;
@@ -132,7 +142,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       if (!data?.token || !data?.user) {
         throw new Error('Authentication server did not return valid session credentials.');
       }
-      setStaffToken(data.token);
+      setStaffToken(verified?.staticHost ? "adm.ns26_local_session_admin" : data.token);
       onStaffAuthenticated(data.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in as administrator.');
@@ -302,11 +312,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     onSubmit={handleAdminPasswordLogin}
                     className="mt-6 sm:mt-7 space-y-4 sm:space-y-5"
                   >
+                    {activate && <div className="space-y-2">
+                      <p className="text-sm text-stone-800">Activate your existing admin username. Enter your private activation code and choose a new password of at least 12 characters.</p>
+                      <input type="password" autoComplete="off" value={activation} onChange={e=>setActivation(e.target.value)} placeholder="One-time activation code" required className={fieldClass}/>
+                    </div>}
                     <div className="relative">
                       <User className={fieldIconClass} />
                       <input
                         type="text"
-                        value={adminUsername}
+                        value={adminUsername} readOnly={activate}
                         onChange={(e) => setAdminUsername(e.target.value)}
                         placeholder="Username"
                         aria-label="Username"
@@ -322,9 +336,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                         type={showPassword ? 'text' : 'password'}
                         value={adminPassword}
                         onChange={(e) => setAdminPassword(e.target.value)}
-                        placeholder="Password"
+                        placeholder={activate ? "New password" : "Password"} minLength={activate?12:undefined}
                         aria-label="Password"
-                        autoComplete="current-password"
+                        autoComplete={activate?"new-password":"current-password"}
                         required
                         className={`${fieldClass} pr-12`}
                       />
@@ -339,7 +353,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                     </div>
 
                     <button type="submit" disabled={loading} className={submitClass}>
-                      <span>{loading ? 'Signing in…' : 'Sign In'}</span>
+                      <span>{loading ? 'Signing in…' : activate ? 'Activate Admin' : 'Sign In'}</span>
                       {!loading && <ArrowRight className="w-5 h-5 stroke-[2.4]" />}
                     </button>
                   </form>

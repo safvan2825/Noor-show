@@ -24,6 +24,15 @@ const pool = new Pool(
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const secret = () => randomBytes(32).toString("hex");
 const schema = `
+CREATE TABLE IF NOT EXISTS admin_accounts (
+  id serial PRIMARY KEY,
+  username text NOT NULL UNIQUE,
+  display_name text NOT NULL DEFAULT 'Platform Administrator',
+  password_hash text NOT NULL,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamp NOT NULL DEFAULT now(),
+  updated_at timestamp NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS ns_venue(id text primary key, pass text not null, rev integer default 1, programs jsonb default '[]');
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
@@ -32,13 +41,11 @@ let ready: Promise<unknown> | undefined;
 export default async function stage(req: Request, res: Response) {
   res.setHeader("Cache-Control", "private, no-store");
   if (!url && !env.SQL_HOST)
-    return res
-      .status(503)
-      .json({
-        error:
-          "Stage database is not connected. Configure DATABASE_URL in Vercel.",
-        unconfigured: true,
-      });
+    return res.status(503).json({
+      error:
+        "Stage database is not connected. Configure DATABASE_URL in Vercel.",
+      unconfigured: true,
+    });
   if (
     req.method !== "POST" ||
     !req.headers["content-type"]?.startsWith("application/json")
@@ -60,6 +67,41 @@ export default async function stage(req: Request, res: Response) {
       throw err;
     });
     await ready;
+    // Only the production owner can initialize an empty Vercel database.
+    // Never replace an existing admin, even if the account is disabled.
+    if (a.op === "status" || a.op === "admin") {
+      const empty = !(await pool.query("select 1 from admin_accounts limit 1"))
+        .rowCount;
+      const setup = empty && env.VERCEL_ENV === "production";
+      if (a.op === "status") return res.json({ setup, configured: !empty });
+      if (setup) {
+        if (
+          typeof a.activation !== "string" ||
+          hash(a.activation.trim()) !==
+            "ee17958b652c9e2c1e5d4d19df972836e36a41effdd3ef52a0a5fa4459d6b347"
+        )
+          return res
+            .status(403)
+            .json({ error: "Enter your private one-time activation code." });
+        if (
+          a.username.trim() !== "noorshow2026" ||
+          a.password.trim().length < 12
+        )
+          return res
+            .status(400)
+            .json({
+              error:
+                "Use noorshow2026 and a new password of at least 12 characters.",
+            });
+        const salt = secret();
+        const pass =
+          salt + ":" + scryptSync(a.password, salt, 64).toString("hex");
+        await pool.query(
+          "insert into admin_accounts(username,password_hash) select $1,$2 where not exists (select 1 from admin_accounts) on conflict do nothing",
+          ["noorshow2026", pass],
+        );
+      }
+    }
     if (a.op === "login" || a.op === "admin") {
       const admin = a.op === "admin";
       const name = String(a.username || "").trim();
@@ -151,11 +193,9 @@ export default async function stage(req: Request, res: Response) {
         typeof a.password !== "string" ||
         a.password.length < 12
       )
-        return res
-          .status(400)
-          .json({
-            error: "Use a venue name and at least 12 password characters",
-          });
+        return res.status(400).json({
+          error: "Use a venue name and at least 12 password characters",
+        });
       const salt = secret();
       const pass =
         salt + ":" + scryptSync(a.password, salt, 64).toString("hex");
@@ -221,11 +261,9 @@ export default async function stage(req: Request, res: Response) {
     }
   } catch (err) {
     console.error("Stage DB", (err as { code?: string }).code);
-    return res
-      .status(503)
-      .json({
-        error:
-          "Stage storage unavailable. Check PostgreSQL and the existing admin account.",
-      });
+    return res.status(503).json({
+      error:
+        "Stage storage unavailable. Check PostgreSQL and the existing admin account.",
+    });
   }
 }
