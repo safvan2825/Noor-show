@@ -521,6 +521,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <a href={PUBLIC_RESOURCE_LINKS.schedule} target="_blank" rel="noopener noreferrer">Schedule</a>
               <a href={PUBLIC_RESOURCE_LINKS.results} target="_blank" rel="noopener noreferrer">Results</a>
               <a href={PUBLIC_RESOURCE_LINKS.scoreboard}>Live Scoreboard</a>
+              <a href="/stage">Stage Volunteer</a>
               <button type="button" onClick={onLoginClick}>Sign In</button>
             </nav>
           </div>

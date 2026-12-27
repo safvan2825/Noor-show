@@ -1,0 +1,145 @@
+.ns-stage {
+  min-height: 100svh;
+  padding: clamp(14px, 3vw, 40px);
+  background:
+    radial-gradient(ellipse at top left, #421750, transparent 75%), #120f23;
+  color: #f9f3ff;
+  font: 15px/1.55 system-ui;
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+.ns-stage > header,
+.ns-stage fieldset,
+.ns-stage > article {
+  max-width: 780px;
+  margin: auto;
+  min-width: 0;
+}
+.ns-stage > header,
+.ns-stage .person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+}
+.ns-stage header div {
+  margin-right: auto;
+}
+.ns-stage small,
+.ns-stage a,
+.ns-stage summary {
+  color: #ffd487;
+  font-weight: 650;
+}
+.ns-stage summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.ns-stage h2 {
+  font-size: clamp(24px, 4vw, 42px);
+  line-height: 1.3;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ns-stage h3 {
+  font: 600 22px/1.4 system-ui;
+  margin: 8px 0;
+}
+.ns-stage b {
+  color: #cbef85;
+}
+.ns-stage p {
+  color: #ded2ea;
+  margin: 8px 0;
+}
+.ns-stage article {
+  padding: 20px;
+  border-radius: 20px;
+  background: #251b36;
+  border: 1px solid #ffffff24;
+  margin-block: 14px;
+}
+.ns-stage article:is(:only-of-type) {
+  max-width: 780px;
+}
+.ns-stage input,
+.ns-stage select,
+.ns-stage textarea {
+  display: block;
+  background: #130e21;
+  border: 1px solid #75618d;
+  border-radius: 10px;
+  width: 100%;
+  padding: 11px;
+  margin: 9px 0;
+  color: white;
+  font-size: 16px;
+}
+.ns-stage input[type="checkbox"] {
+  display: inline;
+  width: auto;
+}
+.ns-stage label {
+  display: block;
+}
+.ns-stage button,
+.ns-stage .livebar {
+  font-weight: 700;
+  background: #c1ef71;
+  color: #22102e;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 5px 5px 5px 0;
+}
+.ns-stage button:disabled {
+  opacity: 0.5;
+}
+.ns-stage button.end,
+.ns-stage header button {
+  background: #ffd486;
+}
+.ns-stage .livebar,
+.ns-stage button[role="alert"] {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.ns-stage button[role="alert"] {
+  background: #ffcbc9;
+  z-index: 4;
+}
+.ns-stage .warn {
+  color: #ff958d;
+}
+.ns-stage .person,
+.ns-stage footer {
+  border-top: 1px solid #ffffff24;
+  margin-top: 8px;
+}
+.ns-stage .person form {
+  display: flex;
+  gap: 6px;
+}
+.ns-stage .person input {
+  width: 70px;
+  text-transform: uppercase;
+}
+.ns-stage.stage-tv {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: auto;
+  padding: 12px;
+}
+.stage-tv .boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 10px;
+}
+.stage-tv article {
+  text-align: center;
+  padding: 14px;
+  margin: 0;
+}

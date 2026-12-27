@@ -1,0 +1,215 @@
+export type Entry = {
+  name: string;
+  code?: string;
+  reported?: number;
+  done?: number;
+  skipped?: boolean;
+  elapsed?: number;
+};
+export type Program = {
+  id: string;
+  title: string;
+  start: number;
+  mode: "individual" | "whole" | "untimed";
+  minutes: number;
+  entries: Entry[];
+  codes: boolean;
+  late: boolean;
+  track: boolean;
+  opened?: number;
+  closed?: number;
+  current?: string;
+  since?: number;
+  used?: number;
+};
+export type Venue = { id: string; rev: number; programs: Program[] };
+export const open = (p: Program, t: number) =>
+  !p.closed && (p.opened ? p.late : t >= p.start - 1800000);
+export const elapsed = (p: Program, t: number) =>
+  (p.used || 0) + (p.since ? t - p.since : 0);
+export function letters(i: number): string {
+  return (
+    (i >= 26 ? letters(Math.floor(i / 26) - 1) : "") +
+    String.fromCharCode(65 + (i % 26))
+  );
+}
+export const queue = (p: Program) =>
+  p.entries
+    .filter((e) => e.reported && !e.done && e.code !== p.current)
+    .sort(
+      (a, b) =>
+        Number(!!a.skipped) - Number(!!b.skipped) ||
+        a.code!.length - b.code!.length ||
+        a.code!.localeCompare(b.code!),
+    );
+export function check(ok: unknown, msg: string): asserts ok {
+  if (!ok) throw Error(msg);
+}
+export function validate(p: Program) {
+  check(
+    typeof p.id === "string" &&
+      !!p.id.trim() &&
+      p.id.length <= 120 &&
+      typeof p.title === "string" &&
+      p.title.trim() &&
+      p.title.length <= 200,
+    "Provide programme ID and title",
+  );
+  check(
+    ["individual", "whole", "untimed"].includes(p.mode) &&
+      Number.isFinite(p.start) &&
+      p.start > 0 &&
+      p.start < 4102444800000,
+    "Check mode and date",
+  );
+  check(
+    Number.isFinite(p.minutes) &&
+      p.minutes >= (p.mode === "untimed" ? 0 : 0.1) &&
+      p.minutes <= 1440,
+    "Check duration",
+  );
+  check(
+    [p.codes, p.late, p.track].every((x) => typeof x === "boolean") &&
+      (p.mode !== "individual" || p.codes),
+    "Individual timers require codes",
+  );
+  check(
+    Array.isArray(p.entries) &&
+      p.entries.length <= 2000 &&
+      p.entries.every(
+        (e) =>
+          typeof e.name === "string" && e.name.trim() && e.name.length <= 200,
+      ) &&
+      new Set(p.entries.map((e) => e.name)).size === p.entries.length,
+    "Use unique candidate names with chest numbers",
+  );
+}
+export function update(list: Program[], a: any, admin: boolean, t: number) {
+  const p = list.find((x) => x.id === a.id);
+  if (a.op === "save") {
+    check(admin, "Admin required");
+    const { id, title, start, mode, minutes, codes, track, late, entries } =
+      a.program;
+    const next: Program = {
+      id,
+      title,
+      start,
+      mode,
+      minutes,
+      codes,
+      track,
+      late,
+      entries: entries.map((e: Entry) => ({ name: e.name })),
+    };
+    validate(next);
+    if (!p) {
+      check(!list.some((x) => x.id === id), "Duplicate programme ID");
+      list.push(next);
+      return;
+    }
+    check(!p.opened && id === p.id, "Already started");
+    if (p.entries.some((e) => e.reported)) {
+      check(
+        p.codes === codes &&
+          p.entries.every((e) => next.entries.some((n) => e.name === n.name)),
+        "Keep reported roster and code settings",
+      );
+      next.entries = next.entries.map(
+        (e) => p.entries.find((n) => n.name === e.name) || e,
+      );
+    }
+    Object.assign(p, next);
+    return;
+  }
+  check(p && !p.closed, "Programme is unavailable");
+  const e = p.entries.find((x) => x.name === a.name);
+  const current = p.entries.find((x) => x.code && x.code === p.current);
+  if (a.op === "report") {
+    check(e && !e.reported && open(p, t), "Reporting unavailable");
+    const code = p.codes
+      ? String(a.code).trim().toUpperCase()
+      : String(p.entries.indexOf(e) + 1);
+    check(!p.codes || /^[A-Z]{1,3}$/.test(code), "Enter a letter code");
+    check(!p.entries.some((x) => x.code === code), "Code already taken");
+    e.reported = t;
+    e.code = code;
+    return;
+  }
+  if (a.op === "begin") {
+    check(
+      !p.opened && !list.some((x) => x.opened && !x.closed),
+      "Another programme is live",
+    );
+    check(admin || t >= p.start, "Wait for scheduled start");
+    p.opened = t;
+    if (p.mode === "whole") p.since = t;
+    return;
+  }
+  check(p.opened, "Start the programme first");
+  switch (a.op) {
+    case "start":
+    case "skip":
+      check(
+        p.mode === "individual" && e?.reported && !e.done && e !== current,
+        "Select a waiting candidate",
+      );
+      if (a.op === "skip") {
+        e.skipped = true;
+        break;
+      }
+      check(!current, "Finish the current performance first");
+      p.current = e.code;
+      p.since = t;
+      p.used = 0;
+      break;
+    case "pause":
+      check(p.since, "Timer already stopped");
+      p.used = elapsed(p, t);
+      delete p.since;
+      break;
+    case "resume":
+      check(!p.since && (current || p.mode === "whole"), "No paused timer");
+      p.since = t;
+      break;
+    case "finish":
+      check(current, "No active candidate");
+      current.elapsed = elapsed(p, t);
+      current.done = t;
+      delete p.current;
+      delete p.since;
+      p.used = 0;
+      break;
+    case "submit":
+      check(
+        p.mode !== "individual" && p.track && e?.reported && !e.done,
+        "No pending submission",
+      );
+      e.done = t;
+      break;
+    case "extend":
+      check(
+        admin &&
+          p.mode === "whole" &&
+          Number.isFinite(a.extra) &&
+          a.extra > 0 &&
+          a.extra <= 240,
+        "Check extension",
+      );
+      p.minutes += a.extra;
+      break;
+    case "close":
+      check(!current, "Finish current performance");
+      check(
+        !(p.mode === "individual" || p.track) ||
+          !queue(p).length ||
+          (admin && a.reason?.trim()),
+        "Resolve outstanding entries or ask admin to close with a reason",
+      );
+      p.used = elapsed(p, t);
+      delete p.since;
+      p.closed = t;
+      break;
+    default:
+      throw Error("Unknown action");
+  }
+}

@@ -1,3 +1,4 @@
+import {request} from '../stage/client';
 import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, ShieldCheck, Smartphone, Eye, EyeOff, User, Lock, X, ArrowRight } from 'lucide-react';
 import { publicFetch, setStaffToken } from '../lib/api.ts';
@@ -115,13 +116,19 @@ export const AuthGate: React.FC<AuthGateProps> = ({
     setLoading(true);
     try {
       const endpoint = hasAdminAccount ? '/api/auth/admin/login' : '/api/auth/admin/setup';
-      const data = await publicFetch<{ token: string; user: StaffUser }>(endpoint, {
+      sessionStorage.removeItem('stageAdmin');
+      const verified = hasAdminAccount ? await request({op:'admin',username:adminUsername.trim(),password:adminPassword}).catch(err=>{
+        if(err.unconfigured||err.status===404) return null;
+        throw err;
+      }) : null;
+      const data = (verified && import.meta.env.PROD && verified.staticHost ? verified : await publicFetch<{ token: string; user: StaffUser }>(endpoint, {
         method: 'POST',
         body: JSON.stringify({
           username: adminUsername.trim(),
           password: adminPassword,
         }),
-      });
+      }));
+      if (verified) sessionStorage.setItem("stageAdmin",verified.token);
       if (!data?.token || !data?.user) {
         throw new Error('Authentication server did not return valid session credentials.');
       }
@@ -280,6 +287,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                   })}
                 </div>
 
+                <a href="/stage" className="block text-center font-bold mt-4 text-emerald-800">Stage Volunteer →</a>
                 {error && (
                   <div
                     role="alert"

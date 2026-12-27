@@ -1,3 +1,4 @@
+import stage from "./api/stage.ts";
 import 'dotenv/config';
 import http from 'http';
 import fs from 'fs';
@@ -38,6 +39,7 @@ async function startServer() {
   });
 
   app.use(express.json({ limit: '15mb' }));
+  app.post("/api/stage", stage);
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
   // Serve uploaded quiz media (images/audio) with strict path confinement

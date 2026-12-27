@@ -1,1 +1,6 @@
-{ "rewrites": [{ "source": "/heritage", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    { "source": "/stage", "destination": "/index.html" },
+    { "source": "/heritage", "destination": "/index.html" }
+  ]
+}

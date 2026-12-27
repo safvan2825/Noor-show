@@ -1,3 +1,5 @@
+import {Stage} from './stage/Stage';
+import {request} from './stage/client';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
@@ -84,6 +86,7 @@ const LazyFallback: React.FC = () => (
 );
 
 type AdminNav =
+  | 'stage'
   | 'dashboard'
   | 'competitions'
   | 'quizmasters'
@@ -232,6 +235,9 @@ export default function App() {
   }, [staffUser?.role, staffUser?.id]);
 
   const handleLogout = async () => {
+    const stageToken=sessionStorage.getItem('stageAdmin');
+    if(stageToken) void request({op:'logout'},stageToken).catch(()=>{});
+    sessionStorage.removeItem('stageAdmin');
     setStaffToken(null);
     await import('./lib/firebase.ts')
       .then((m) => m.logOutFirebase())
@@ -334,6 +340,7 @@ export default function App() {
   const navItems: { id: AdminNav; label: string; icon: React.ReactNode }[] = isAdmin
     ? [
         { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+        { id: 'stage', label:'Stage Control', icon:<Radio className="w-4 h-4"/> },
         { id: 'competitions', label: 'Competitions', icon: <Trophy className="w-4 h-4" /> },
         { id: 'quizmasters', label: 'Quizmasters', icon: <UserCog className="w-4 h-4" /> },
         { id: 'candidates', label: 'Candidate Management', icon: <Database className="w-4 h-4" /> },
@@ -934,7 +941,7 @@ export default function App() {
             </Suspense>
           ) : (
             <>
-              {/* 1. DASHBOARD */}
+              {activeNav==='stage' && isAdmin && <Stage admin/>}
               {activeNav === 'dashboard' && (
                 <div className="space-y-6">
                   <div>

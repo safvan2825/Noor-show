@@ -1,0 +1,3 @@
+id,title,start,mode,minutes,codes,late,track,names
+DEMO1,Example speech,2026-12-16T10:00,individual,3,yes,yes,no,101 Example A|102 Example B
+DEMO2,Example project,2026-12-16T11:00,whole,90,no,yes,yes,103 Example C

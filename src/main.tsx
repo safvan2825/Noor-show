@@ -1,3 +1,4 @@
+import {Stage} from './stage/Stage';
 import {HeritageMap} from './components/cinema/HeritageMap';
 import {createRoot} from 'react-dom/client';
 import {registerSW} from 'virtual:pwa-register';
@@ -86,7 +87,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <>
-    {['/heritage', '/heritage/'].includes(location.pathname) ? <HeritageMap /> : <App />}
+    {location.pathname.replace(/\/$/,'')==='/stage' ? <Stage/> : ['/heritage', '/heritage/'].includes(location.pathname) ? <HeritageMap /> : <App />}
     <OfflineIndicator />
   </>,
 );
