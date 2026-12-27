@@ -65,7 +65,17 @@ function program(row: Record<string, string>, names: string[]): Program {
   return p;
 }
 type Send = (action: Record<string, unknown>) => Promise<boolean>;
-function Editor({ p, send }: { p?: Program; send: Send }) {
+function Editor({
+  p,
+  send,
+  venues = [],
+  venue,
+}: {
+  p?: Program;
+  send: Send;
+  venues?: Venue[];
+  venue?: Venue;
+}) {
   return (
     <details>
       <summary>{p ? "Edit schedule & roster" : "+ Add programme"}</summary>
@@ -79,6 +89,8 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
               await send({
                 op: "save",
                 id: p?.id,
+                destination: r.destination,
+                destinationRev: venues.find((v) => v.id === r.destination)?.rev,
                 program: program(
                   r,
                   r.names
@@ -88,7 +100,8 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
                 ),
               })
             ) {
-              f.closest("details")!.open = false;
+              const details = f.closest("details");
+              if (details) details.open = false;
               if (!p) f.reset();
             }
           } catch (error) {
@@ -96,19 +109,37 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
           }
         }}
       >
-        <input
-          name="id"
-          required
-          readOnly={!!p}
-          defaultValue={p?.id}
-          placeholder="Programme ID"
-        />
-        <input
-          name="title"
-          required
-          defaultValue={p?.title}
-          placeholder="Programme · category"
-        />
+        {p && !p.opened && (
+          <label>
+            Venue
+            <select name="destination" defaultValue={venue?.id}>
+              {venues.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          Programme code
+          <input
+            name="id"
+            required
+            readOnly={!!p?.opened}
+            defaultValue={p?.id}
+            placeholder="Programme ID"
+          />
+        </label>
+        <label>
+          Programme and category
+          <input
+            name="title"
+            required
+            defaultValue={p?.title}
+            placeholder="Programme · category"
+          />
+        </label>
         <label>
           Scheduled start · IST
           <input
@@ -126,11 +157,14 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
             defaultValue={p?.end && fmt(p.end)}
           />
         </label>
-        <select name="mode" defaultValue={p?.mode}>
-          <option value="individual">Individual timer</option>
-          <option value="whole">Whole programme · fixed duration</option>
-          <option value="untimed">No timer</option>
-        </select>
+        <label>
+          Timing mode
+          <select name="mode" defaultValue={p?.mode}>
+            <option value="individual">Individual timer</option>
+            <option value="whole">Whole programme · fixed duration</option>
+            <option value="untimed">No timer</option>
+          </select>
+        </label>
         <label>
           Minutes per candidate or whole programme
           <input
@@ -158,13 +192,28 @@ function Editor({ p, send }: { p?: Program; send: Send }) {
             }
           </label>
         ))}
-        <textarea
-          rows={5}
-          name="names"
-          defaultValue={p?.entries.map((e) => e.name).join("\n")}
-          placeholder="Chest number and name, one per line"
-        />
+        <label>
+          Roster · one chest number and name per line
+          <textarea
+            rows={5}
+            name="names"
+            defaultValue={p?.entries.map((e) => e.name).join("\n")}
+            placeholder="Chest number and name, one per line"
+          />
+        </label>
         <button>Save programme</button>
+        {p && !p.opened && !p.entries.some((e) => e.reported) && (
+          <button
+            type="button"
+            className="danger"
+            onClick={() =>
+              confirm("Remove " + p.title + " and its roster?") &&
+              send({ op: "remove", id: p.id })
+            }
+          >
+            Remove programme
+          </button>
+        )}
       </form>
     </details>
   );
@@ -314,8 +363,9 @@ function FestivalImport({ venues, send }: { venues: Venue[]; send: Send }) {
       {message && <p role="status">{message}</p>}
       {groups.map((g) => (
         <p key={g.venue}>
-          {g.venue} · {g.programs.length} programmes ·{" "}
-          {g.programs.reduce((n, p) => n + p.entries.length, 0)} entries
+          {venues.find((v) => v.id === g.venue)?.label} · {g.programs.length}{" "}
+          programmes · {g.programs.reduce((n, p) => n + p.entries.length, 0)}{" "}
+          entries
         </p>
       ))}
       {groups.length > 0 && (
@@ -356,7 +406,7 @@ function Board({ v, t }: { v: Venue; t: number }) {
       : 0;
   return (
     <article>
-      <h3>{v.id}</h3>
+      <h3>{v.label}</h3>
       {current ? (
         <>
           <strong>{current.title}</strong>
@@ -398,11 +448,15 @@ function Board({ v, t }: { v: Venue; t: number }) {
   );
 }
 function Panel({
+  venues,
+  venue,
   p,
   t,
   send,
   admin,
 }: {
+  venues: Venue[];
+  venue: Venue;
   p: Program;
   t: number;
   send: Send;
@@ -442,9 +496,26 @@ function Panel({
         {p.entries.filter((e) => !e.reported).length}{" "}
         {p.closed ? "absent" : "pending"}
       </p>
-      {!p.opened && admin && <Editor p={p} send={send} />}
+      {admin && (
+        <Editor
+          key={JSON.stringify(p)}
+          p={p}
+          send={send}
+          venue={venue}
+          venues={venues}
+        />
+      )}
       {p.closed ? (
-        <b>Completed · {date(p.closed)}</b>
+        <>
+          <b>Completed · {date(p.closed)}</b>
+          {admin && (
+            <button
+              onClick={() => confirm("Reopen " + p.title + "?") && go("reopen")}
+            >
+              Reopen
+            </button>
+          )}
+        </>
       ) : !p.opened ? (
         <>
           <p>
@@ -549,13 +620,24 @@ function Panel({
                     : e.code === p.current
                       ? "On stage"
                       : "Reported"}{" "}
+                  {admin && !p.closed && !e.done && p.current !== e.code && (
+                    <button
+                      className="danger"
+                      onClick={() =>
+                        confirm("Clear this report and code?") &&
+                        go("unreport", { name: e.name })
+                      }
+                    >
+                      Undo report
+                    </button>
+                  )}
                   {p.track && live(p) && !e.done && (
                     <button onClick={() => go("submit", { name: e.name })}>
                       Submitted
                     </button>
                   )}
                 </span>
-              ) : open(p, t) ? (
+              ) : open(p, t) || (admin && !p.closed) ? (
                 <form
                   onSubmit={(ev) => {
                     ev.preventDefault();
@@ -610,6 +692,7 @@ function Panel({
   );
 }
 export function Stage({ admin = false }: { admin?: boolean }) {
+  const [query, setQuery] = useState("");
   const [visible, reveal] = useState(false);
   const [filter, filterBy] = useState("All");
   const [notice, notify] = useState("");
@@ -691,6 +774,15 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         sessionStorage.setItem(key, data.token);
         auth(data.token);
       } else await sync();
+      if (a.op === "save" || a.op === "rename" || a.op === "remove")
+        notify(
+          a.op === "rename"
+            ? "Venue name saved"
+            : a.op === "remove"
+              ? "Programme removed"
+              : "Programme saved",
+        );
+      if (a.destination) pick(String(a.destination));
       return true;
     } catch (e) {
       fail(e instanceof Error ? e.message : "Connection failed");
@@ -703,7 +795,8 @@ export function Stage({ admin = false }: { admin?: boolean }) {
   const now = v?.programs.find(live);
   const programs = v?.programs || [];
   const matches = (p: Program) =>
-    filter === "All" || (filter === "Reporting" ? open(p, t) : !!p.closed);
+    (p.id + " " + p.title).toLowerCase().includes(query.toLowerCase().trim()) &&
+    (filter === "All" || (filter === "Reporting" ? open(p, t) : !!p.closed));
   if (!admin && !token)
     return (
       <main className="ns-stage stage-entry">
@@ -779,7 +872,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
       <header>
         <div>
           <small>NOOR SHOW 26</small>
-          <h2>{admin ? "Stage Control" : v?.id || "Stage Volunteer"}</h2>
+          <h2>{admin ? "Stage Control" : v?.label || "Stage Volunteer"}</h2>
         </div>
         {!admin && <a href="/">Home</a>}
         {token && (
@@ -874,6 +967,35 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                 </details>
                 <details>
                   <summary>Venue accounts</summary>
+                  {v && (
+                    <form
+                      key={v.id + v.label}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        send({
+                          op: "rename",
+                          label: readForm(e.currentTarget).label,
+                        });
+                      }}
+                    >
+                      <label>
+                        Username
+                        <input value={v.id} readOnly />
+                      </label>
+                      <label>
+                        Display name
+                        <input
+                          name="label"
+                          required
+                          maxLength={60}
+                          defaultValue={v.label}
+                          style={{ textTransform: "uppercase" }}
+                        />
+                      </label>
+                      <button>Save display name</button>
+                    </form>
+                  )}
+                  <h3>Create account or reset password</h3>
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
@@ -891,14 +1013,41 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                       }
                     }}
                   >
-                    <input
-                      name="venue"
-                      required
-                      placeholder="Username · venue1"
-                      autoCapitalize="none"
-                      pattern="venue[1-9][0-9]*"
-                      title="Use venue followed by its number"
-                    />
+                    <label>
+                      Username
+                      <input
+                        onChange={(e) => {
+                          const id = e.currentTarget.value;
+                          const field =
+                            e.currentTarget.form?.elements.namedItem(
+                              "label",
+                            ) as HTMLInputElement;
+                          field.value =
+                            venues.find((x) => x.id === id)?.label ??
+                            id.replace(/^venue([0-9]+)$/, "VENUE $1");
+                        }}
+                        name="venue"
+                        key={v?.id}
+                        defaultValue={v?.id}
+                        required
+                        placeholder="Username · venue1"
+                        autoCapitalize="none"
+                        pattern="venue[1-9][0-9]*"
+                        title="Use venue followed by its number"
+                      />
+                    </label>
+                    <label>
+                      Display name
+                      <input
+                        key={v?.id + ":" + v?.label}
+                        name="label"
+                        required
+                        maxLength={60}
+                        placeholder="Display name · VENUE 1"
+                        defaultValue={v?.label}
+                        style={{ textTransform: "uppercase" }}
+                      />
+                    </label>
                     <input
                       type="password"
                       name="password"
@@ -913,12 +1062,14 @@ export function Stage({ admin = false }: { admin?: boolean }) {
               <FestivalImport venues={venues} send={send} />
               {v && (
                 <select
-                  aria-label="Choose username"
+                  aria-label="Choose venue"
                   value={v.id}
                   onChange={(e) => pick(e.target.value)}
                 >
                   {venues.map((x) => (
-                    <option key={x.id}>{x.id}</option>
+                    <option key={x.id} value={x.id}>
+                      {x.label}
+                    </option>
                   ))}
                 </select>
               )}
@@ -926,7 +1077,14 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           )}
           {v && (
             <div key={v.id}>
-              {v.restricted && (
+              {v.restricted && admin && (
+                <p className="stage-note">
+                  You can edit all programmes. Volunteers have schedule-only
+                  access until you change the password for {v.id} in Venue
+                  accounts.
+                </p>
+              )}
+              {v.restricted && !admin && (
                 <article>
                   <h3>Schedule preview</h3>
                   <p>
@@ -938,7 +1096,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                   </p>
                 </article>
               )}
-              {admin && !v.restricted && (
+              {admin && (
                 <>
                   <div className="stage-settings">
                     <Editor send={send} />
@@ -973,6 +1131,12 @@ export function Stage({ admin = false }: { admin?: boolean }) {
               <h3 className="schedule-heading">
                 <CalendarDays size={21} /> Schedule <small>IST</small>
               </h3>
+              <input
+                type="search"
+                placeholder="Search programme or code"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
               <div className="stage-tabs">
                 {["All", "Reporting", "Completed"].map((f) => (
                   <button
@@ -1009,7 +1173,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                     Number(!!live(b)) - Number(!!live(a)),
                 )
                 .map((p) =>
-                  v.restricted ? (
+                  v.restricted && !admin ? (
                     <article key={p.id}>
                       <small>
                         {p.id} · {date(p.start)} –{" "}
@@ -1026,7 +1190,15 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                       )}
                     </article>
                   ) : (
-                    <Panel key={p.id} p={p} admin={admin} t={t} send={send} />
+                    <Panel
+                      venues={venues}
+                      venue={v}
+                      key={p.id}
+                      p={p}
+                      admin={admin}
+                      t={t}
+                      send={send}
+                    />
                   ),
                 )}
             </div>

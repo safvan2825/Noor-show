@@ -24,6 +24,7 @@ export type Program = {
   used?: number;
 };
 export type Venue = {
+  label: string;
   restricted?: boolean;
   id: string;
   rev: number;
@@ -115,15 +116,29 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     };
     validate(next);
     if (!p) {
+      check(a.id == null, "Programme changed. Reopen the editor.");
       check(!list.some((x) => x.id === id), "Duplicate programme ID");
       list.push(next);
       return;
     }
-    check(!p.opened && id === p.id, "Already started");
+    check(
+      !list.some((other) => other !== p && other.id === id),
+      "Duplicate programme ID",
+    );
+    check(
+      !p.opened || (p.mode === mode && p.codes === codes && id === p.id),
+      "Keep the original code and timer mode after starting.",
+    );
+    check(
+      !p.closed || p.minutes === minutes,
+      "Reopen before changing a finished timer.",
+    );
     if (p.entries.some((e) => e.reported)) {
       check(
         p.codes === codes &&
-          p.entries.every((e) => next.entries.some((n) => e.name === n.name)),
+          p.entries
+            .filter((e) => e.reported)
+            .every((e) => next.entries.some((n) => e.name === n.name)),
         "Keep reported roster and code settings",
       );
       next.entries = next.entries.map(
@@ -133,11 +148,37 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     Object.assign(p, next);
     return;
   }
+  if (a.op === "remove") {
+    check(
+      admin && p && !p.opened && !p.entries.some((e) => e.reported),
+      "Only unstarted programmes without reports can be removed.",
+    );
+    list.splice(list.indexOf(p), 1);
+    return;
+  }
+  if (a.op === "reopen") {
+    check(
+      admin && p?.closed && !list.some((x) => x.opened && !x.closed),
+      "Finish the current programme before reopening.",
+    );
+    delete p.closed;
+    return;
+  }
   check(p && !p.closed, "Programme is unavailable");
   const e = p.entries.find((x) => x.name === a.name);
   const current = p.entries.find((x) => x.code && x.code === p.current);
+  if (a.op === "unreport") {
+    check(
+      admin && e?.reported && !e.done && e !== current,
+      "Cannot clear an active or finished candidate.",
+    );
+    delete e.reported;
+    delete e.code;
+    delete e.skipped;
+    return;
+  }
   if (a.op === "report") {
-    check(e && !e.reported && open(p, t), "Reporting unavailable");
+    check(e && !e.reported && (admin || open(p, t)), "Reporting unavailable");
     const code = p.codes
       ? String(a.code).trim().toUpperCase()
       : String(p.entries.indexOf(e) + 1);

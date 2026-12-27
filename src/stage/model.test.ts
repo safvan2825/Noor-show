@@ -60,3 +60,22 @@ test("untimed programmes have no running clock", () => {
   update([p], { op: "close", id: p.id }, false, t + 1000);
   assert.ok(p.closed);
 });
+test("only admins can edit a running programme and reported codes survive", () => {
+  const p = fixture();
+  update([p], { op: "report", id: p.id, name: "one", code: "A" }, false, t);
+  update([p], { op: "begin", id: p.id }, false, t);
+  const action = {
+    op: "save",
+    id: p.id,
+    program: {
+      ...fixture(),
+      title: "Updated",
+      entries: [{ name: "one" }, { name: "three" }],
+    },
+  };
+  assert.throws(() => update([p], action, false, t));
+  update([p], action, true, t);
+  assert.equal(p.title, "Updated");
+  assert.equal(p.entries[0].code, "A");
+  assert.ok(p.opened);
+});

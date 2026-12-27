@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS admin_accounts (
   updated_at timestamp NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS ns_venue(id text primary key, pass text not null, rev integer default 1, programs jsonb default '[]');
+ALTER TABLE ns_venue ADD COLUMN IF NOT EXISTS display_name text;
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
 CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references ns_venue, programs jsonb not null);
@@ -219,7 +220,7 @@ export default async function stage(req: Request, res: Response) {
     if (a.op === "sync") {
       const rows = (
         await pool.query(
-          "select id,rev,r.venue is not null as restricted,case when ($2::jsonb ->> id)=rev::text then null when $1::text is null then coalesce(r.programs,v.programs) else v.programs end as programs from ns_venue v left join ns_private_roster r on r.venue=v.id where ($1::text is null or id=$1) order by length(id),id",
+          "select id,rev,coalesce(v.display_name,upper(regexp_replace(id,'^(venue)([0-9]+)$','venue \\2'))) as label,r.venue is not null as restricted,case when ($2::jsonb ->> id)=rev::text then null when $1::text is null then coalesce(r.programs,v.programs) else v.programs end as programs from ns_venue v left join ns_private_roster r on r.venue=v.id where ($1::text is null or id=$1) order by length(id),id",
           [session.venue, JSON.stringify(a.versions || {})],
         )
       ).rows;
@@ -227,7 +228,22 @@ export default async function stage(req: Request, res: Response) {
     }
     if (!admin && session.venue !== a.venue)
       return res.status(403).json({ error: "Access denied" });
-    if (a.op === "account" && admin) {
+    if (admin && (a.op === "rename" || a.op === "account")) {
+      const label =
+        typeof a.label === "string" ? a.label.trim().toUpperCase() : "";
+      if (!label || label.length > 60)
+        return res
+          .status(400)
+          .json({ error: "Enter a display name (up to 60 characters)." });
+      if (a.op === "rename") {
+        const changed = await pool.query(
+          "update ns_venue set display_name=$1,rev=rev+1 where id=$2 and rev=$3 returning id",
+          [label, a.venue, a.rev],
+        );
+        return changed.rowCount
+          ? res.json({})
+          : res.status(409).json({ error: "Venue changed. Review and retry." });
+      }
       if (
         !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,49}$/.test(a.venue) ||
         typeof a.password !== "string" ||
@@ -251,35 +267,56 @@ export default async function stage(req: Request, res: Response) {
       const pass =
         salt + ":" + scryptSync(a.password, salt, 64).toString("hex");
       await pool.query(
-        "with unlocked as (delete from ns_private_roster where venue=$1 returning programs), saved as (insert into ns_venue(id,pass) values($1,$2) on conflict(id) do update set pass=excluded.pass,rev=ns_venue.rev+1,programs=coalesce((select programs from unlocked),ns_venue.programs) returning id) delete from ns_session where venue in (select id from saved)",
-        [a.venue, pass],
+        "with unlocked as (delete from ns_private_roster where venue=$1 returning programs), saved as (insert into ns_venue(id,pass,display_name) values($1,$2,$3) on conflict(id) do update set display_name=excluded.display_name,pass=excluded.pass,rev=ns_venue.rev+1,programs=coalesce((select programs from unlocked),ns_venue.programs) returning id) delete from ns_session where venue in (select id from saved)",
+        [a.venue, pass, label],
       );
       return res.json({});
     }
     const client = await pool.connect();
     try {
       await client.query("begin");
-      const v = (
+      const moving =
+        admin && a.op === "save" && a.destination && a.destination !== a.venue;
+      const ids = moving ? [a.venue, a.destination] : [a.venue];
+      const locked = (
         await client.query(
-          "select programs,rev from ns_venue where id=$1 for update",
-          [a.venue],
+          "select id,programs,rev from ns_venue where id=any($1::text[]) order by id for update",
+          [ids],
         )
-      ).rows[0];
+      ).rows;
+      const v = locked.find((row) => row.id === a.venue);
+      const dest = locked.find((row) => row.id === a.destination);
+      const privateRows = (
+        await client.query(
+          "select venue,programs from ns_private_roster where venue=any($1::text[]) order by venue for update",
+          [ids],
+        )
+      ).rows;
       try {
         check(
           v && v.rev === a.rev,
           "Venue changed on another device. Review and retry.",
         );
-        const restricted = (
-          await client.query(
-            "select programs from ns_private_roster where venue=$1 for update",
-            [a.venue],
-          )
-        ).rows[0];
         check(
-          !restricted,
-          "Ask Admin to set a private venue password before managing this schedule.",
+          admin || !privateRows.length,
+          "Ask Admin to set a private password before managing this schedule.",
         );
+        for (const row of privateRows)
+          locked.find((x) => x.id === row.venue).programs = row.programs;
+        if (moving) {
+          check(
+            dest && dest.rev === a.destinationRev,
+            "Destination changed. Review and retry.",
+          );
+          check(
+            a.id && v.programs.some((p: any) => p.id === a.id && !p.opened),
+            "Only upcoming programmes can move.",
+          );
+          check(
+            !dest.programs.some((p: any) => p.id === a.program.id),
+            "Duplicate programme ID at destination.",
+          );
+        }
         if (a.op === "import" && admin) {
           check(
             Array.isArray(a.programs) && a.programs.length,
@@ -288,16 +325,54 @@ export default async function stage(req: Request, res: Response) {
           for (const program of a.programs)
             update(v.programs, { op: "save", program }, true, Date.now());
         } else update(v.programs, a, admin, Date.now());
+        if (moving) {
+          const index = v.programs.findIndex((p: any) => p.id === a.program.id);
+          check(index >= 0, "Programme not found");
+          dest.programs.push(...v.programs.splice(index, 1));
+        }
       } catch (e) {
         await client.query("rollback");
         return res
           .status(409)
           .json({ error: e instanceof Error ? e.message : "Check data" });
       }
-      await client.query(
-        "update ns_venue set programs=$1,rev=rev+1 where id=$2",
-        [JSON.stringify(v.programs), a.venue],
-      );
+      for (const row of locked) {
+        let schedule = row.programs;
+        if (privateRows.some((x) => x.venue === row.id)) {
+          await client.query(
+            "update ns_private_roster set programs=$1 where venue=$2",
+            [JSON.stringify(schedule), row.id],
+          );
+          schedule = schedule.map(
+            ({
+              id,
+              title,
+              start,
+              end,
+              mode,
+              minutes,
+              codes,
+              track,
+              late,
+            }: any) => ({
+              id,
+              title,
+              start,
+              end,
+              mode,
+              minutes,
+              codes,
+              track,
+              late,
+              entries: [],
+            }),
+          );
+        }
+        await client.query(
+          "update ns_venue set programs=$1,rev=rev+1 where id=$2",
+          [JSON.stringify(schedule), row.id],
+        );
+      }
       await client.query(
         "insert into ns_log(venue,actor,action) values($1,$2,$3)",
         [
@@ -305,6 +380,7 @@ export default async function stage(req: Request, res: Response) {
           admin ? "admin:" + session.admin : "venue:" + key.slice(0, 10),
           JSON.stringify({
             op: a.op,
+            destination: a.destination,
             id: a.id,
             name: a.name,
             code: a.code,
