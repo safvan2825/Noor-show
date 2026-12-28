@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references n
 CREATE TABLE IF NOT EXISTS ns_device(code text,venue text references ns_venue,device text primary key,expires timestamptz, unique(venue,code));
 CREATE TABLE IF NOT EXISTS ns_migrations(name text primary key);
 CREATE TABLE IF NOT EXISTS ns_log(venue text, stamp timestamptz default now(), actor text, action jsonb);`;
+let phase = "schema";
 let ready: Promise<unknown> | undefined;
 export default async function stage(req: Request, res: Response) {
   res.setHeader("Cache-Control", "private, no-store");
@@ -71,6 +72,7 @@ export default async function stage(req: Request, res: Response) {
     ready ??= pool
       .query(schema)
       .then(async () => {
+        phase = "reset";
         if (env.VERCEL_ENV === "production")
           await pool.query(`with first_run as (
       insert into ns_migrations(name) values('username-only-venues-20261228') on conflict do nothing returning name
@@ -83,6 +85,7 @@ export default async function stage(req: Request, res: Response) {
         throw err;
       });
     await ready;
+    phase = "ready";
     if (a.op === "device") {
       const venue = String(a.username || "")
         .trim()
@@ -591,6 +594,14 @@ export default async function stage(req: Request, res: Response) {
       return res.status(409).json({ error: "Username already in use." });
     console.error("Stage DB", (err as { code?: string }).code);
     return res.status(503).json({
+      ...(a.op === "status"
+        ? {
+            phase,
+            reference: String(
+              (err as { code?: string }).code || "unknown",
+            ).slice(0, 8),
+          }
+        : {}),
       error:
         "Stage storage unavailable. Check PostgreSQL and the existing admin account.",
     });
