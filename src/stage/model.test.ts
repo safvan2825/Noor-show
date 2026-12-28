@@ -151,3 +151,48 @@ test("volunteers can adjust only timing fields, with bounds and closure checks",
   update([p], { id: p.id, op: "close" }, false, t + 360000);
   assert.throws(() => update([p], a, false, t + 360001));
 });
+test("admin reset restores the original queue and preserves attendance and other programmes", () => {
+  const p = fixture(),
+    other = fixture("whole"),
+    list = [p, other];
+  const act = (op: string, name?: string, code?: string) =>
+    update(list, { op, id: p.id, name, code }, false, t);
+  act("report", "one", "A");
+  act("report", "two", "B");
+  const before = structuredClone(list);
+  act("begin");
+  act("skip", "one");
+  act("start", "two");
+  act("finish");
+  act("start", "one");
+  const reset = { op: "resetProgram", id: p.id };
+  assert.throws(() => update(list, reset, false, t), /Admin/);
+  assert.equal(p.current, "A");
+  update(list, reset, true, t);
+  assert.deepEqual(list, before);
+  assert.deepEqual(
+    queue(p).map((e) => e.code),
+    ["A", "B"],
+  );
+  act("begin");
+  act("start", "one");
+  assert.equal(remaining(p, t), 180000);
+  act("finish");
+  act("start", "two");
+  act("finish");
+  act("close");
+  update(list, reset, true, t);
+  assert.deepEqual(list, before);
+});
+test("reset clears whole programme submissions and paused clock", () => {
+  const p = fixture("whole");
+  const act = (op: string) =>
+    update([p], { op, id: p.id, name: "one", code: "A" }, true, t);
+  act("report");
+  const before = structuredClone(p);
+  act("begin");
+  act("submit");
+  act("pause");
+  act("resetProgram");
+  assert.deepEqual(p, before);
+});

@@ -1392,3 +1392,10 @@
   padding: 12px;
   margin: auto;
 }
+.ns-stage button.reset-program {
+  display: block;
+  color: #a01d3a;
+  background: #fff2f4;
+  border: 1px solid #f2c7d1;
+  margin: 14px 0;
+}

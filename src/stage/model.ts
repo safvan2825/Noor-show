@@ -187,6 +187,21 @@ export function update(list: Program[], a: any, admin: boolean, t: number) {
     list.splice(list.indexOf(p), 1);
     return;
   }
+  if (a.op === "resetProgram") {
+    check(admin, "Admin required");
+    check(p && (p.opened || p.closed), "Programme has not started.");
+    delete p.opened;
+    delete p.closed;
+    delete p.current;
+    delete p.since;
+    delete p.used;
+    for (const entry of p.entries) {
+      delete entry.done;
+      delete entry.elapsed;
+      delete entry.skipped;
+    }
+    return;
+  }
   if (a.op === "reopen") {
     check(
       admin && p?.closed && !list.some((x) => x.opened && !x.closed),

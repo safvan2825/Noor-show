@@ -726,6 +726,22 @@ function Panel({
           venues={venues}
         />
       )}
+      {admin && !!(p.opened || p.closed) && (
+        <button
+          type="button"
+          className="reset-program"
+          onClick={() => {
+            if (
+              confirm(
+                `Reset ${p.title} (${p.id}) at ${venue.label}?\n\nThis stops the timer and clears all performances, skips and submissions. Attendance, code letters, schedule and timer duration stay the same. This cannot be undone.`,
+              )
+            )
+              void go("resetProgram");
+          }}
+        >
+          Reset programme
+        </button>
+      )}
       {p.closed ? (
         <>
           <b>Completed · {date(p.closed)}</b>
@@ -1114,6 +1130,10 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         sessionStorage.setItem(key, data.token);
         auth(data.token);
       } else await sync();
+      if (a.op === "resetProgram") {
+        filterBy("All");
+        notify("Programme reset. Select Start programme to begin again.");
+      }
       if (a.op === "timing") notify("Timings saved");
       if (a.op === "save" || a.op === "rename" || a.op === "remove")
         notify(
