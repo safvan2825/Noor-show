@@ -1,3 +1,4 @@
+import { OceanSound } from "./OceanSound";
 import { SkyDetails } from "./SkyDetails";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -108,6 +109,7 @@ export function CinematicHero({
           </a>
         </div>
       </div>
+      <OceanSound />
       <a className="discover" href="#about" aria-label="Scroll to About">
         <ArrowDown size={23} aria-hidden="true" />
       </a>

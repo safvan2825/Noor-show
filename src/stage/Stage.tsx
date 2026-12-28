@@ -1,3 +1,5 @@
+import { useBell } from "./useBell";
+import { Bell, BellOff } from "lucide-react";
 import {
   Clock3,
   Maximize,
@@ -1014,6 +1016,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
   const [tool, setTool] = useState("");
   const toggle = (name: string) => setTool(tool === name ? "" : name);
   const now = v?.programs.find(live);
+  const bell = useBell(!admin, now, offset);
   const programs = v?.programs || [];
   const nextReport = programs
     .filter((p) => !p.opened && open(p, t))
@@ -1139,6 +1142,16 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         </div>
         {tv && <time>{date(t)} IST</time>}
         {!admin && <a href="/">Home</a>}
+        {!admin && (
+          <button
+            className="bell-toggle"
+            title={bell.label}
+            aria-label={bell.label}
+            onClick={bell.toggle}
+          >
+            {bell.active ? <Bell size={17} /> : <BellOff size={17} />}
+          </button>
+        )}
         {token && (
           <>
             <b>{offline ? "Disconnected · controls locked" : "● Online"}</b>

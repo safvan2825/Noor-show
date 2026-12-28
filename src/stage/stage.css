@@ -1185,3 +1185,9 @@
 .stage-tv .boards article {
   font-size: clamp(14px, min(1.25vw, 2.13vh), 34px);
 }
+.volunteer-console header button.bell-toggle {
+  padding: 10px;
+  margin: 0;
+  background: #eee7f6;
+  color: #622d8d;
+}
