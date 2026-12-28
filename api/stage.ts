@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS admin_accounts (
 );
 CREATE TABLE IF NOT EXISTS ns_venue(id text primary key, pass text not null, rev integer default 1, programs jsonb default '[]');
 ALTER TABLE ns_venue ADD COLUMN IF NOT EXISTS display_name text;
+ALTER TABLE ns_venue ADD COLUMN IF NOT EXISTS last_change jsonb;
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
 CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references ns_venue, programs jsonb not null);
@@ -300,7 +301,7 @@ export default async function stage(req: Request, res: Response) {
       const ids = moving ? [a.venue, a.destination] : [a.venue];
       const locked = (
         await client.query(
-          "select id,programs,rev from ns_venue where id=any($1::text[]) order by id for update",
+          "select id,programs,rev,last_change from ns_venue where id=any($1::text[]) order by id for update",
           [ids],
         )
       ).rows;
@@ -312,6 +313,25 @@ export default async function stage(req: Request, res: Response) {
           [ids],
         )
       ).rows;
+      let change: {
+        actor: string;
+        actionId: string;
+        rev: number;
+        op?: string;
+      } | null = null;
+      const actor = hash(key);
+      const last = v?.last_change;
+      const volunteerAction =
+        !admin && typeof a.actionId === "string" && a.actionId.length === 36;
+      if (
+        volunteerAction &&
+        last?.actor === actor &&
+        last.actionId === a.actionId &&
+        last.rev === v.rev
+      ) {
+        await client.query("rollback");
+        return res.json({ rev: v.rev, undo: last.op });
+      }
       try {
         check(
           v && v.rev === a.rev,
@@ -337,7 +357,47 @@ export default async function stage(req: Request, res: Response) {
             "Duplicate programme ID at destination.",
           );
         }
-        if (a.op === "import" && admin) {
+        if (volunteerAction) {
+          const index = v.programs.findIndex((p: any) => p.id === a.id);
+          check(index >= 0, "Programme not found");
+          const before = v.programs[index];
+          change = { actor, actionId: a.actionId, rev: v.rev + 1 };
+          if (a.op === "undo") {
+            check(
+              last?.actor === actor &&
+                last.rev === v.rev &&
+                last.before?.id === a.id,
+              "Only your latest unchanged action can be undone",
+            );
+            v.programs[index] = last.before;
+          } else {
+            const now = Date.now();
+            check(
+              Number.isFinite(a.at) &&
+                a.at <= now + 5000 &&
+                a.at >= now - 86400000,
+              "Check device time and review pending changes",
+            );
+            if (
+              [
+                "report",
+                "begin",
+                "start",
+                "pause",
+                "resume",
+                "finish",
+                "skip",
+                "submit",
+                "close",
+              ].includes(a.op)
+            )
+              Object.assign(change, {
+                before: structuredClone(before),
+                op: a.op,
+              });
+            update(v.programs, a, false, Math.min(a.at, now));
+          }
+        } else if (a.op === "import" && admin) {
           check(
             Array.isArray(a.programs) && a.programs.length,
             "No programmes",
@@ -391,8 +451,12 @@ export default async function stage(req: Request, res: Response) {
           );
         }
         await client.query(
-          "update ns_venue set programs=$1,rev=rev+1 where id=$2",
-          [JSON.stringify(schedule), row.id],
+          "update ns_venue set programs=$1,rev=rev+1,last_change=$3 where id=$2",
+          [
+            JSON.stringify(schedule),
+            row.id,
+            change ? JSON.stringify(change) : null,
+          ],
         );
       }
       await client.query(
@@ -411,7 +475,7 @@ export default async function stage(req: Request, res: Response) {
         ],
       );
       await client.query("commit");
-      return res.json({});
+      return res.json({ rev: v.rev + 1, undo: change?.op });
     } catch (err) {
       await client.query("rollback");
       throw err;

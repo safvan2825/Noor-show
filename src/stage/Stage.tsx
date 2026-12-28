@@ -1,3 +1,4 @@
+import { Performance, delay } from "./Performance";
 import { useBell } from "./useBell";
 import { Bell, BellOff } from "lucide-react";
 import {
@@ -24,6 +25,7 @@ import {
   Program,
   Venue,
   remaining,
+  update,
   open,
   letters,
   queue,
@@ -924,22 +926,84 @@ export function Stage({ admin = false }: { admin?: boolean }) {
     offset = useRef(0),
     seq = useRef(0);
   const [t, tick] = useState(Date.now());
+  type Pending = {
+    code?: string;
+    op: string;
+    id: string;
+    venue: string;
+    rev: number;
+    actionId: string;
+    at: number;
+    name?: string;
+  };
+  const storage = "noor-pending";
+  const pending = useRef<Pending[]>([]);
+  const [waitingCount, countPending] = useState(0);
+  const [conflict, review] = useState("");
+  const blocked = useRef(false);
+  const flushing = useRef(false);
+  const [undo, offer] = useState<{
+    id: string;
+    op: string;
+    rev: number;
+    before?: Program;
+  } | null>(null);
+  function persist(list: Pending[]) {
+    if (list.length) sessionStorage.setItem(storage, JSON.stringify(list));
+    else sessionStorage.removeItem(storage);
+    pending.current = list;
+    countPending(list.length);
+  }
+  async function flush() {
+    if (flushing.current || blocked.current || !token || admin) return;
+    flushing.current = true;
+    try {
+      while (pending.current.length) {
+        const action = pending.current[0];
+        await request(action, token);
+        persist(pending.current.slice(1));
+      }
+      await sync(true);
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      if (status === 401) {
+        reset();
+        return;
+      }
+      if (status && status >= 400 && status < 500 && status !== 429) {
+        blocked.current = true;
+        review(err instanceof Error ? err.message : "Check pending changes");
+        offer(null);
+        await sync(true);
+      } else lost(true);
+    } finally {
+      flushing.current = false;
+      lock(false);
+    }
+  }
   function reset() {
     sessionStorage.removeItem(key);
+    offer(null);
+    review("");
+    blocked.current = false;
+    pending.current = [];
+    countPending(0);
     auth("");
     ref.current = [];
     set([]);
     lost(true);
     seq.current++;
   }
-  async function sync() {
+  async function sync(force = false) {
     const run = ++seq.current;
     try {
       const start = Date.now();
       const data = await request(
         {
           op: "sync",
-          versions: Object.fromEntries(ref.current.map((v) => [v.id, v.rev])),
+          versions: force
+            ? {}
+            : Object.fromEntries(ref.current.map((v) => [v.id, v.rev])),
         },
         token,
       );
@@ -954,6 +1018,15 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         v.programs ? v : ref.current.find((x) => x.id === v.id),
       );
       set(ref.current);
+      if (!admin && ref.current[0] && !pending.current.length) {
+        const saved = JSON.parse(
+          sessionStorage.getItem(storage) || "[]",
+        ) as Pending[];
+        if (saved.length && saved[0].venue === ref.current[0].id) {
+          persist(saved);
+          lock(true);
+        }
+      }
       lost(false);
     } catch (e) {
       if (run === seq.current) {
@@ -967,7 +1040,10 @@ export function Stage({ admin = false }: { admin?: boolean }) {
     let active = true,
       timeout: number;
     async function poll() {
-      await sync();
+      if (!flushing.current) {
+        if (!admin && pending.current.length && !blocked.current) await flush();
+        else await sync();
+      }
       if (active) timeout = window.setTimeout(poll, 1500);
     }
     void poll();
@@ -985,6 +1061,49 @@ export function Stage({ admin = false }: { admin?: boolean }) {
   const v = venues.find((x) => x.id === id) || venues[0];
   const send: Send = async (a) => {
     if (busy) return false;
+    if (!admin && token && v && !v.restricted) {
+      if (blocked.current || ref.current[0]?.rev !== v.rev) return false;
+      try {
+        const action = {
+          ...a,
+          venue: v.id,
+          rev: v.rev,
+          at: Math.round(Date.now() + offset.current),
+          actionId: crypto.randomUUID(),
+        } as Pending;
+        const next = structuredClone(v);
+        const index = v.programs.findIndex((p) => p.id === action.id);
+        if (index < 0) throw Error("Programme unavailable");
+        if (action.op === "undo") {
+          if (!undo?.before || undo.rev !== v.rev)
+            throw Error("Undo unavailable");
+          next.programs[index] = undo.before;
+        } else update(next.programs, action, false, action.at);
+        next.rev++;
+        persist([...pending.current, action]);
+        seq.current++;
+        ref.current = [next];
+        set([next]);
+        fail("");
+        notify("");
+        offer(
+          ["undo", "timing"].includes(action.op)
+            ? null
+            : {
+                id: action.id,
+                op: action.op,
+                rev: next.rev,
+                before: v.programs[index],
+              },
+        );
+        if (navigator.onLine) void flush();
+        else lost(true);
+        return true;
+      } catch (err) {
+        fail(err instanceof Error ? err.message : "Cannot save action");
+        return false;
+      }
+    }
     lock(true);
     fail("");
     notify("");
@@ -1154,7 +1273,13 @@ export function Stage({ admin = false }: { admin?: boolean }) {
         )}
         {token && (
           <>
-            <b>{offline ? "Disconnected · controls locked" : "● Online"}</b>
+            <b>
+              {offline
+                ? admin
+                  ? "Disconnected · controls locked"
+                  : "Offline"
+                : "● Online"}
+            </b>
             {admin ? (
               <>
                 {tv && document.fullscreenEnabled && (
@@ -1188,6 +1313,10 @@ export function Stage({ admin = false }: { admin?: boolean }) {
             ) : (
               <button
                 onClick={() => {
+                  if (waitingCount) {
+                    fail("Review pending actions before signing out.");
+                    return;
+                  }
                   void request({ op: "logout" }, token).catch(() => {});
                   reset();
                 }}
@@ -1198,6 +1327,57 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           </>
         )}
       </header>
+      {!admin && waitingCount > 0 && (
+        <div className="sync-strip" role="status">
+          {conflict ? (
+            <>
+              <div>
+                {conflict} These actions were not confirmed. Check the live
+                schedule before re-entering them.
+                {pending.current.map((a) => (
+                  <div key={a.actionId}>
+                    {a.id} · {a.op} {a.name} {a.code}
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Clear these pending actions and keep the server version?",
+                    )
+                  ) {
+                    persist([]);
+                    blocked.current = false;
+                    review("");
+                    void sync();
+                  }
+                }}
+              >
+                Clear pending actions
+              </button>
+            </>
+          ) : (
+            <>
+              {waitingCount} pending ·{" "}
+              {offline
+                ? "Keep this tab open. Will retry automatically."
+                : "Saving…"}
+            </>
+          )}
+        </div>
+      )}
+      {!admin && undo && undo.rev === v?.rev && (
+        <button
+          className="undo-action"
+          onClick={() => {
+            if (confirm("Undo " + undo.op + " for " + undo.before?.title + "?"))
+              void send({ op: "undo", id: undo.id });
+          }}
+        >
+          ↶ Undo {undo.op} · {undo.id}
+        </button>
+      )}
       {error && (
         <button role="alert" onClick={() => fail("")}>
           {error} ×
@@ -1213,7 +1393,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           ))}
         </div>
       ) : (
-        <fieldset disabled={offline || busy}>
+        <fieldset disabled={(admin && offline) || busy || !!conflict}>
           {admin && (
             <>
               <div className="control-row">
@@ -1486,10 +1666,23 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                   )}
                 </div>
               )}
+              {!admin && !v.restricted && now && (
+                <Performance
+                  key={now.id}
+                  label={v.label}
+                  p={now}
+                  t={t}
+                  clock={clock(now, t)}
+                  offline={offline}
+                />
+              )}
               {!admin && !v.restricted && nextReport && (
                 <section className="report-shortcut">
                   <div>
-                    <small>Reporting open</small>
+                    <small>
+                      Reporting open{" "}
+                      {nextReport.start < t ? " · " + delay(nextReport, t) : ""}
+                    </small>
                     <h3>{nextReport.title}</h3>
                     <span>
                       {date(nextReport.start)} IST · {counts(nextReport)}
