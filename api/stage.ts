@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { Pool } from "pg";
 import {
   createHash,
@@ -44,142 +43,6 @@ CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references n
 CREATE TABLE IF NOT EXISTS ns26_phone_requests(code text,venue text references ns_venue,device text primary key,expires timestamptz, unique(venue,code));
 CREATE TABLE IF NOT EXISTS ns26_stage_once(name text primary key);
 CREATE TABLE IF NOT EXISTS ns_log(venue text, stamp timestamptz default now(), actor text, action jsonb);`;
-// Fixed snapshot of the public Festora stage schedule. Never reapply after admin edits.
-async function applyFestora() {
-  const slots: string[][] = [
-    ["venue3", "THZ31", "2026-12-30T07:30+05:30", "2026-12-30T08:20+05:30"],
-    ["venue2", "UZ27", "2026-12-30T07:30+05:30", "2026-12-30T08:05+05:30"],
-    ["venue1", "AZ35", "2026-12-30T07:40+05:30", "2026-12-30T08:20+05:30"],
-    ["venue2", "UZ30", "2026-12-30T08:10+05:30", "2026-12-30T09:00+05:30"],
-    ["venue1", "UZ28", "2026-12-30T08:25+05:30", "2026-12-30T09:00+05:30"],
-    ["venue3", "AZ41", "2026-12-30T08:25+05:30", "2026-12-30T09:10+05:30"],
-    ["venue4", "TZ25", "2026-12-30T09:45+05:30", "2026-12-30T11:10+05:30"],
-    ["venue1", "UY39", "2026-12-30T09:45+05:30", "2026-12-30T10:05+05:30"],
-    ["venue2", "THZ34", "2026-12-30T09:55+05:30", "2026-12-30T10:35+05:30"],
-    ["venue1", "UZ29", "2026-12-30T10:10+05:30", "2026-12-30T11:00+05:30"],
-    ["venue3", "AZ42", "2026-12-30T10:10+05:30", "2026-12-30T11:10+05:30"],
-    ["venue2", "BZ21", "2026-12-30T10:40+05:30", "2026-12-30T11:15+05:30"],
-    ["venue1", "TZ23", "2026-12-30T11:15+05:30", "2026-12-30T11:50+05:30"],
-    ["venue2", "THZ27", "2026-12-30T11:25+05:30", "2026-12-30T12:05+05:30"],
-    ["venue4", "AZ43", "2026-12-30T11:30+05:30", "2026-12-30T12:10+05:30"],
-    ["venue2", "UZ33", "2026-12-30T12:10+05:30", "2026-12-30T13:00+05:30"],
-    ["venue1", "TZ29", "2026-12-30T12:10+05:30", "2026-12-30T12:45+05:30"],
-    ["venue3", "THZ42", "2026-12-30T12:15+05:30", "2026-12-30T13:00+05:30"],
-    ["venue1", "THZ30", "2026-12-30T14:00+05:30", "2026-12-30T14:35+05:30"],
-    ["venue2", "TZ30", "2026-12-30T14:00+05:30", "2026-12-30T14:35+05:30"],
-    ["venue3", "AZ27", "2026-12-30T14:00+05:30", "2026-12-30T14:40+05:30"],
-    ["venue1", "BZ20", "2026-12-30T14:40+05:30", "2026-12-30T15:15+05:30"],
-    ["venue2", "THZ26", "2026-12-30T14:40+05:30", "2026-12-30T15:20+05:30"],
-    ["venue3", "AZ34", "2026-12-30T14:50+05:30", "2026-12-30T15:20+05:30"],
-    ["venue2", "AZ25", "2026-12-30T15:25+05:30", "2026-12-30T16:05+05:30"],
-    ["venue3", "THZ37", "2026-12-30T15:25+05:30", "2026-12-30T16:00+05:30"],
-    ["venue1", "K1", "2026-12-30T15:25+05:30", "2026-12-30T16:55+05:30"],
-    ["venue2", "BZ18", "2026-12-30T16:10+05:30", "2026-12-30T16:45+05:30"],
-    ["venue2", "TZ20", "2026-12-30T19:00+05:30", "2026-12-30T19:35+05:30"],
-    ["venue1", "AY46", "2026-12-30T19:00+05:30", "2026-12-30T19:35+05:30"],
-    ["venue3", "THZ38", "2026-12-30T19:05+05:30", "2026-12-30T20:05+05:30"],
-    ["venue1", "UY40", "2026-12-30T19:40+05:30", "2026-12-30T20:10+05:30"],
-    ["venue2", "BY28", "2026-12-30T19:40+05:30", "2026-12-30T20:00+05:30"],
-    ["venue2", "BZ22", "2026-12-30T20:05+05:30", "2026-12-30T20:40+05:30"],
-    ["venue4", "THZ39", "2026-12-30T20:10+05:30", "2026-12-30T20:55+05:30"],
-    ["venue3", "AZ28", "2026-12-30T20:15+05:30", "2026-12-30T21:05+05:30"],
-    ["venue1", "TY37", "2026-12-30T20:15+05:30", "2026-12-30T20:50+05:30"],
-    ["venue2", "BZ19", "2026-12-30T20:45+05:30", "2026-12-30T21:20+05:30"],
-    ["venue1", "K3", "2026-12-30T21:10+05:30", "2026-12-30T22:00+05:30"],
-    ["venue1", "AZ30", "2026-12-31T07:30+05:30", "2026-12-31T08:05+05:30"],
-    ["venue3", "TZ24", "2026-12-31T07:30+05:30", "2026-12-31T08:05+05:30"],
-    ["venue2", "TZ28", "2026-12-31T07:30+05:30", "2026-12-31T08:05+05:30"],
-    ["venue2", "UZ31", "2026-12-31T08:10+05:30", "2026-12-31T09:00+05:30"],
-    ["venue1", "AZ31", "2026-12-31T08:10+05:30", "2026-12-31T09:00+05:30"],
-    ["venue3", "THZ41", "2026-12-31T08:15+05:30", "2026-12-31T09:00+05:30"],
-    ["venue1", "THZ32", "2026-12-31T09:45+05:30", "2026-12-31T10:25+05:30"],
-    ["venue3", "AZ37", "2026-12-31T09:45+05:30", "2026-12-31T10:35+05:30"],
-    ["venue2", "TZ27", "2026-12-31T09:45+05:30", "2026-12-31T10:20+05:30"],
-    ["venue2", "THZ36", "2026-12-31T10:30+05:30", "2026-12-31T11:30+05:30"],
-    ["venue1", "AZ26", "2026-12-31T10:40+05:30", "2026-12-31T11:20+05:30"],
-    ["venue3", "TZ35", "2026-12-31T10:45+05:30", "2026-12-31T11:20+05:30"],
-    ["venue3", "TZ33", "2026-12-31T11:25+05:30", "2026-12-31T12:05+05:30"],
-    ["venue1", "UZ32", "2026-12-31T11:30+05:30", "2026-12-31T12:20+05:30"],
-    ["venue2", "AZ24", "2026-12-31T11:35+05:30", "2026-12-31T12:15+05:30"],
-    ["venue3", "AZ33", "2026-12-31T12:20+05:30", "2026-12-31T13:00+05:30"],
-    ["venue2", "THZ33", "2026-12-31T12:20+05:30", "2026-12-31T13:00+05:30"],
-    ["venue1", "BZ17", "2026-12-31T12:25+05:30", "2026-12-31T13:00+05:30"],
-    ["venue3", "AZ32", "2026-12-31T14:00+05:30", "2026-12-31T15:00+05:30"],
-    ["venue2", "AZ44", "2026-12-31T14:00+05:30", "2026-12-31T15:00+05:30"],
-    ["venue1", "THZ28", "2026-12-31T14:00+05:30", "2026-12-31T14:35+05:30"],
-    ["venue1", "TZ26", "2026-12-31T14:50+05:30", "2026-12-31T15:25+05:30"],
-    ["venue2", "BY29", "2026-12-31T15:05+05:30", "2026-12-31T15:25+05:30"],
-    ["venue3", "AZ36", "2026-12-31T15:10+05:30", "2026-12-31T15:45+05:30"],
-    ["venue1", "K4", "2026-12-31T15:30+05:30", "2026-12-31T16:30+05:30"],
-    ["venue2", "BZ14", "2026-12-31T15:30+05:30", "2026-12-31T16:10+05:30"],
-    ["venue3", "UZ38", "2026-12-31T16:00+05:30", "2026-12-31T16:25+05:30"],
-    ["venue1", "K5", "2026-12-31T19:00+05:30", "2026-12-31T20:00+05:30"],
-    ["venue1", "THY43", "2026-12-31T22:30+05:30", "2026-12-31T23:05+05:30"],
-  ];
-  const tag = "festora-dec30-31-v1";
-  const db = await pool.connect();
-  try {
-    await db.query("begin");
-    const first = await db.query(
-      "insert into ns26_stage_once(name) values($1) on conflict do nothing returning name",
-      [tag],
-    );
-    const ids = [...new Set(slots.map((x) => x[0]))];
-    const rows = (
-      await db.query(
-        "select id,programs from ns_venue where id=any($1::text[]) order by id for update",
-        [ids],
-      )
-    ).rows;
-    const original = new Map(
-      rows.map((r) => [r.id, JSON.stringify(r.programs)]),
-    );
-    let changed = 0,
-      matched = 0;
-    for (const [venue, id, from, to] of slots) {
-      const list = rows
-        .find((r) => r.id === venue)
-        ?.programs.filter((p: any) => p.id === id);
-      if (list?.length !== 1) continue;
-      const p = list[0],
-        start = Date.parse(from),
-        end = Date.parse(to);
-      if (first.rowCount && (p.start !== start || p.end !== end)) {
-        p.start = start;
-        p.end = end;
-        changed++;
-      }
-      if (p.start === start && p.end === end) matched++;
-    }
-    if (first.rowCount) {
-      if (matched !== slots.length) throw Error("Unmatched schedule");
-      for (const row of rows) {
-        const after = JSON.stringify(row.programs);
-        if (after === original.get(row.id)) continue;
-        await db.query(
-          "update ns_venue set programs=$1,rev=rev+1,last_change=null where id=$2",
-          [after, row.id],
-        );
-      }
-    }
-    const saved = (
-      await db.query(
-        "select id,programs from ns_venue where id=any($1::text[]) order by id",
-        [ids],
-      )
-    ).rows;
-    if (!isDeepStrictEqual(saved, rows)) throw Error("Verification failed");
-    await db.query("commit");
-    return { matched, changed };
-  } catch (e) {
-    await db.query("rollback");
-    throw e;
-  } finally {
-    db.release();
-  }
-}
-
-let schedule: { matched: number; changed: number } | undefined;
 let phase = "schema";
 let ready: Promise<unknown> | undefined;
 export default async function stage(req: Request, res: Response) {
@@ -216,13 +79,6 @@ export default async function stage(req: Request, res: Response) {
     ), cleared as (
       update ns_venue set pass='disabled:',rev=rev+1 where id in ('venue1','venue2','venue3','venue4') and exists(select 1 from first_run) returning id
     ) delete from ns_session where venue in (select id from cleared)`);
-        if (env.VERCEL_ENV === "production") {
-          try {
-            schedule = await applyFestora();
-          } catch {
-            schedule = { matched: -1, changed: 0 };
-          }
-        }
       })
       .catch((err) => {
         ready = undefined;
@@ -273,8 +129,7 @@ export default async function stage(req: Request, res: Response) {
       const empty = !(await pool.query("select 1 from admin_accounts limit 1"))
         .rowCount;
       const setup = empty && env.VERCEL_ENV === "production";
-      if (a.op === "status")
-        return res.json({ setup, configured: !empty, schedule });
+      if (a.op === "status") return res.json({ setup, configured: !empty });
       if (setup) {
         if (
           typeof a.activation !== "string" ||
