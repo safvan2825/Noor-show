@@ -1,3 +1,4 @@
+import { PhoneRequest, VenueSettings } from "./VenueSettings";
 import { Performance, delay } from "./Performance";
 import { useBell } from "./useBell";
 import { Bell, BellOff } from "lucide-react";
@@ -1159,6 +1160,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
   const matches = (p: Program) =>
     (p.id + " " + p.title).toLowerCase().includes(query.toLowerCase().trim()) &&
     (filter === "All" || (filter === "Reporting" ? open(p, t) : !!p.closed));
+  const [passwordMode, mode] = useState(false);
   if (!admin && !token)
     return (
       <main className="ns-stage stage-entry">
@@ -1178,58 +1180,78 @@ export function Stage({ admin = false }: { admin?: boolean }) {
               <em>Volunteer</em>
             </h1>
           </aside>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send({ op: "login", ...readForm(e.currentTarget) });
-            }}
-          >
-            <small>VENUE ACCESS</small>
-            <h2>Volunteer sign in</h2>
-            <p>Manage reporting, timers and your stage schedule.</p>
-            <label>
-              Username
-              <div>
-                <UserRound size={18} />
-                <input
-                  name="username"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="venue1"
-                  required
-                />
-              </div>
-            </label>
-            <label>
-              Password
-              <div>
-                <LockKeyhole size={18} />
-                <input
-                  name="password"
-                  type={visible ? "text" : "password"}
-                  required
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  aria-label={visible ? "Hide password" : "Show password"}
-                  onClick={() => reveal(!visible)}
-                >
-                  {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+          <div>
+            {!passwordMode ? (
+              <PhoneRequest
+                onAccess={(value) => {
+                  sessionStorage.setItem(key, value);
+                  auth(value);
+                }}
+              />
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  send({ op: "login", ...readForm(e.currentTarget) });
+                }}
+              >
+                <small>VENUE ACCESS</small>
+                <h2>Volunteer sign in</h2>
+                <p>Manage reporting, timers and your stage schedule.</p>
+                <label>
+                  Username
+                  <div>
+                    <UserRound size={18} />
+                    <input
+                      name="username"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder="venue1"
+                      required
+                    />
+                  </div>
+                </label>
+                <label>
+                  Password
+                  <div>
+                    <LockKeyhole size={18} />
+                    <input
+                      name="password"
+                      type={visible ? "text" : "password"}
+                      required
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                    />
+                    <button
+                      type="button"
+                      aria-label={visible ? "Hide password" : "Show password"}
+                      onClick={() => reveal(!visible)}
+                    >
+                      {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </label>
+                {error && (
+                  <p role="alert" className="warn">
+                    {error}
+                  </p>
+                )}
+                <button type="submit" disabled={busy}>
+                  {busy ? "Signing in…" : "Sign in"} <ArrowRight size={18} />
                 </button>
-              </div>
-            </label>
-            {error && (
-              <p role="alert" className="warn">
-                {error}
-              </p>
+              </form>
             )}
-            <button type="submit" disabled={busy}>
-              {busy ? "Signing in…" : "Sign in"} <ArrowRight size={18} />
+            <button
+              className="access-switch"
+              onClick={() => {
+                mode(!passwordMode);
+                fail("");
+              }}
+            >
+              {passwordMode ? "Use username only" : "Sign in with password"}
             </button>
-          </form>
+          </div>
         </section>
       </main>
     );
@@ -1327,6 +1349,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
           </>
         )}
       </header>
+      {!admin && v && !waitingCount && <VenueSettings venue={v} />}
       {!admin && waitingCount > 0 && (
         <div className="sync-strip" role="status">
           {conflict ? (
@@ -1440,57 +1463,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
                 <>
                   {" "}
                   <div className="stage-settings">
-                    <details>
-                      <summary>Admin password</summary>
-                      <form
-                        onSubmit={async (e) => {
-                          e.preventDefault();
-                          const f = e.currentTarget,
-                            r = readForm(f);
-                          if (r.password !== r.repeat) {
-                            fail("Passwords do not match.");
-                            return;
-                          }
-                          if (
-                            await send({
-                              op: "password",
-                              current: r.current,
-                              password: r.password,
-                            })
-                          ) {
-                            f.reset();
-                            notify(
-                              "Admin password updated. Other Stage Control sessions signed out.",
-                            );
-                          }
-                        }}
-                      >
-                        <input
-                          required
-                          type="password"
-                          name="current"
-                          autoComplete="current-password"
-                          placeholder="Current password"
-                        />
-                        <input
-                          required
-                          type="password"
-                          name="password"
-                          autoComplete="new-password"
-                          minLength={8}
-                          placeholder="New password · 8+ characters"
-                        />
-                        <input
-                          required
-                          type="password"
-                          name="repeat"
-                          autoComplete="new-password"
-                          minLength={8}
-                          placeholder="Confirm new password"
-                        />
-                        <button>Change password</button>
-                      </form>
-                    </details>
+                    <VenueSettings />
                     <details>
                       <summary>Venue accounts</summary>
                       {v && (

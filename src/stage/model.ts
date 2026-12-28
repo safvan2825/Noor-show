@@ -26,6 +26,7 @@ export type Program = {
 };
 export type Venue = {
   label: string;
+  pending?: boolean;
   restricted?: boolean;
   id: string;
   rev: number;

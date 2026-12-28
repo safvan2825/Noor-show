@@ -1,3 +1,4 @@
+import {VenueSettings} from "./stage/VenueSettings";
 import {Stage} from './stage/Stage';
 import {request} from './stage/client';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
@@ -1428,6 +1429,7 @@ export default function App() {
               {activeNav === 'settings' && isAdmin && (
                 <Suspense fallback={<LazyFallback />}>
                   <AdminLoginSettings username={staffUser.emailOrUsername} onSaved={name=>setStaffUser(u=>u?{...u,emailOrUsername:name}:u)}/>
+                  <VenueSettings/>
                   <PlatformSettingsPanel />
                 </Suspense>
               )}

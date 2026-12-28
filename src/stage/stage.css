@@ -1335,3 +1335,60 @@
     font-size: 7vw;
   }
 }
+.venue-security {
+  background: white;
+  border: 1px solid #e2e8e4;
+  color: #261933;
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  max-width: 42rem;
+}
+.venue-security summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: #622d8d;
+}
+.venue-security p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.venue-security fieldset {
+  margin-top: 20px;
+  border-top: 1px solid #ddd;
+  padding-top: 8px;
+  min-width: 0;
+}
+.venue-security legend {
+  font-weight: 700;
+}
+.venue-security form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.venue-security input {
+  min-width: 0;
+  flex: 1 1 170px;
+  border: 1px solid #d8dede;
+  padding: 10px;
+  border-radius: 10px;
+}
+.venue-security button {
+  background: #622d8d;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 10px;
+}
+.venue-security button.clear-login {
+  color: #a11c3d;
+  background: #fff0f4;
+}
+.stage-entry .access-switch {
+  background: transparent;
+  color: #622d8d;
+  padding: 12px;
+  margin: auto;
+}
