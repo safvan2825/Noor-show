@@ -40,8 +40,8 @@ ALTER TABLE ns_venue ADD COLUMN IF NOT EXISTS last_change jsonb;
 CREATE TABLE IF NOT EXISTS ns_session(key text primary key, venue text references ns_venue, admin integer, expires timestamptz);
 CREATE TABLE IF NOT EXISTS ns_limit(id text primary key, attempts int, until_at timestamptz);
 CREATE TABLE IF NOT EXISTS ns_private_roster(venue text primary key references ns_venue, programs jsonb not null);
-CREATE TABLE IF NOT EXISTS ns_device(code text,venue text references ns_venue,device text primary key,expires timestamptz, unique(venue,code));
-CREATE TABLE IF NOT EXISTS ns_migrations(name text primary key);
+CREATE TABLE IF NOT EXISTS ns26_phone_requests(code text,venue text references ns_venue,device text primary key,expires timestamptz, unique(venue,code));
+CREATE TABLE IF NOT EXISTS ns26_stage_once(name text primary key);
 CREATE TABLE IF NOT EXISTS ns_log(venue text, stamp timestamptz default now(), actor text, action jsonb);`;
 let phase = "schema";
 let ready: Promise<unknown> | undefined;
@@ -75,7 +75,7 @@ export default async function stage(req: Request, res: Response) {
         phase = "reset";
         if (env.VERCEL_ENV === "production")
           await pool.query(`with first_run as (
-      insert into ns_migrations(name) values('username-only-venues-20261228') on conflict do nothing returning name
+      insert into ns26_stage_once(name) values('username-only-venues-20261228') on conflict do nothing returning 1
     ), cleared as (
       update ns_venue set pass='disabled:',rev=rev+1 where id in ('venue1','venue2','venue3','venue4') and exists(select 1 from first_run) returning id
     ) delete from ns_session where venue in (select id from cleared)`);
@@ -94,10 +94,10 @@ export default async function stage(req: Request, res: Response) {
         return res.status(400).json({ error: "Enter a venue username." });
       const token = secret(),
         code = String(randomInt(10000000, 100000000));
-      await pool.query("delete from ns_device where expires<=now()");
+      await pool.query("delete from ns26_phone_requests where expires<=now()");
       const result = await pool.query(
-        `insert into ns_device(code,venue,device,expires)
-      select $1,id,$2,now()+interval '10 minutes' from ns_venue where id=$3 and pass='disabled:' and (select count(*) from ns_device where venue=$3)<100 returning venue`,
+        `insert into ns26_phone_requests(code,venue,device,expires)
+      select $1,id,$2,now()+interval '10 minutes' from ns_venue where id=$3 and pass='disabled:' and (select count(*) from ns26_phone_requests where venue=$3)<100 returning venue`,
         [code, hash(token), venue],
       );
       if (!result.rowCount)
@@ -117,7 +117,7 @@ export default async function stage(req: Request, res: Response) {
       return res.json({
         pending: !!(
           await pool.query(
-            "select 1 from ns_device where device=$1 and expires>now()",
+            "select 1 from ns26_phone_requests where device=$1 and expires>now()",
             [k],
           )
         ).rowCount,
@@ -318,7 +318,7 @@ export default async function stage(req: Request, res: Response) {
     }
     if (admin && a.op === "approve") {
       const approved = await pool.query(
-        `with approved as (delete from ns_device where code=$1 and venue=$2 and expires>now() and exists(select 1 from ns_venue where id=$2 and pass='disabled:' for share) returning device,venue)
+        `with approved as (delete from ns26_phone_requests where code=$1 and venue=$2 and expires>now() and exists(select 1 from ns_venue where id=$2 and pass='disabled:' for share) returning device,venue)
       insert into ns_session select device,venue,null,now()+interval '16 hours' from approved returning venue`,
         [a.code, a.venue],
       );
@@ -345,7 +345,7 @@ export default async function stage(req: Request, res: Response) {
         : salt + ":" + scryptSync(a.password, salt, 64).toString("hex");
       const result = await pool.query(
         `with changed as (update ns_venue set pass=$1,rev=rev+1 where id=$2 and ($3::boolean or pass='disabled:') returning id),
-      cancelled as (delete from ns_device where venue in (select id from changed)),
+      cancelled as (delete from ns26_phone_requests where venue in (select id from changed)),
       revoked as (delete from ns_session where venue in (select id from changed) and key<>$4)
       select id from changed`,
         [pass, a.venue, admin, key],
