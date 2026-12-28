@@ -733,7 +733,7 @@ function Panel({
           onClick={() => {
             if (
               confirm(
-                `Reset ${p.title} (${p.id}) at ${venue.label}?\n\nThis stops the timer and clears all performances, skips and submissions. Attendance, code letters, schedule and timer duration stay the same. This cannot be undone.`,
+                `Reset ${p.title} (${p.id}) at ${venue.label}?\n\nThis stops the timer and clears all reporting, code letters, performances, skips and submissions. The candidate list, schedule and timer duration stay the same. This cannot be undone.`,
               )
             )
               void go("resetProgram");
@@ -1132,7 +1132,7 @@ export function Stage({ admin = false }: { admin?: boolean }) {
       } else await sync();
       if (a.op === "resetProgram") {
         filterBy("All");
-        notify("Programme reset. Select Start programme to begin again.");
+        notify("Programme reset. All candidates are now unreported.");
       }
       if (a.op === "timing") notify("Timings saved");
       if (a.op === "save" || a.op === "rename" || a.op === "remove")
