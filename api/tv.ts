@@ -24,7 +24,7 @@ async function snapshot() {
     page.on("response", (r) => {
       const kind = r.request().resourceType();
       if (["document", "script", "fetch", "xhr"].includes(kind))
-        stats.add(kind + r.status());
+        stats.add(kind + r.status()+ (r.url().match(/\/(platform_settings|teams|colleges|students|programs|results|team_results|festora_minus_totals)\b/)?.[1]||""));
     });
     page.on("requestfailed", (r) => {
       if (["document", "script", "fetch", "xhr"].includes(r.resourceType()))
@@ -56,9 +56,9 @@ async function snapshot() {
         waitUntil: "domcontentloaded",
         timeout: 18000,
       });
-      await page.waitForSelector("#fx-tv .tv-res > *", { timeout: 18000 });
+      await page.waitForSelector("#fx-tv .tv-res > *", { state:"attached",timeout: 13000 });
     } catch (e) {
-      state = [...stats].join(",");
+      state = [...stats].join(",")+await page.evaluate(()=>JSON.stringify({tv:!!document.querySelector("#fx-tv"),public:!!document.querySelector("#portal-college-public.active"),hasTeams:!!window["_cpTvTeams"],hasResults:!!window["_cpResultGroupsAll"],hasScores:!!window["_cpSbLastArgs"],title:document.title.includes("Noor"),tvScript:!!document.getElementById("festora-tv-mode-js"),size:document.documentElement.outerHTML.length})).catch(()=>"timeout");
       throw e;
     }
     state = "reading";
