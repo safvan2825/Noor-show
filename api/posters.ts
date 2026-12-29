@@ -18,7 +18,7 @@ export default async function posters(_req: Request, res: Response) {
       if (id && /data-(?:mime-type|mimetype)="image\/(jpeg|png|webp|avif)"/i.test(tag)) ids.add(id);
     }
     // Drive also embeds the initial file list as an escaped JSON string.
-    const raw = html.match(/_DRIVE_ivd\s*=\s*'([^']+)'/)?.[1];
+    const raw = html.match(/_DRIVE_ivd(?:'\])?\s*=\s*'([^']+)'/)?.[1];
     if (raw) {
       const files = JSON.parse(raw.replace(/\\x([0-9a-f]{2})/gi, (_, code) =>
         String.fromCharCode(parseInt(code, 16))))[0];
