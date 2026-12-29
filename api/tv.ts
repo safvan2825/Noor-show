@@ -40,7 +40,7 @@ async function snapshot() {
       state: "attached",
       timeout: 18000,
     });
-    return await page.evaluate(() => {
+    return await page.evaluate(async () => {
       const root = document.querySelector("#fx-tv")!;
       const hidden = root.classList.contains("no-board");
       const teams = hidden
@@ -55,6 +55,8 @@ async function snapshot() {
       const toppers = hidden
         ? []
         : Array.from(root.querySelectorAll(".tv-bt"), (el) => ({
+            sid: el.closest(".tv-bc")?.querySelector<HTMLElement>(".tv-av")
+              ?.dataset.sid,
             category: el
               .querySelector("small")!
               .textContent!.replace(/ topper$/i, ""),
@@ -80,6 +82,7 @@ async function snapshot() {
                 team = r.teamName || r.team || "";
               return {
                 rank,
+                sid: group.isGroup ? undefined : r.sid,
                 name: group.isGroup ? r.squad_display_name || team : r.name,
                 team: group.isGroup && !r.squad_display_name ? "" : team,
               };
@@ -104,6 +107,49 @@ async function snapshot() {
         .slice(0, 8);
       if (root.querySelector(".tv-prog") && !results.length)
         throw Error("Unexpected TV format");
+      // Only request public portraits for the individuals shown on this board.
+      const people = [...toppers, ...results.flatMap((r) => r.winners)];
+      const images = new Map<string, string>();
+      const source = window as Window & {
+        fxPhotoGet?: (id: string) => Promise<string>;
+      };
+      await Promise.all(
+        [...new Set(people.map((p) => p.sid))].map(async (id) => {
+          if (!id) return;
+          try {
+            const url = await source.fxPhotoGet?.(id);
+            if (!url || !/^data:image\/(jpeg|jpg|webp|png);base64,/i.test(url))
+              return;
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 192;
+            const side = Math.min(image.width, image.height);
+            canvas
+              .getContext("2d")!
+              .drawImage(
+                image,
+                (image.width - side) / 2,
+                (image.height - side) * 0.25,
+                side,
+                side,
+                0,
+                0,
+                192,
+                192,
+              );
+            images.set(id, canvas.toDataURL("image/jpeg", 0.83));
+          } catch {
+            /* A missing photo must never block scores. */
+          }
+        }),
+      );
+      for (const person of people) {
+        if (person.sid)
+          Object.assign(person, { photo: images.get(person.sid) });
+        delete person.sid;
+      }
       return { teams, toppers, results, hidden, updated: Date.now() };
     });
   } finally {

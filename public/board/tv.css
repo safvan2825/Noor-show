@@ -81,8 +81,8 @@ a {
 }
 main {
   display: grid;
-  grid-template-columns: 33.34rem 1fr;
-  gap: 5.83rem;
+  grid-template-columns: 3fr 2fr;
+  gap: 4rem;
   margin-top: 2rem;
 }
 h2 {
@@ -137,8 +137,9 @@ small {
   gap: 1.66rem;
   font-size: 2.29rem;
 }
-.winner div {
-  width: calc(100% - 5rem);
+.winner > div {
+  flex: 1;
+  min-width: 0;
 }
 .winner strong {
   font-size: 1.56rem;
@@ -199,17 +200,24 @@ aside {
 article {
   background: #f5f2f8;
   border-radius: 0.63rem;
-  padding: 0.9rem 1.46rem;
+  padding: 0.55rem 0.75rem;
+  display: grid;
+  grid-template-columns: 3.85rem minmax(0, 1fr);
+  column-gap: 0.65rem;
+  align-items: center;
   min-width: 0;
 }
 article h2 {
   font-size: 1.05rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0;
 }
 .pair {
   gap: 0.4rem;
-  height: 2.9rem;
-  font-size: 1.84rem;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.2rem;
+  height: 3.7rem;
+  font-size: 1.48rem;
 }
 .pair b {
   line-height: 1.03;
@@ -218,7 +226,7 @@ article h2 {
 }
 .pair strong {
   color: var(--purple);
-  font-size: 1.4rem;
+  font-size: 1.12rem;
   white-space: nowrap;
 }
 footer {
@@ -293,4 +301,45 @@ footer {
   width: 2.4rem;
   height: 2.4rem;
   font-size: 1.15rem;
+}
+
+.portrait {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 5.25rem;
+  aspect-ratio: 1;
+  background: #ebe2f3;
+  color: var(--purple);
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+article .portrait {
+  grid-row: 1/3;
+  width: 100%;
+  font-size: 1.17rem;
+}
+#result:has(.winner:nth-child(6)) .portrait {
+  width: 2.5rem;
+  font-size: 0.95rem;
+}
+.team {
+  gap: 0.85rem;
+  padding-inline: 1.2rem;
+}
+.team .rank {
+  width: 2.8rem;
+}
+.pair b {
+  max-width: 100%;
 }

@@ -45,6 +45,25 @@ window.addEventListener("resize", fit);
 document.fonts.ready.then(fit);
 let data,
   slide = 0;
+function portrait(person) {
+  const fallback = (person.name || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  const avatar = el("span", fallback, "portrait");
+  avatar.setAttribute("aria-hidden", "true");
+  if (person.photo?.startsWith("data:image/jpeg;base64,")) {
+    const img = new Image();
+    img.alt = "";
+    img.onerror = () => img.remove();
+    img.src = person.photo;
+    avatar.append(img);
+  }
+  return avatar;
+}
 function show() {
   const r = data?.results[slide];
   const panel = $("#result");
@@ -59,7 +78,11 @@ function show() {
     if (r.winners.length > 3) row.style.fontSize = 6 / r.winners.length + "rem";
     person.append(el("div", w.name, "fit"), el("small", w.team, "fit"));
     person.firstChild.style.fontWeight = "700";
-    row.append(el("strong", w.rank, w.rank === 1 ? "first" : ""), person);
+    row.append(
+      el("strong", w.rank, w.rank === 1 ? "first" : ""),
+      portrait(w),
+      person,
+    );
     panel.append(row);
   }
   fit();
@@ -84,7 +107,7 @@ function render() {
       const card = el("article"),
         pair = el("div", "", "pair");
       pair.append(el("b", t.name), el("strong", t.points + " pts"));
-      card.append(el("h2", t.category, "fit"), pair);
+      card.append(portrait(t), el("h2", t.category, "fit"), pair);
       return card;
     }),
   );
