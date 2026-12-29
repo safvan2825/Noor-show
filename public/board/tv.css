@@ -283,4 +283,14 @@ footer {
     transform: none;
   }
 }
-.team.first + .team.first { margin-top: .3rem; }
+.team.first + .team.first {
+  margin-top: 0.3rem;
+}
+#result:has(.winner:nth-child(6)) .winner small {
+  font-size: 0.9rem;
+}
+#result:has(.winner:nth-child(6)) .winner strong {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.15rem;
+}

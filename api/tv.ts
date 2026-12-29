@@ -4,9 +4,7 @@ import { chromium } from "playwright-core";
 
 // Read only Festora's public TV view, so ties, penalties and publication
 // rules stay with Festora. Never send raw student or programme records.
-let state = "launch";
 async function snapshot() {
-  state = "launch";
   const browser = await chromium.launch({
     executablePath: await chrome.executablePath(),
     args: chrome.args,
@@ -19,23 +17,6 @@ async function snapshot() {
   });
   try {
     const page = await browser.newPage({ serviceWorkers: "block" });
-    state = "loading";
-    const stats = new Set<string>();
-    page.on("response", (r) => {
-      const kind = r.request().resourceType();
-      if (["document", "script", "fetch", "xhr"].includes(kind))
-        stats.add(kind + r.status()+ (r.url().match(/\/(platform_settings|teams|colleges|students|programs|results|team_results|festora_minus_totals)\b/)?.[1]||""));
-    });
-    page.on("requestfailed", (r) => {
-      if (["document", "script", "fetch", "xhr"].includes(r.resourceType()))
-        stats.add(
-          r.resourceType() +
-            (r.failure()?.errorText.match(/ERR_\w+/)?.[0] || "failed"),
-        );
-    });
-    page.on("pageerror", (e) =>
-      stats.add(e.name.replace(/[^a-zA-Z]/g, "").slice(0, 24)),
-    );
     await page.route("**/*", (route) => {
       const req = route.request(),
         url = new URL(req.url());
@@ -51,17 +32,14 @@ async function snapshot() {
         return route.continue();
       return route.abort();
     });
-    try {
-      await page.goto("https://noorshow.festora.pro/tv", {
-        waitUntil: "domcontentloaded",
-        timeout: 18000,
-      });
-      await page.waitForSelector("#fx-tv .tv-res > *", { state:"attached",timeout: 13000 });
-    } catch (e) {
-      state = [...stats].join(",")+await page.evaluate(()=>JSON.stringify({tv:!!document.querySelector("#fx-tv"),public:!!document.querySelector("#portal-college-public.active"),hasTeams:!!window["_cpTvTeams"],hasResults:!!window["_cpResultGroupsAll"],hasScores:!!window["_cpSbLastArgs"],title:document.title.includes("Noor"),tvScript:!!document.getElementById("festora-tv-mode-js"),size:document.documentElement.outerHTML.length})).catch(()=>"timeout");
-      throw e;
-    }
-    state = "reading";
+    await page.goto("https://noorshow.festora.pro/tv", {
+      waitUntil: "domcontentloaded",
+      timeout: 18000,
+    });
+    await page.waitForSelector("#fx-tv .tv-res > *", {
+      state: "attached",
+      timeout: 18000,
+    });
     return await page.evaluate(() => {
       const root = document.querySelector("#fx-tv")!;
       const hidden = root.classList.contains("no-board");
@@ -147,15 +125,6 @@ export default async function tv(req: Request, res: Response) {
     res.json(data);
   } catch (e) {
     console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
-    res
-      .status(503)
-      .json({
-        error: "TV unavailable",
-        state,
-        reason:
-          e instanceof Error
-            ? e.message.match(/ERR_\w+|Timeout|ReferenceError|TypeError/)?.[0]
-            : undefined,
-      });
+    res.status(503).json({ error: "TV unavailable" });
   }
 }

@@ -56,6 +56,7 @@ function show() {
   for (const w of r.winners) {
     const row = el("div", "", "winner");
     const person = el("div");
+    if (r.winners.length > 3) row.style.fontSize = 6 / r.winners.length + "rem";
     person.append(el("div", w.name, "fit"), el("small", w.team, "fit"));
     person.firstChild.style.fontWeight = "700";
     row.append(el("strong", w.rank, w.rank === 1 ? "first" : ""), person);
