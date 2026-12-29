@@ -67,11 +67,13 @@ function portrait(person) {
 function show() {
   const r = data?.results[slide];
   const panel = $("#result");
+  $("#position").textContent = r ? `${slide + 1} / ${data.results.length}` : "";
   if (!r) {
     panel.textContent = data ? "Awaiting results" : "Connecting to Festora…";
     return;
   }
   panel.replaceChildren(el("h1", r.title, "fit"), el("small", r.category));
+  if (!r.winners.length) panel.append(el("small", "No placings published."));
   for (const w of r.winners) {
     const row = el("div", "", "winner");
     const person = el("div");
@@ -130,7 +132,10 @@ function restart() {
     }
   }, 10000);
 }
+const HOUR = 60 * 60 * 1000;
 async function sync() {
+  const started = Date.now();
+  let delay = 20000;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 49000);
   try {
@@ -151,6 +156,7 @@ async function sync() {
     if (changed) restart();
     statusButton.textContent = "Live TV";
     statusButton.className = "live";
+    delay = Math.max(0, HOUR - (Date.now() - started));
   } catch {
     statusButton.textContent = data
       ? "Reconnecting · Last update " +
@@ -162,7 +168,7 @@ async function sync() {
     if (!data) $("#result").textContent = "Waiting for Festora. Retrying…";
   } finally {
     clearTimeout(timeout);
-    setTimeout(sync, 20000);
+    setTimeout(sync, delay);
   }
 }
 show();

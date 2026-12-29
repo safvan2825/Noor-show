@@ -71,10 +71,18 @@ async function snapshot() {
         isGroup: boolean;
         rows: Row[];
       };
-      const groups =
-        (window as Window & { _cpResultGroupsAll?: Group[] })
-          ._cpResultGroupsAll || [];
+      // Festora's #results page and TV share this public dataset. Read it
+      // before either view paginates it or truncates it for the TV carousel.
+      const feed = window as Window & {
+        cpResultsGetDataset?: () => Group[];
+        _cpResultGroupsAll?: Group[];
+      };
+      const groups = feed.cpResultsGetDataset?.() ?? feed._cpResultGroupsAll;
+      if (!Array.isArray(groups)) throw Error("Results unavailable");
       const results = groups
+        .slice()
+        .sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0))
+        .slice(0, 30)
         .map((group) => {
           const winners = group.rows
             .map((r) => {
@@ -101,10 +109,7 @@ async function snapshot() {
                 ) === i,
             ),
           };
-        })
-        .filter((r) => r.winners.length)
-        .sort((a, b) => b.at - a.at)
-        .slice(0, 8);
+        });
       if (root.querySelector(".tv-prog") && !results.length)
         throw Error("Unexpected TV format");
       // Only request public portraits for the individuals shown on this board.
@@ -164,10 +169,7 @@ export default async function tv(req: Request, res: Response) {
       pending = undefined;
     });
     const data = await pending;
-    res.setHeader(
-      "Cache-Control",
-      "public, max-age=0, s-maxage=20, stale-while-revalidate=20",
-    );
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20");
     res.json(data);
   } catch (e) {
     console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
