@@ -16,6 +16,8 @@ export const PUBLIC_RESOURCE_LINKS = {
   scoreboard: 'https://noorshow.festora.pro/#scoreboard',
   results: 'https://noorshow.festora.pro/?public#results',
   schedule: 'https://noorshow.festora.pro/#schedule',
+  posters: 'https://noorshow.festora.pro/#posters',
+  youtube: 'https://www.youtube.com/@noorulhudaonlive2722',
   instagram: 'https://www.instagram.com/noorshow_nhce?knvt=MTFnbzM1cm9hZzZicQ==',
   whatsapp: 'https://wa.me/917994634340',
 } as const;
@@ -512,6 +514,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             <nav aria-label="Connect With Us">
               <h3>Connect With Us</h3>
               <a href={PUBLIC_RESOURCE_LINKS.instagram}>Instagram</a>
+              <a href={PUBLIC_RESOURCE_LINKS.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
               <a href={PUBLIC_RESOURCE_LINKS.whatsapp}>WhatsApp</a>
               <a href={PUBLIC_RESOURCE_LINKS.whatsapp + '?text=Hello%2C%20I%20have%20a%20question%20about%20Noor%20Show%2026.'}>Contact Us</a>
               <a href={PUBLIC_RESOURCE_LINKS.maps}>Google Maps</a>
@@ -519,6 +522,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
             <nav aria-label="Explore">
               <h3>Explore</h3>
               <a href={PUBLIC_RESOURCE_LINKS.schedule} target="_blank" rel="noopener noreferrer">Schedule</a>
+              <a href={PUBLIC_RESOURCE_LINKS.posters} target="_blank" rel="noopener noreferrer">Posters</a>
               <a href={PUBLIC_RESOURCE_LINKS.results} target="_blank" rel="noopener noreferrer">Results</a>
               <a href={PUBLIC_RESOURCE_LINKS.scoreboard}>Live Scoreboard</a>
               <a href="/stage">Stage Volunteer</a>

@@ -5,7 +5,9 @@ import {
   ArrowDown,
   ArrowUpRight,
   CalendarDays,
+  Images,
   MapPin,
+  PlayCircle,
   Pause,
   Play,
   Trophy,
@@ -108,6 +110,14 @@ export function CinematicHero({
             <Trophy /> Results
           </a>
         </div>
+        <nav className="festival-media" aria-label="Festival media">
+          <a href={PUBLIC_RESOURCE_LINKS.posters} target="_blank" rel="noopener noreferrer">
+            <Images size={17} /> Posters
+          </a>
+          <a href={PUBLIC_RESOURCE_LINKS.youtube} target="_blank" rel="noopener noreferrer">
+            <PlayCircle size={17} /> YouTube
+          </a>
+        </nav>
       </div>
       <OceanSound />
       <a className="discover" href="#about" aria-label="Scroll to About">
