@@ -187,7 +187,10 @@ function schedulePoster() {
   const start = Date.parse("2026-12-30T00:00:00+05:30");
   const end = Date.parse("2026-12-30T18:00:00+05:30");
   if (Date.now() >= end) return;
-  if (location.hash !== "#poster") return;
+  if (location.hash !== "#poster") {
+    scheduleDrivePosters(start, end);
+    return;
+  }
   const panel = el("label", "Choose poster for this screen · Every 5 min until 6 PM IST ", "poster-picker");
   const poster = el("div", "", "tv-poster");
   const artwork = new Image();
@@ -233,3 +236,52 @@ function schedulePoster() {
   update();
 }
 schedulePoster();
+
+function scheduleDrivePosters(start, end) {
+  const interval = 300000;
+  const original = "18Vom8ocJg2FeSP0TsaR4zcCv12bOep5b";
+  const key = "noor-posters-dec30-2026";
+  const seen = new Set();
+  try {
+    for (const id of JSON.parse(localStorage.getItem(key) || "[]")) seen.add(id);
+  } catch { /* Keep session progress when storage is disabled. */ }
+
+  async function play() {
+    if (Date.now() >= end) return;
+    scheduleNext();
+    const deadline = Date.now() + 45000;
+    if (document.hidden) return;
+    let ids = [original];
+    try {
+      const response = await fetch("/api/posters", { cache: "no-store" });
+      if (response.ok) ids = await response.json();
+    } catch { /* The bundled original is available during a Drive outage. */ }
+    for (const id of ids) {
+      if (seen.has(id) || !/^[\w-]{15,100}$/.test(id)) continue;
+      const image = new Image();
+      image.alt = "Noor Show announcement";
+      image.referrerPolicy = "no-referrer";
+      image.src = id === original ? "/board/mahfil.jpg" :
+        "https://drive.google.com/thumbnail?id=" + id + "&sz=w3840";
+      try {
+        await image.decode();
+      } catch { continue; }
+      if (document.hidden || Date.now() > deadline || Date.now() >= end || seen.has(id)) return;
+      const slide = el("div", "", "tv-poster");
+      slide.style.setProperty("--artwork", `url("${image.src}")`);
+      slide.append(image);
+      document.body.append(slide);
+      setTimeout(() => slide.remove(), Math.min(15000, end - Date.now()));
+      seen.add(id);
+      try { localStorage.setItem(key, JSON.stringify([...seen])); } catch {}
+      return;
+    }
+  }
+
+  function scheduleNext() {
+    const now = Date.now();
+    const next = Math.max(start, now + interval - now % interval);
+    if (next < end) setTimeout(play, next - now);
+  }
+  scheduleNext();
+}
