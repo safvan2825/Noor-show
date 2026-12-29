@@ -181,3 +181,55 @@ async function sync() {
 }
 show();
 sync();
+
+// Synchronize poster breaks across venue screens using the IST wall clock.
+function schedulePoster() {
+  const start = Date.parse("2026-12-30T00:00:00+05:30");
+  const end = Date.parse("2026-12-30T18:00:00+05:30");
+  if (Date.now() >= end) return;
+  if (location.hash !== "#poster") return;
+  const panel = el("label", "Choose poster for this screen · Every 5 min until 6 PM IST ", "poster-picker");
+  const poster = el("div", "", "tv-poster");
+  const artwork = new Image();
+  artwork.alt = "Mahfil-e Ishq · Sufi Song · Tonight at Venue 1";
+  poster.hidden = true;
+  poster.append(artwork);
+  document.body.append(poster);
+  let timer;
+  function update() {
+    clearTimeout(timer);
+    const now = Date.now();
+    if (now >= end) {
+      panel.remove();
+      poster.remove();
+      document.removeEventListener("visibilitychange", update);
+      return;
+    }
+    const offset = (now - start) % 300000;
+    poster.hidden = now < start || offset >= 15000 || !artwork.naturalWidth;
+    const next = now < start ? start - now : (offset < 15000 ? 15000 : 300000) - offset;
+    timer = setTimeout(update, Math.min(next, end - now));
+  }
+  document.addEventListener("visibilitychange", update);
+  artwork.onload = () => {
+    poster.style.setProperty("--artwork", `url("${artwork.src}")`);
+    panel.remove();
+    update();
+  };
+  const picker = el("input");
+  picker.type = "file";
+  picker.accept = "image/jpeg,image/png,image/webp";
+  panel.append(picker);
+  document.body.append(panel);
+  picker.onchange = () => {
+    const file = picker.files[0];
+    if (!file) return;
+    if (artwork.src) URL.revokeObjectURL(artwork.src);
+    artwork.src = URL.createObjectURL(file);
+  };
+  artwork.onerror = () => {
+    panel.firstChild.textContent = "Unable to load poster. Choose a JPG or PNG ";
+  };
+  update();
+}
+schedulePoster();
