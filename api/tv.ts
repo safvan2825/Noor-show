@@ -4,7 +4,9 @@ import { chromium } from "playwright-core";
 
 // Read only Festora's public TV view, so ties, penalties and publication
 // rules stay with Festora. Never send raw student or programme records.
+let state = "launch";
 async function snapshot() {
+  state = "launch";
   const browser = await chromium.launch({
     executablePath: await chrome.executablePath(),
     args: chrome.args,
@@ -17,6 +19,23 @@ async function snapshot() {
   });
   try {
     const page = await browser.newPage({ serviceWorkers: "block" });
+    state = "loading";
+    const stats = new Set<string>();
+    page.on("response", (r) => {
+      const kind = r.request().resourceType();
+      if (["document", "script", "fetch", "xhr"].includes(kind))
+        stats.add(kind + r.status());
+    });
+    page.on("requestfailed", (r) => {
+      if (["document", "script", "fetch", "xhr"].includes(r.resourceType()))
+        stats.add(
+          r.resourceType() +
+            (r.failure()?.errorText.match(/ERR_\w+/)?.[0] || "failed"),
+        );
+    });
+    page.on("pageerror", (e) =>
+      stats.add(e.name.replace(/[^a-zA-Z]/g, "").slice(0, 24)),
+    );
     await page.route("**/*", (route) => {
       const req = route.request(),
         url = new URL(req.url());
@@ -32,11 +51,17 @@ async function snapshot() {
         return route.continue();
       return route.abort();
     });
-    await page.goto("https://noorshow.festora.pro/tv", {
-      waitUntil: "domcontentloaded",
-      timeout: 18000,
-    });
-    await page.waitForSelector("#fx-tv .tv-res > *", { timeout: 18000 });
+    try {
+      await page.goto("https://noorshow.festora.pro/tv", {
+        waitUntil: "domcontentloaded",
+        timeout: 18000,
+      });
+      await page.waitForSelector("#fx-tv .tv-res > *", { timeout: 18000 });
+    } catch (e) {
+      state = [...stats].join(",");
+      throw e;
+    }
+    state = "reading";
     return await page.evaluate(() => {
       const root = document.querySelector("#fx-tv")!;
       const hidden = root.classList.contains("no-board");
@@ -122,6 +147,15 @@ export default async function tv(req: Request, res: Response) {
     res.json(data);
   } catch (e) {
     console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
-    res.status(503).json({ error: "TV unavailable" });
+    res
+      .status(503)
+      .json({
+        error: "TV unavailable",
+        state,
+        reason:
+          e instanceof Error
+            ? e.message.match(/ERR_\w+|Timeout|ReferenceError|TypeError/)?.[0]
+            : undefined,
+      });
   }
 }
