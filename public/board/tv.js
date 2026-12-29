@@ -76,6 +76,8 @@ function show() {
   if (!r.winners.length) panel.append(el("small", "No placings published."));
   for (const w of r.winners) {
     const row = el("div", "", "winner");
+    const team = data.teams.find((t) => t.name === w.team);
+    if (team?.color) row.style.setProperty("--accent", team.color);
     const person = el("div");
     if (r.winners.length > 3) row.style.fontSize = 6 / r.winners.length + "rem";
     person.append(el("div", w.name, "fit"), el("small", w.team, "fit"));
@@ -90,11 +92,17 @@ function show() {
   fit();
 }
 function render() {
+  const points = (t) => Number(String(t.points).replaceAll(",", "")) || 0;
+  const highest = Math.max(1, ...data.teams.map(points));
   $("#teams").replaceChildren(
     ...data.teams.map((t) => {
       const row = el("div", "", t.rank === 1 ? "team first" : "team");
       const dot = el("i");
-      dot.style.backgroundColor = t.color;
+      row.style.setProperty("--accent", t.color || "#622699");
+      row.style.setProperty(
+        "--score",
+        Math.max(0, points(t) / highest) * 100 + "%",
+      );
       row.append(
         el("span", String(t.rank).padStart(2, "0"), "rank"),
         dot,
