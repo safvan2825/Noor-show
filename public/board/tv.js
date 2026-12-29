@@ -1,0 +1,145 @@
+const $ = (s) => document.querySelector(s);
+const el = (tag, text, style = "") => {
+  const node = document.createElement(tag);
+  node.className = style;
+  node.textContent = text ?? "";
+  return node;
+};
+const statusButton = $("#status");
+statusButton.onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen?.();
+const indianTime = (options) =>
+  new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...options });
+function clock() {
+  $("#date").textContent = indianTime({
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  $("time").textContent = indianTime({
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).toUpperCase();
+}
+clock();
+setInterval(clock, 1000);
+function fit() {
+  for (const n of document.querySelectorAll(".fit,.pair b")) {
+    n.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(n).fontSize);
+    const multi = n.matches(".pair b");
+    while (
+      size > 5 &&
+      (n.scrollWidth > n.clientWidth + 1 ||
+        (multi && n.offsetHeight > n.parentElement.clientHeight))
+    ) {
+      size *= 0.96;
+      n.style.fontSize = size + "px";
+    }
+  }
+}
+window.addEventListener("resize", fit);
+document.fonts.ready.then(fit);
+let data,
+  slide = 0;
+function show() {
+  const r = data?.results[slide];
+  const panel = $("#result");
+  if (!r) {
+    panel.textContent = data ? "Awaiting results" : "Connecting to Festora…";
+    return;
+  }
+  panel.replaceChildren(el("h1", r.title, "fit"), el("small", r.category));
+  for (const w of r.winners) {
+    const row = el("div", "", "winner");
+    const person = el("div");
+    person.append(el("div", w.name, "fit"), el("small", w.team, "fit"));
+    person.firstChild.style.fontWeight = "700";
+    row.append(el("strong", w.rank, w.rank === 1 ? "first" : ""), person);
+    panel.append(row);
+  }
+  fit();
+}
+function render() {
+  $("#teams").replaceChildren(
+    ...data.teams.map((t) => {
+      const row = el("div", "", t.rank === 1 ? "team first" : "team");
+      const dot = el("i");
+      dot.style.backgroundColor = t.color;
+      row.append(
+        el("span", String(t.rank).padStart(2, "0"), "rank"),
+        dot,
+        el("b", t.name, "fit"),
+        el("strong", t.points),
+      );
+      return row;
+    }),
+  );
+  $("#top").replaceChildren(
+    ...data.toppers.map((t) => {
+      const card = el("article"),
+        pair = el("div", "", "pair");
+      pair.append(el("b", t.name), el("strong", t.points + " pts"));
+      card.append(el("h2", t.category, "fit"), pair);
+      return card;
+    }),
+  );
+  for (const id of ["#teams", "#top"])
+    if (!$(id).childElementCount)
+      $(id).textContent = data.hidden
+        ? "Standings hidden by Festora"
+        : "Awaiting standings";
+  fit();
+}
+let rotation;
+function restart() {
+  slide = 0;
+  show();
+  clearInterval(rotation);
+  rotation = setInterval(() => {
+    if (data.results.length > 1) {
+      slide = (slide + 1) % data.results.length;
+      show();
+    }
+  }, 10000);
+}
+async function sync() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 49000);
+  try {
+    const response = await fetch("/api/tv", { signal: controller.signal });
+    if (!response.ok) throw Error();
+    const next = await response.json();
+    if (
+      !next.updated ||
+      !Array.isArray(next.results) ||
+      !Array.isArray(next.teams) ||
+      !Array.isArray(next.toppers)
+    )
+      throw Error();
+    const changed =
+      JSON.stringify(data?.results) !== JSON.stringify(next.results);
+    data = next;
+    render();
+    if (changed) restart();
+    statusButton.textContent = "Live TV";
+    statusButton.className = "live";
+  } catch {
+    statusButton.textContent = data
+      ? "Reconnecting · Last update " +
+        new Date(data.updated).toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Kolkata",
+        })
+      : "Reconnecting";
+    statusButton.className = "";
+    if (!data) $("#result").textContent = "Waiting for Festora. Retrying…";
+  } finally {
+    clearTimeout(timeout);
+    setTimeout(sync, 20000);
+  }
+}
+show();
+sync();

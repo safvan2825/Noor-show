@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Live TV · NOOR SHOW 26</title>
+    <link rel="stylesheet" href="/board/tv.css" />
+    <script defer src="/board/tv.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/board/logo.png" alt="Noor Show 26" /></a>
+      <button
+        id="status"
+        title="Toggle fullscreen"
+        aria-label="Toggle fullscreen"
+      >
+        Connecting
+      </button>
+      <span id="date"></span><time></time>
+    </header>
+    <main>
+      <section>
+        <h2>Latest result</h2>
+        <div id="result"></div>
+      </section>
+      <section>
+        <h2>Team standings <span>Points</span></h2>
+        <div id="teams"></div>
+      </section>
+    </main>
+    <aside>
+      <h2>Individual toppers by category</h2>
+      <div id="top"></div>
+    </aside>
+    <footer>
+      <a href="/">noorshow26.online</a
+      ><a id="source" href="https://noorshow.festora.pro/tv">Festora TV</a
+      ><span>Noorul Huda Centre for Excellence</span>
+    </footer>
+  </body>
+</html>

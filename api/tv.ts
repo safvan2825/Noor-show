@@ -1,0 +1,127 @@
+import type { Request, Response } from "express";
+import chrome from "@sparticuz/chromium";
+import { chromium } from "playwright-core";
+
+// Read only Festora's public TV view, so ties, penalties and publication
+// rules stay with Festora. Never send raw student or programme records.
+async function snapshot() {
+  const browser = await chromium.launch({
+    executablePath: await chrome.executablePath(),
+    args: chrome.args,
+    headless: true,
+    env: {
+      HOME: "/tmp",
+      PATH: process.env.PATH,
+      LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH,
+    },
+  });
+  try {
+    const page = await browser.newPage({ serviceWorkers: "block" });
+    await page.route("**/*", (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (
+        url.protocol === "https:" &&
+        [
+          "noorshow.festora.pro",
+          "cdn.jsdelivr.net",
+          "wwlcvhpgkbmjlqobjfnb.supabase.co",
+        ].includes(url.hostname) &&
+        ["document", "script", "fetch", "xhr"].includes(req.resourceType())
+      )
+        return route.continue();
+      return route.abort();
+    });
+    await page.goto("https://noorshow.festora.pro/tv", {
+      waitUntil: "domcontentloaded",
+      timeout: 18000,
+    });
+    await page.waitForSelector("#fx-tv .tv-res > *", { timeout: 18000 });
+    return await page.evaluate(() => {
+      const root = document.querySelector("#fx-tv")!;
+      const hidden = root.classList.contains("no-board");
+      const teams = hidden
+        ? []
+        : Array.from(root.querySelectorAll(".tv-tr"), (el) => ({
+            rank: Number(el.querySelector(".tv-pos")!.textContent),
+            name: el.querySelector(".tv-nm")!.textContent,
+            points: el.querySelector(".tv-pts")!.textContent,
+            color:
+              el.querySelector<HTMLElement>(".tv-bar i")!.style.backgroundColor,
+          }));
+      const toppers = hidden
+        ? []
+        : Array.from(root.querySelectorAll(".tv-bt"), (el) => ({
+            category: el
+              .querySelector("small")!
+              .textContent!.replace(/ topper$/i, ""),
+            name: el.querySelector("b")!.textContent,
+            points: el.querySelector("strong")!.textContent,
+          })).filter((t) => t.category !== "Overall");
+      type Row = Record<string, string>;
+      type Group = {
+        prog: string;
+        stuCat: string;
+        publishedAt: number;
+        isGroup: boolean;
+        rows: Row[];
+      };
+      const groups =
+        (window as Window & { _cpResultGroupsAll?: Group[] })
+          ._cpResultGroupsAll || [];
+      const results = groups
+        .map((group) => {
+          const winners = group.rows
+            .map((r) => {
+              const rank = parseInt(r.pos || r.rank, 10),
+                team = r.teamName || r.team || "";
+              return {
+                rank,
+                name: group.isGroup ? r.squad_display_name || team : r.name,
+                team: group.isGroup && !r.squad_display_name ? "" : team,
+              };
+            })
+            .filter((w) => w.rank >= 1 && w.rank <= 3)
+            .sort((a, b) => a.rank - b.rank);
+          return {
+            title: group.prog,
+            category: group.stuCat,
+            at: group.publishedAt || 0,
+            winners: winners.filter(
+              (w, i) =>
+                !group.isGroup ||
+                winners.findIndex(
+                  (x) => x.rank === w.rank && x.name === w.name,
+                ) === i,
+            ),
+          };
+        })
+        .filter((r) => r.winners.length)
+        .sort((a, b) => b.at - a.at)
+        .slice(0, 8);
+      if (root.querySelector(".tv-prog") && !results.length)
+        throw Error("Unexpected TV format");
+      return { teams, toppers, results, hidden, updated: Date.now() };
+    });
+  } finally {
+    await browser.close();
+  }
+}
+let pending: ReturnType<typeof snapshot> | undefined;
+export default async function tv(req: Request, res: Response) {
+  if (req.method !== "GET") return res.status(405).end();
+  try {
+    pending ??= snapshot().finally(() => {
+      pending = undefined;
+    });
+    const data = await pending;
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=0, s-maxage=20, stale-while-revalidate=20",
+    );
+    res.json(data);
+  } catch (e) {
+    console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
+    res.status(503).json({ error: "TV unavailable" });
+  }
+}

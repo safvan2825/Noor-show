@@ -1,5 +1,7 @@
 {
+  "functions": { "api/tv.ts": { "maxDuration": 60, "includeFiles": "node_modules/@sparticuz/chromium/bin/**" } },
   "rewrites": [
+    { "source": "/tv", "destination": "/board/index.html" },
     { "source": "/stage", "destination": "/index.html" },
     { "source": "/heritage", "destination": "/index.html" }
   ]
