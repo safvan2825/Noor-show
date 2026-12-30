@@ -571,3 +571,56 @@ header a span {
   line-height: 1;
   white-space: nowrap;
 }
+
+/* High-contrast Live TV palette */
+:root{
+  --ink:#fff;
+  --muted:#e0d9f3;
+  --purple:#c3f65b;
+  --line:1px solid #393450;
+  background:radial-gradient(ellipse at top left,#231538,transparent 65%),#090917;
+}
+header img{
+  mix-blend-mode:normal;
+  filter:brightness(1.4);
+}
+header a span{
+  color:#d7adff;
+}
+#date,.rank{
+  color:#d7cfea;
+}
+button.live{
+  background:#3d1423;
+  color:#ff988a;
+  border-color:#ae4051;
+}
+main section:first-child{
+  background:linear-gradient(115deg,#28124c,#47197c);
+  box-shadow:inset 0 0 0 1px #7648a8;
+}
+.team.first{
+  background:linear-gradient(110deg,#243731,#152528);
+  border-color:#567b50;
+}
+.team.first:before,section>h2:before,aside>h2:before{
+  background:#bef455;
+}
+.team:not(.first) b:after{
+  background:linear-gradient(to right,var(--accent) var(--score),#353248 var(--score));
+  filter:brightness(1.45);
+}
+article{
+  background:#1c1931;
+  border-color:#43395c;
+}
+.portrait{
+  background:#33264a;
+  color:white;
+}
+#result small,section:first-child h2,article h2{
+  color:#eee4ff;
+}
+.winner strong.first{
+  color:#ffdf67;
+}
