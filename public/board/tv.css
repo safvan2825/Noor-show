@@ -54,6 +54,9 @@ header {
   font-weight: 500;
 }
 header a {
+  position: relative;
+  container-type: inline-size;
+  width: 20.5rem;
   margin-right: auto;
 }
 img {
@@ -269,6 +272,7 @@ footer {
     gap: 1rem;
     font-size: 1.25rem;
   }
+  header a,
   img {
     width: 15rem;
   }
@@ -357,6 +361,7 @@ main section:first-child:before {
   z-index: -1;
 }
 header img {
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 51% 80%, 51% 100%, 0 100%);
   mix-blend-mode: multiply;
 }
 time {
@@ -555,4 +560,14 @@ article h2 {
   color: white;
   border-radius: .7rem;
   text-align: center;
+}
+header a span {
+  position: absolute;
+  left: 52%;
+  top: 82%;
+  color: #622b91;
+  font-size: 3.75cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
