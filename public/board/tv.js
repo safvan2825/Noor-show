@@ -141,6 +141,33 @@ function restart() {
   }, 10000);
 }
 const HOUR = 60 * 60 * 1000;
+const cacheKey = "noor-public-board-v1";
+function validBoard(board) {
+  return Number.isFinite(board?.updated) && Array.isArray(board.results) &&
+    Array.isArray(board.teams) && Array.isArray(board.toppers);
+}
+function restoreBoard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(cacheKey));
+    if (!validBoard(saved) || Date.now() - saved.updated > 6 * HOUR) return;
+    data = saved;
+    render();
+    restart();
+    statusButton.textContent = "Saved results";
+  } catch {
+    data = undefined;
+    clearInterval(rotation);
+  }
+}
+function showBackup() {
+  if (data || $("#festora-backup")) return;
+  const frame = el("iframe");
+  frame.id = "festora-backup";
+  frame.title = "Festora live results";
+  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#090917";
+  frame.src = "https://noorshow.festora.pro/tv";
+  document.body.append(frame);
+}
 async function sync() {
   const started = Date.now();
   let delay = 20000;
@@ -150,18 +177,14 @@ async function sync() {
     const response = await fetch("/api/tv", { signal: controller.signal });
     if (!response.ok) throw Error();
     const next = await response.json();
-    if (
-      !next.updated ||
-      !Array.isArray(next.results) ||
-      !Array.isArray(next.teams) ||
-      !Array.isArray(next.toppers)
-    )
-      throw Error();
+    if (!validBoard(next)) throw Error();
     const changed =
       JSON.stringify(data?.results) !== JSON.stringify(next.results);
     data = next;
     render();
     if (changed) restart();
+    $("#festora-backup")?.remove();
+    try { localStorage.setItem(cacheKey, JSON.stringify(next)); } catch {}
     statusButton.textContent = "Live TV";
     statusButton.className = "live";
     delay = Math.max(0, HOUR - (Date.now() - started));
@@ -173,12 +196,13 @@ async function sync() {
         })
       : "Reconnecting";
     statusButton.className = "";
-    if (!data) $("#result").textContent = "Waiting for Festora. Retrying…";
+    showBackup();
   } finally {
     clearTimeout(timeout);
     setTimeout(sync, delay);
   }
 }
+restoreBoard();
 show();
 sync().finally(schedulePoster);
 

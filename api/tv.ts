@@ -33,7 +33,7 @@ async function snapshot() {
       return route.abort();
     });
     await page.goto("https://noorshow.festora.pro/tv", {
-      waitUntil: "domcontentloaded",
+      waitUntil: "commit",
       timeout: 18000,
     });
     await page.waitForSelector("#fx-tv .tv-res > *", {
@@ -169,10 +169,12 @@ export default async function tv(req: Request, res: Response) {
       pending = undefined;
     });
     const data = await pending;
-    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20");
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=120, stale-while-revalidate=300, stale-if-error=3600");
     res.json(data);
   } catch (e) {
     console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
-    res.status(503).json({ error: "TV unavailable" });
+    const message = e instanceof Error ? e.message : "";
+    const stage = message.includes("page.goto") ? "navigation" : message.includes("waitFor") ? "loading" : message.includes("evaluate") ? "results" : "startup";
+    res.status(503).json({ error: "TV unavailable", stage });
   }
 }
