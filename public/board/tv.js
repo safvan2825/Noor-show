@@ -183,25 +183,21 @@ show();
 sync().finally(schedulePoster);
 
 async function schedulePoster() {
-  const start = Date.parse("2026-12-30T00:00:00+05:30");
-  const end = Date.parse("2026-12-30T18:00:00+05:30");
   const resultsMs = 60000;
   const postersMs = 30000;
   const waitUntil = (time) => new Promise((resolve) =>
     setTimeout(resolve, Math.max(0, time - Date.now()))
   );
-  if (Date.now() >= end) return;
 
   const local = location.hash === "#local";
   let localImage;
   if (local) {
-    const panel = el("label", "Choose poster · 60s results / 30s poster until 6 PM IST ", "poster-picker");
+    const panel = el("label", "Choose poster · 60s results / 30s poster ", "poster-picker");
     const picker = el("input");
     picker.type = "file";
     picker.accept = "image/jpeg,image/png,image/webp";
     panel.append(picker);
     document.body.append(panel);
-    setTimeout(() => panel.remove(), end - Date.now());
     picker.onchange = async () => {
       const file = picker.files[0];
       if (!file) return;
@@ -243,8 +239,7 @@ async function schedulePoster() {
     }
   }
 
-  await waitUntil(start);
-  while (Date.now() + resultsMs < end) {
+  while (true) {
     const deadline = Date.now() + resultsMs;
     const images = [];
     // Fetch during results so network latency never extends the break.
@@ -252,7 +247,7 @@ async function schedulePoster() {
     if (!local) void preload(images);
     await waitUntil(deadline);
     const ready = (local ? [localImage] : images).filter(Boolean);
-    const until = Math.min(end, deadline + postersMs);
+    const until = deadline + postersMs;
     if (document.hidden || Date.now() >= until || !ready.length) continue;
     const panel = el("div", "", "tv-poster");
     for (const [i, image] of ready.entries()) {
@@ -265,5 +260,4 @@ async function schedulePoster() {
     }
     panel.remove();
   }
-  if (localImage) URL.revokeObjectURL(localImage.src);
 }
