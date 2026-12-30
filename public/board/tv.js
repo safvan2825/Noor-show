@@ -134,7 +134,7 @@ function restart() {
   show();
   clearInterval(rotation);
   rotation = setInterval(() => {
-    if (data.results.length > 1) {
+    if (!$(".tv-poster") && data.results.length > 1) {
       slide = (slide + 1) % data.results.length;
       show();
     }
@@ -180,116 +180,90 @@ async function sync() {
   }
 }
 show();
-sync();
+sync().finally(schedulePoster);
 
-// Synchronize poster breaks across venue screens using the IST wall clock.
-function schedulePoster() {
+async function schedulePoster() {
   const start = Date.parse("2026-12-30T00:00:00+05:30");
   const end = Date.parse("2026-12-30T18:00:00+05:30");
+  const resultsMs = 60000;
+  const postersMs = 30000;
+  const waitUntil = (time) => new Promise((resolve) =>
+    setTimeout(resolve, Math.max(0, time - Date.now()))
+  );
   if (Date.now() >= end) return;
-  if (location.hash !== "#local") {
-    scheduleDrivePosters(start, end);
-    return;
-  }
-  const panel = el("label", "Choose poster for this screen · Every 5 min until 6 PM IST ", "poster-picker");
-  const poster = el("div", "", "tv-poster");
-  const artwork = new Image();
-  artwork.alt = "Mahfil-e Ishq · Sufi Song · Tonight at Venue 1";
-  poster.hidden = true;
-  poster.append(artwork);
-  document.body.append(poster);
-  let timer;
-  function update() {
-    clearTimeout(timer);
-    const now = Date.now();
-    if (now >= end) {
-      panel.remove();
-      poster.remove();
-      document.removeEventListener("visibilitychange", update);
-      return;
-    }
-    const offset = (now - start) % 300000;
-    poster.hidden = now < start || offset >= 15000 || !artwork.naturalWidth;
-    const next = now < start ? start - now : (offset < 15000 ? 15000 : 300000) - offset;
-    timer = setTimeout(update, Math.min(next, end - now));
-  }
-  document.addEventListener("visibilitychange", update);
-  artwork.onload = () => {
-    poster.style.setProperty("--artwork", `url("${artwork.src}")`);
-    panel.remove();
-    update();
-  };
-  const picker = el("input");
-  picker.type = "file";
-  picker.accept = "image/jpeg,image/png,image/webp";
-  panel.append(picker);
-  document.body.append(panel);
-  picker.onchange = () => {
-    const file = picker.files[0];
-    if (!file) return;
-    if (artwork.src) URL.revokeObjectURL(artwork.src);
-    artwork.src = URL.createObjectURL(file);
-  };
-  artwork.onerror = () => {
-    panel.firstChild.textContent = "Unable to load poster. Choose a JPG or PNG ";
-  };
-  update();
-}
-schedulePoster();
 
-function scheduleDrivePosters(start, end) {
-  const interval = 300000;
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const local = location.hash === "#local";
+  let localImage;
+  if (local) {
+    const panel = el("label", "Choose poster · 60s results / 30s poster until 6 PM IST ", "poster-picker");
+    const picker = el("input");
+    picker.type = "file";
+    picker.accept = "image/jpeg,image/png,image/webp";
+    panel.append(picker);
+    document.body.append(panel);
+    setTimeout(() => panel.remove(), end - Date.now());
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      localImage = await load(url);
+      if (localImage) panel.remove();
+      else {
+        URL.revokeObjectURL(url);
+        panel.firstChild.textContent = "Unable to load poster. Choose a JPG or PNG ";
+      }
+    };
+  }
 
-  async function load(id) {
+  async function load(url) {
     const image = new Image();
     image.alt = "Noor Show announcement";
     image.referrerPolicy = "no-referrer";
-    image.src = "https://drive.google.com/thumbnail?id=" + id + "&sz=w3840";
+    image.src = url;
     try {
-      return await Promise.race([
-        image.decode().then(() => image),
-        wait(12000).then(() => null),
-      ]);
+      await image.decode();
+      return image;
     } catch {
       return null;
     }
   }
 
-  async function play() {
-    const slide = el("div", "", "tv-poster");
+  async function preload(images) {
     try {
-      if (document.hidden || Date.now() >= end) return;
       const response = await fetch("/api/posters", { cache: "no-store" });
       if (!response.ok) return;
-      const ids = (await response.json()).filter((id) => /^[\w-]{15,100}$/.test(id));
-      if (!ids.length) return;
-
-      // Decode the next poster while the current one is visible.
-      let pending = load(ids[0]);
-      for (let i = 0; i < ids.length; i++) {
-        const image = await pending;
-        if (document.hidden || Date.now() >= end) return;
-        if (i + 1 < ids.length) pending = load(ids[i + 1]);
-        if (!image) continue;
-        slide.style.setProperty("--artwork", `url("${image.src}")`);
-        slide.replaceChildren(image);
-        document.body.append(slide);
-        await wait(Math.min(15000, end - Date.now()));
-        slide.remove();
-      }
+      const ids = await response.json();
+      await Promise.all(ids.map(async (id, i) => {
+        if (/^[\w-]{15,100}$/.test(id)) {
+          images[i] = await load("https://drive.google.com/thumbnail?id=" + id + "&sz=w3840");
+        }
+      }));
     } catch {
-      // Keep results on screen if the folder cannot be read.
-    } finally {
-      slide.remove();
-      scheduleNext();
+      // Leave results visible when Drive is unavailable.
     }
   }
 
-  function scheduleNext() {
-    const now = Date.now();
-    const next = Math.max(start, now + interval - now % interval);
-    if (next < end) setTimeout(play, next - now);
+  await waitUntil(start);
+  while (Date.now() + resultsMs < end) {
+    const deadline = Date.now() + resultsMs;
+    const images = [];
+    // Fetch during results so network latency never extends the break.
+    await waitUntil(deadline - 30000);
+    if (!local) void preload(images);
+    await waitUntil(deadline);
+    const ready = (local ? [localImage] : images).filter(Boolean);
+    const until = Math.min(end, deadline + postersMs);
+    if (document.hidden || Date.now() >= until || !ready.length) continue;
+    const panel = el("div", "", "tv-poster");
+    for (const [i, image] of ready.entries()) {
+      const next = Math.min(until, deadline + postersMs * (i + 1) / ready.length);
+      if (Date.now() >= next) continue;
+      panel.style.setProperty("--artwork", `url("${image.src}")`);
+      panel.replaceChildren(image);
+      if (!panel.isConnected) document.body.append(panel);
+      await waitUntil(next);
+    }
+    panel.remove();
   }
-  scheduleNext();
+  if (localImage) URL.revokeObjectURL(localImage.src);
 }
