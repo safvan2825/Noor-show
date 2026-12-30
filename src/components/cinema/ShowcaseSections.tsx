@@ -17,6 +17,7 @@ export const PUBLIC_RESOURCE_LINKS = {
   results: 'https://noorshow.festora.pro/?public#results',
   schedule: 'https://noorshow.festora.pro/#schedule',
   posters: 'https://noorshow.festora.pro/#posters',
+  gallery: 'https://drive.google.com/drive/folders/1xrSk3LHe_Udma4RXQeBXcDFg_B4TSSrf',
   youtube: 'https://www.youtube.com/@noorulhudaonlive2722',
   instagram: 'https://www.instagram.com/noorshow_nhce?knvt=MTFnbzM1cm9hZzZicQ==',
   whatsapp: 'https://wa.me/917994634340',
@@ -523,6 +524,7 @@ export const ShowcaseSections: React.FC<ShowcaseSectionsProps> = ({ reducedMotio
               <h3>Explore</h3>
               <a href={PUBLIC_RESOURCE_LINKS.schedule} target="_blank" rel="noopener noreferrer">Schedule</a>
               <a href={PUBLIC_RESOURCE_LINKS.posters} target="_blank" rel="noopener noreferrer">Download Poster</a>
+              <a href={PUBLIC_RESOURCE_LINKS.gallery} target="_blank" rel="noopener noreferrer">Gallery</a>
               <a href={PUBLIC_RESOURCE_LINKS.results} target="_blank" rel="noopener noreferrer">Results</a>
               <a href="/tv">Live Scoreboard</a>
               <a href="/stage">Stage Volunteer</a>

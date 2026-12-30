@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   Download,
+  Images,
   MapPin,
   Pause,
   Play,
@@ -117,6 +118,9 @@ export function CinematicHero({
               <path d="M10 8.5v7l6-3.5z" fill="white" />
             </svg>
             Watch Live
+          </a>
+          <a className="festival-gallery" href={PUBLIC_RESOURCE_LINKS.gallery} target="_blank" rel="noopener noreferrer">
+            <Images aria-hidden="true" /> Gallery <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
       </div>
