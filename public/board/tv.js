@@ -160,13 +160,11 @@ function restoreBoard() {
   }
 }
 function showBackup() {
-  if (data || $("#festora-backup")) return;
-  const frame = el("iframe");
-  frame.id = "festora-backup";
-  frame.title = "Festora live results";
-  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#090917";
-  frame.src = "https://noorshow.festora.pro/tv";
-  document.body.append(frame);
+  if (data) return;
+  const link = el("a", "Open Festora results ↗");
+  link.href = "https://noorshow.festora.pro/tv";
+  link.style.color = "white";
+  $("#result").replaceChildren("Refreshing results…", link);
 }
 async function sync() {
   const started = Date.now();
@@ -178,12 +176,13 @@ async function sync() {
     if (!response.ok) throw Error();
     const next = await response.json();
     if (!validBoard(next)) throw Error();
+    if (next.saved && data && data.updated >= next.updated) throw Error();
     const changed =
       JSON.stringify(data?.results) !== JSON.stringify(next.results);
     data = next;
     render();
     if (changed) restart();
-    $("#festora-backup")?.remove();
+    if (next.saved) throw Error("Using saved results");
     try { localStorage.setItem(cacheKey, JSON.stringify(next)); } catch {}
     statusButton.textContent = "Live TV";
     statusButton.className = "live";
@@ -204,6 +203,15 @@ async function sync() {
 }
 restoreBoard();
 show();
+if (!data) {
+  fetch("/api/tv?saved=1").then(r => r.json()).then(board => {
+    if (data || !validBoard(board)) return;
+    data = board;
+    render();
+    restart();
+    statusButton.textContent = "Saved results";
+  }).catch(() => {});
+}
 sync().finally(schedulePoster);
 
 async function schedulePoster() {

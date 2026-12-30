@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { Pool } from "pg";
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright-core";
 
@@ -161,11 +162,44 @@ async function snapshot() {
     await browser.close();
   }
 }
+// One replaceable snapshot of the public scoreboard, shared across cold starts.
+const db = new Pool({
+  connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL,
+  max: 1,
+  connectionTimeoutMillis: 2500,
+  query_timeout: 3000,
+});
+async function refresh() {
+  const board = await snapshot();
+  try {
+    await db.query("CREATE TABLE IF NOT EXISTS tv_public_cache (id integer PRIMARY KEY, board jsonb NOT NULL)");
+    await db.query(
+      "INSERT INTO tv_public_cache VALUES (1,$1) ON CONFLICT (id) DO UPDATE SET board=EXCLUDED.board WHERE (tv_public_cache.board->>'updated')::bigint < $2",
+      [JSON.stringify(board), board.updated],
+    );
+  } catch {
+    console.warn("TV snapshot storage unavailable");
+  }
+  return board;
+}
+async function backup(res: Response) {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const { rows } = await db.query("SELECT board FROM tv_public_cache WHERE id=1");
+    const board = rows[0]?.board;
+    if (board && Date.now() - board.updated < 6 * 3600000)
+      return res.json({ ...board, saved: true });
+  } catch {
+    console.warn("TV snapshot unavailable");
+  }
+  return res.status(503).json({error: "No recent scoreboard"});
+}
 let pending: ReturnType<typeof snapshot> | undefined;
 export default async function tv(req: Request, res: Response) {
   if (req.method !== "GET") return res.status(405).end();
+  if (req.query.saved === "1") return backup(res);
   try {
-    pending ??= snapshot().finally(() => {
+    pending ??= refresh().finally(() => {
       pending = undefined;
     });
     const data = await pending;
@@ -173,8 +207,6 @@ export default async function tv(req: Request, res: Response) {
     res.json(data);
   } catch (e) {
     console.error("Festora TV", e instanceof Error ? e.message : "Unavailable");
-    const message = e instanceof Error ? e.message : "";
-    const stage = message.includes("page.goto") ? "navigation" : message.includes("waitFor") ? "loading" : message.includes("evaluate") ? "results" : "startup";
-    res.status(503).json({ error: "TV unavailable", stage });
+    return backup(res);
   }
 }
