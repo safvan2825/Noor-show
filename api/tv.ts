@@ -83,7 +83,6 @@ async function snapshot() {
       const results = groups
         .slice()
         .sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0))
-        .slice(0, 30)
         .map((group) => {
           const winners = group.rows
             .map((r) => {
@@ -130,7 +129,7 @@ async function snapshot() {
             image.src = url;
             await image.decode();
             const canvas = document.createElement("canvas");
-            canvas.width = canvas.height = 192;
+            canvas.width = canvas.height = 128;
             const side = Math.min(image.width, image.height);
             canvas
               .getContext("2d")!
@@ -142,8 +141,8 @@ async function snapshot() {
                 side,
                 0,
                 0,
-                192,
-                192,
+                128,
+                128,
               );
             images.set(id, canvas.toDataURL("image/jpeg", 0.83));
           } catch {
@@ -151,12 +150,15 @@ async function snapshot() {
           }
         }),
       );
+      // Send each portrait once even if the candidate won several events.
+      const photos = [...images.values()];
+      const photoIndex = new Map([...images.keys()].map((id, i) => [id, i]));
       for (const person of people) {
         if (person.sid)
-          Object.assign(person, { photo: images.get(person.sid) });
+          Object.assign(person, { photoIndex: photoIndex.get(person.sid) });
         delete person.sid;
       }
-      return { teams, toppers, results, hidden, updated: Date.now() };
+      return { teams, toppers, results, totalPublished: results.length, photos, hidden, updated: Date.now() };
     });
   } finally {
     await browser.close();

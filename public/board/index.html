@@ -7,7 +7,10 @@
     <link rel="stylesheet" href="/board/tv.css?v=daylight1" media="(orientation: portrait)" />
     <link rel="stylesheet" href="/board/spotlight.css?v=1" media="(orientation: landscape)" />
     <script defer src="/board/motion.js?v=1"></script>
-    <script defer src="/board/tv.js?v=tv-spotlight1"></script>
+    <script defer src="/board/tv.js?v=all-results1"></script>
+    <style>
+      #position { text-transform: none; letter-spacing: normal; white-space: nowrap; }
+    </style>
   </head>
   <body>
     <canvas id="waves" width="1920" height="1080" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
@@ -24,7 +27,7 @@
     </header>
     <main>
       <section>
-        <h2>Latest results <span id="position"></span></h2>
+        <h2>Results <span id="position"></span></h2>
         <div id="result"></div>
       </section>
       <section>

@@ -55,11 +55,12 @@ function portrait(person) {
     .toUpperCase();
   const avatar = el("span", fallback, "portrait");
   avatar.setAttribute("aria-hidden", "true");
-  if (person.photo?.startsWith("data:image/jpeg;base64,")) {
+  const photo = data.photos?.[person.photoIndex] ?? person.photo;
+  if (photo?.startsWith("data:image/jpeg;base64,")) {
     const img = new Image();
     img.alt = "";
     img.onerror = () => img.remove();
-    img.src = person.photo;
+    img.src = photo;
     avatar.append(img);
   }
   return avatar;
@@ -67,7 +68,7 @@ function portrait(person) {
 function show() {
   const r = data?.results[slide];
   const panel = $("#result");
-  $("#position").textContent = r ? `${slide + 1} / ${data.results.length}` : "";
+  $("#position").textContent = data?.totalPublished != null ? `Total results published: ${data.totalPublished}` : "";
   if (!r) {
     panel.textContent = data ? "Awaiting results" : "Connecting to Festora…";
     return;
@@ -129,8 +130,8 @@ function render() {
   fit();
 }
 let rotation;
-function restart() {
-  slide = 0;
+function restart(index = 0) {
+  slide = index;
   show();
   clearInterval(rotation);
   rotation = setInterval(() => {
@@ -177,11 +178,14 @@ async function sync() {
     const next = await response.json();
     if (!validBoard(next)) throw Error();
     if (next.saved && data && data.updated >= next.updated) throw Error();
-    const changed =
-      JSON.stringify(data?.results) !== JSON.stringify(next.results);
+    // Keep long rotations moving across hourly refreshes.
+    const current = data?.results[slide];
+    const index = current ? next.results.findIndex(r =>
+      r.title === current.title && r.category === current.category
+    ) : -1;
     data = next;
     render();
-    if (changed) restart();
+    restart(Math.max(0, index));
     if (next.saved) throw Error("Using saved results");
     try { localStorage.setItem(cacheKey, JSON.stringify(next)); } catch {}
     statusButton.textContent = "Live TV";
