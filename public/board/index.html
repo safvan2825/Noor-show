@@ -1,48 +1,59 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Live TV · NOOR SHOW 26</title>
-    <link rel="stylesheet" href="/board/tv.css?v=daylight1" media="(orientation: portrait)" />
-    <link rel="stylesheet" href="/board/spotlight.css?v=2" media="(orientation: landscape)" />
-    <script defer src="/board/motion.js?v=1"></script>
-    <script defer src="/board/tv.js?v=all-results1"></script>
-    <style>
-      #position { text-transform: none; letter-spacing: normal; white-space: nowrap; }
-    </style>
-  </head>
-  <body>
-    <canvas id="waves" width="1920" height="1080" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
-    <header>
-      <a href="/"><img src="/board/logo.png" alt="Noor Show 26" /><span>REKINDLE THE LEGACY</span></a>
-      <button
-        id="status"
-        title="Toggle fullscreen"
-        aria-label="Toggle fullscreen"
-      >
-        Connecting
-      </button>
-      <span id="date"></span><time></time>
-    </header>
-    <main>
-      <section>
-        <h2>Results <span id="position"></span></h2>
-        <div id="result"></div>
-      </section>
-      <section>
-        <h2>Team standings <span>Points</span></h2>
-        <div id="teams"></div>
-      </section>
-    </main>
-    <aside>
-      <h2>Individual toppers by category</h2>
-      <div id="top"></div>
-    </aside>
-    <footer>
-      <a href="/">noorshow26.online</a
-      ><a id="source" href="https://noorshow.festora.pro/#results">All results</a
-      ><span>Noorul Huda Centre for Excellence</span>
-    </footer>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live TV · NOOR SHOW 26</title>
+  <style>
+    @font-face { font-family: Nippo; src: url(/board/700.woff2); font-weight: 700; font-display: swap; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: white;
+      color: #21132f;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 58vmin;
+      aspect-ratio: 1;
+      border: 12vmin solid #eff8de;
+      border-radius: 50%;
+      top: -44vmin;
+      left: -40vmin;
+      z-index: -1;
+    }
+    body::after {
+      inset: auto -40vmin -44vmin auto;
+      border-color: #f1eafa;
+    }
+    h1 {
+      margin: 0;
+      text-align: center;
+      font: 700 min(8vw, 13vh)/1 Nippo, sans-serif;
+      letter-spacing: .06em;
+    }
+    span {
+      display: block;
+      font-size: 2.76em;
+      letter-spacing: -.035em;
+      color: #5b208e;
+    }
+    h1::after {
+      content: "";
+      display: block;
+      margin: .24em auto 0;
+      width: 2em;
+      height: .075em;
+      border-radius: 1em;
+      background: linear-gradient(90deg, #aace37, #239c43);
+    }
+  </style>
+</head>
+<body>
+  <h1>WAIT FOR THE <span>RESULT</span></h1>
+</body>
 </html>
