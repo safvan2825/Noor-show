@@ -216,84 +216,51 @@ if (!data) {
     statusButton.textContent = "Saved results";
   }).catch(() => {});
 }
-sync().finally(schedulePoster);
+sync();
 
-async function schedulePoster() {
-  const resultsMs = 60000;
-  const postersMs = 30000;
-  const waitUntil = (time) => new Promise((resolve) =>
-    setTimeout(resolve, Math.max(0, time - Date.now()))
-  );
-
-  const local = location.hash === "#local";
-  let localImage;
-  if (local) {
-    const panel = el("label", "Choose poster · 60s results / 30s poster ", "poster-picker");
-    const picker = el("input");
-    picker.type = "file";
-    picker.accept = "image/jpeg,image/png,image/webp";
-    panel.append(picker);
-    document.body.append(panel);
-    picker.onchange = async () => {
-      const file = picker.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      localImage = await load(url);
-      if (localImage) panel.remove();
-      else {
-        URL.revokeObjectURL(url);
-        panel.firstChild.textContent = "Unable to load poster. Choose a JPG or PNG ";
-      }
-    };
-  }
-
-  async function load(url) {
-    const image = new Image();
-    image.alt = "Noor Show announcement";
-    image.referrerPolicy = "no-referrer";
-    image.src = url;
-    try {
-      await image.decode();
-      return image;
-    } catch {
-      return null;
-    }
-  }
-
-  async function preload(images) {
-    try {
-      const response = await fetch("/api/posters", { cache: "no-store" });
-      if (!response.ok) return;
-      const ids = await response.json();
-      await Promise.all(ids.map(async (id, i) => {
-        if (/^[\w-]{15,100}$/.test(id)) {
-          images[i] = await load("https://drive.google.com/thumbnail?id=" + id + "&sz=w3840");
-        }
-      }));
-    } catch {
-      // Leave results visible when Drive is unavailable.
-    }
-  }
-
-  while (true) {
-    const deadline = Date.now() + resultsMs;
-    const images = [];
-    // Fetch during results so network latency never extends the break.
-    await waitUntil(deadline - 30000);
-    if (!local) void preload(images);
-    await waitUntil(deadline);
-    const ready = (local ? [localImage] : images).filter(Boolean);
-    const until = deadline + postersMs;
-    if (document.hidden || Date.now() >= until || !ready.length) continue;
-    const panel = el("div", "", "tv-poster");
-    for (const [i, image] of ready.entries()) {
-      const next = Math.min(until, deadline + postersMs * (i + 1) / ready.length);
-      if (Date.now() >= next) continue;
-      panel.style.setProperty("--artwork", `url("${image.src}")`);
-      panel.replaceChildren(image);
-      if (!panel.isConnected) document.body.append(panel);
-      await waitUntil(next);
-    }
-    panel.remove();
-  }
+let championPage;
+window.addEventListener("hashchange", () => { if (location.hash === "#titan") location.reload(); });
+if (location.hash === "#titan") {
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".html,.htm";
+  picker.style.cssText = "position:fixed;top:1rem;left:1rem;z-index:200;background:white;color:black;padding:1rem";
+  picker.onchange = async () => {
+    if (!picker.files.length) return;
+    championPage = await picker.files[0].text();
+    picker.remove();
+  };
+  document.body.append(picker);
 }
+
+function scheduleChampions() {
+  setTimeout(() => {
+    const panel = el("div", "", "tv-poster");
+    panel.style.cssText = "position:fixed;inset:0;z-index:100;background:#200c3b;display:grid;place-items:center";
+    if (championPage) {
+      const frame = document.createElement("iframe");
+      frame.title = "TITAN Champions";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:none";
+      frame.srcdoc = championPage;
+      panel.append(frame);
+    } else {
+      const title = el("div", "TITAN");
+      title.style.cssText = "position:relative;text-align:center;color:#ffcf59;font:700 min(26vw,46vh)/1 Nippo,sans-serif";
+      const caption = el("div", "CHAMPIONS");
+      caption.style.cssText = "font-size:.29em;letter-spacing:.24em;padding-left:.24em;color:white";
+      title.append(caption);
+      panel.append(title);
+    }
+    document.body.append(panel);
+    setTimeout(() => {
+      panel.remove();
+      scheduleChampions();
+    }, 20000);
+  }, 60000);
+}
+const ready = setInterval(() => {
+  if (!data?.results.length) return;
+  clearInterval(ready);
+  scheduleChampions();
+}, 250);
