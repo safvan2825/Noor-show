@@ -51,9 +51,55 @@
       border-radius: 1em;
       background: linear-gradient(90deg, #aace37, #239c43);
     }
+    img {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #100d18;
+    }
   </style>
 </head>
 <body>
   <h1>WAIT FOR THE <span>RESULT</span></h1>
+  <script>
+    const duration = 30000;
+    let previous;
+    async function prepare(slot) {
+      const response = await fetch('/api/posters', { cache: 'no-store', signal: slot.signal });
+      if (!response.ok) return;
+      const ids = (await response.json()).filter(id => /^[\w-]{15,100}$/.test(id));
+      const start = ids.indexOf(previous) + 1;
+      for (let i = 0; i < ids.length && !slot.signal.aborted; i++) {
+        const id = ids[(start + i) % ids.length];
+        const image = new Image();
+        image.alt = 'Noor Show announcement';
+        image.referrerPolicy = 'no-referrer';
+        image.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w3840';
+        try {
+          await image.decode();
+          slot.poster = { image, id };
+          return;
+        } catch { /* Try the next poster. */ }
+      }
+    }
+    function waitScreen() {
+      const slot = new AbortController();
+      prepare(slot).catch(() => {}); // Keep the message visible if Drive is offline.
+      setTimeout(() => {
+        slot.abort();
+        if (!slot.poster) return waitScreen();
+        const { image, id } = slot.poster;
+        previous = id;
+        document.body.append(image);
+        setTimeout(() => {
+          image.remove();
+          waitScreen();
+        }, duration);
+      }, duration);
+    }
+    waitScreen();
+  </script>
 </body>
 </html>
