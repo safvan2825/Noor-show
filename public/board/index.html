@@ -4,10 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Live TV · NOOR SHOW 26</title>
-    <link rel="stylesheet" href="/board/tv.css?v=daylight1" />
-    <script defer src="/board/tv.js?v=tv-recovery2"></script>
+    <link rel="stylesheet" href="/board/tv.css?v=daylight1" media="(orientation: portrait)" />
+    <link rel="stylesheet" href="/board/spotlight.css?v=1" media="(orientation: landscape)" />
+    <script defer src="/board/motion.js?v=1"></script>
+    <script defer src="/board/tv.js?v=tv-spotlight1"></script>
   </head>
   <body>
+    <canvas id="waves" width="1920" height="1080" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
     <header>
       <a href="/"><img src="/board/logo.png" alt="Noor Show 26" /><span>REKINDLE THE LEGACY</span></a>
       <button

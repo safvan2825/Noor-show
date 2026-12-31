@@ -72,7 +72,7 @@ function show() {
     panel.textContent = data ? "Awaiting results" : "Connecting to Festora…";
     return;
   }
-  panel.replaceChildren(el("h1", r.title, "fit"), el("small", r.category));
+  panel.replaceChildren(el("h1", r.title, "fit"), el("small", r.category, "fit"));
   if (!r.winners.length) panel.append(el("small", "No placings published."));
   for (const w of r.winners) {
     const row = el("div", "", "winner");
