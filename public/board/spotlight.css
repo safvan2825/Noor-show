@@ -96,6 +96,8 @@ header a {
   margin-right: auto;
 }
 header img {
+  /* Hide the embedded tagline while preserving the full emblem. */
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 51% 80%, 51% 100%, 0 100%);
   width: 100%;
   display: block;
 }
@@ -104,6 +106,8 @@ header a span {
   left: 52%;
   top: 82%;
   font: bold 0.72917rem Nippo;
+  white-space: nowrap;
+  line-height: 1;
   color: #59238c;
 }
 button {
