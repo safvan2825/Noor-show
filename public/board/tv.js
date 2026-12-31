@@ -218,49 +218,27 @@ if (!data) {
 }
 sync();
 
-let championPage;
-window.addEventListener("hashchange", () => { if (location.hash === "#titan") location.reload(); });
-if (location.hash === "#titan") {
-  const picker = document.createElement("input");
-  picker.type = "file";
-  picker.accept = ".html,.htm";
-  picker.style.cssText = "position:fixed;top:1rem;left:1rem;z-index:200;background:white;color:black;padding:1rem";
-  picker.onchange = async () => {
-    if (!picker.files.length) return;
-    championPage = await picker.files[0].text();
-    picker.remove();
-  };
-  document.body.append(picker);
+async function scheduleChampions() {
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  while (!data?.results.length) await delay(250);
+  while (true) {
+    const source = fetch("/board/titan.html").then(async response => {
+      if (!response.ok) return null;
+      const html = await response.text();
+      return html.includes("<canvas") ? html : null;
+    }).catch(() => null);
+    await delay(60000);
+    const html = await source;
+    if (!html) continue;
+    const frame = el("iframe", "", "tv-poster");
+    frame.title = "TITAN Champions";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.allow = "autoplay";
+    frame.style.cssText = "width:100%;height:100%;border:none";
+    frame.srcdoc = html;
+    document.body.append(frame);
+    await delay(30000);
+    frame.remove();
+  }
 }
-
-function scheduleChampions() {
-  setTimeout(() => {
-    const panel = el("div", "", "tv-poster");
-    panel.style.cssText = "position:fixed;inset:0;z-index:100;background:#200c3b;display:grid;place-items:center";
-    if (championPage) {
-      const frame = document.createElement("iframe");
-      frame.title = "TITAN Champions";
-      frame.setAttribute("sandbox", "allow-scripts");
-      frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:none";
-      frame.srcdoc = championPage;
-      panel.append(frame);
-    } else {
-      const title = el("div", "TITAN");
-      title.style.cssText = "position:relative;text-align:center;color:#ffcf59;font:700 min(26vw,46vh)/1 Nippo,sans-serif";
-      const caption = el("div", "CHAMPIONS");
-      caption.style.cssText = "font-size:.29em;letter-spacing:.24em;padding-left:.24em;color:white";
-      title.append(caption);
-      panel.append(title);
-    }
-    document.body.append(panel);
-    setTimeout(() => {
-      panel.remove();
-      scheduleChampions();
-    }, 20000);
-  }, 60000);
-}
-const ready = setInterval(() => {
-  if (!data?.results.length) return;
-  clearInterval(ready);
-  scheduleChampions();
-}, 250);
+scheduleChampions();
